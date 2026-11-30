@@ -268,14 +268,14 @@ async function listStudyNotes() {
     if (isSupabase) {
         const { data, error } = await supabase
             .from("question_sets")
-            .select("id, title, subject, file_name, file_type, questions_count, duration, status, questions_json, created_at")
+            .select("id, title, subject, file_name, file_type, questions_count, duration, status, created_at")
             .ilike("id", "NOTE_%")
             .order("created_at", { ascending: false });
         if (error) console.error("Supabase listStudyNotes error:", error.message);
         return data || [];
     } else {
         return sqliteDb.prepare(`
-            SELECT id, title, subject, file_name, file_type, questions_count, duration, status, questions_json, created_at
+            SELECT id, title, subject, file_name, file_type, questions_count, duration, status, created_at
             FROM question_sets
             WHERE UPPER(id) LIKE 'NOTE_%'
             ORDER BY created_at DESC

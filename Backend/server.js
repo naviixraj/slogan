@@ -1761,21 +1761,50 @@ function parseNotePayload(row) {
 }
 
 function formatStudyNoteMeta(row) {
+    if (!row) return null;
     const payload = parseNotePayload(row);
-    const releaseAt = payload.releaseAt || null;
+
+    // Extract paper & unit
+    let paper = payload.paper;
+    let unit = payload.unit;
+    if (!paper && row.subject) {
+        const parts = String(row.subject).split("|");
+        paper = parts[0] ? parts[0].trim() : "Paper 1";
+        if (parts[1]) {
+            const uMatch = parts[1].match(/\d+/);
+            if (uMatch) unit = parseInt(uMatch[0], 10);
+        }
+    }
+    if (!unit) unit = row.questions_count || 1;
+    if (!paper) paper = "Paper 1";
+
+    // Extract release status & schedule
+    let releaseAt = payload.releaseAt || null;
+    const rowStatus = String(row.status || "");
+    if (!releaseAt && rowStatus.startsWith("note:scheduled:")) {
+        const parts = rowStatus.split(":");
+        releaseAt = parts[2] ? parts.slice(2).join(":") : null;
+    }
     const relMs = releaseAt ? Date.parse(releaseAt) : NaN;
     const isScheduledFuture = !Number.isNaN(relMs) && relMs > Date.now();
     const status = isScheduledFuture ? "scheduled" : "published";
-    const hasCustomCover = payload.coverType === "custom" && Boolean(payload.coverDataBase64);
+
+    // Check custom cover
+    const hasCustomCover = payload.coverType === "custom" || rowStatus.includes("custom_cover");
+
+    const fileType = payload.fileType || row.file_type || "file";
+    let fileMime = payload.fileMime || "application/octet-stream";
+    if (fileType === "pdf") fileMime = "application/pdf";
+    else if (["png", "jpg", "jpeg", "webp"].includes(fileType)) fileMime = `image/${fileType === "jpg" ? "jpeg" : fileType}`;
 
     return {
         id: row.id,
         title: row.title,
-        paper: payload.paper || "Paper 1",
-        unit: Number(payload.unit || row.questions_count || 1),
+        paper: paper,
+        unit: Number(unit),
         fileName: payload.fileName || row.file_name || "Note",
-        fileType: payload.fileType || row.file_type || "file",
-        fileMime: payload.fileMime || "application/octet-stream",
+        fileType: fileType,
+        fileMime: fileMime,
         fileSize: Number(payload.fileSize || row.duration || 0),
         coverType: hasCustomCover ? "custom" : "fixed",
         hasCustomCover,
@@ -1856,6 +1885,11 @@ app.post(
                 createdAt: new Date().toISOString()
             };
 
+            let noteStatus = scheduledIso ? `note:scheduled:${scheduledIso}` : "note:published";
+            if (useCustomCover) {
+                noteStatus += ":custom_cover";
+            }
+
             await unifiedDb.createStudyNote({
                 id: noteId,
                 title: title.trim(),
@@ -1864,7 +1898,7 @@ app.post(
                 fileName: noteFile.originalname,
                 fileType: ext,
                 fileSize: noteFile.size || noteFile.buffer.length,
-                status: scheduledIso ? `note:scheduled:${scheduledIso}` : "note:published",
+                status: noteStatus,
                 notePayload
             });
             invalidateNotesMetaCache();
@@ -1911,6 +1945,7 @@ app.delete("/api/admin/notes/:id", requireAdmin, async (req, res) => {
 
 app.get("/api/notes", async (req, res) => {
     try {
+        res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60, stale-while-revalidate=300");
         const allMeta = await getCachedNotesMeta();
         const paperFilter = req.query.paper ? String(req.query.paper).trim().toLowerCase() : "";
         const unitFilter = req.query.unit ? parseInt(req.query.unit, 10) : 0;
@@ -2423,6 +2458,7 @@ app.get("/api/student/tests", async (req, res) => {
     }
 
     try {
+        res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=60");
         const rawTests = await getCachedQuestionSets();
         const allTests = rawTests.map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
@@ -2744,12 +2780,13 @@ app.get("/api/exams/:testId/review", async (req, res) => {
     }
 });
 
-// Live Exam Leaderboard Standings
-app.get("/api/student/leaderboard", async (req, res) => {
+// Live Exam Leaderboard Standings (Student and Admin)
+app.get(["/api/student/leaderboard", "/api/leaderboard"], async (req, res) => {
     if (!req.session || !req.session.candidate) {
-        return res.status(401).json({ success: false, message: "Please log in." });
+        return res.status(401).json({ success: false, message: "Please log in to view the leaderboard." });
     }
     try {
+        res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=60");
         const currentUserId = String(req.session.candidate.userId || "").toLowerCase();
         const rows = await unifiedDb.getLeaderboardStandings(20);
         const entries = (rows || []).map((row, idx) => {
@@ -2770,39 +2807,12 @@ app.get("/api/student/leaderboard", async (req, res) => {
                 isCurrentUser: String(row.candidate_user_id || "").toLowerCase() === currentUserId
             };
         });
-        return res.json({ success: true, entries });
-    } catch (error) {
-        console.error("Leaderboard error:", error);
-        return res.status(500).json({ success: false, message: "Unable to load leaderboard." });
-    }
-});
-
-// Live Exam Leaderboard Standings
-app.get("/api/student/leaderboard", async (req, res) => {
-    if (!req.session || !req.session.candidate) {
-        return res.status(401).json({ success: false, message: "Please log in to view the leaderboard." });
-    }
-    try {
-        const currentUserId = String(req.session.candidate.userId || "").toLowerCase();
-        const rows = await unifiedDb.getLeaderboardStandings(20);
-        const entries = rows.map((r, idx) => {
-            const name = r.candidate_name || r.candidate_user_id || "Candidate";
-            const inits = String(name).trim().split(/\s+/).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("") || "ST";
-            return {
-                rank: idx + 1,
-                userId: r.candidate_user_id,
-                name: name,
-                initials: inits,
-                testId: r.test_id,
-                testTitle: r.test_title || r.test_id || "Mock Test",
-                obtainedMarks: Number(r.obtained_marks || 0),
-                totalMarks: Number(r.total_marks || 0),
-                percentage: Number(r.percentage || 0),
-                timeTakenSeconds: Number(r.time_taken_seconds || 0),
-                isCurrentUser: String(r.candidate_user_id || "").toLowerCase() === currentUserId
-            };
+        return res.json({
+            success: true,
+            currentUserId: req.session.candidate.userId,
+            entries,
+            leaderboard: entries
         });
-        return res.json({ success: true, currentUserId: req.session.candidate.userId, entries });
     } catch (error) {
         console.error("Leaderboard error:", error);
         return res.status(500).json({ success: false, message: "Unable to load leaderboard standings." });

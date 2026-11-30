@@ -974,12 +974,25 @@ let notesPrefetched = false;
 
 async function prefetchAllNotes(force = false) {
     if (notesPrefetched && !force) return allPublishedNotesCache;
+    // Instant restore from sessionStorage for 0ms transition
+    if (!allPublishedNotesCache.length) {
+        try {
+            const cached = sessionStorage.getItem("slogon_published_notes_cache");
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    allPublishedNotesCache = parsed;
+                }
+            }
+        } catch (e) {}
+    }
     try {
         const res = await fetch("/api/notes");
         const data = await res.json();
         if (data && data.success && Array.isArray(data.notes)) {
             allPublishedNotesCache = data.notes;
             notesPrefetched = true;
+            try { sessionStorage.setItem("slogon_published_notes_cache", JSON.stringify(data.notes)); } catch (e) {}
         }
     } catch (err) {
         console.warn("Could not prefetch notes:", err);

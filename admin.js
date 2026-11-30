@@ -2966,18 +2966,38 @@ function initAdminMobileTabs() {
 
     window.loadAdminUploadedNotes = async function () {
         if (!notesListEl) return;
+        // Fast path: instant render from session cache
+        const cachedNotes = sessionStorage.getItem("slogon_admin_notes_cache");
+        if (cachedNotes) {
+            try {
+                const parsed = JSON.parse(cachedNotes);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    renderAdminNotesList(parsed);
+                }
+            } catch (e) {}
+        }
+
         try {
             const res = await fetch("/api/admin/notes");
             const data = await res.json();
             const notes = (data && data.notes) ? data.notes : [];
-            if (adminNotesCountBadge) adminNotesCountBadge.textContent = String(notes.length);
+            sessionStorage.setItem("slogon_admin_notes_cache", JSON.stringify(notes));
+            renderAdminNotesList(notes);
+        } catch (err) {
+            console.warn("Could not load admin notes:", err);
+        }
+    };
 
-            if (!notes.length) {
-                notesListEl.innerHTML = `<div style="background:rgba(255,255,255,0.88); border:1.5px dashed #E2B887; border-radius:18px; padding:24px; text-align:center; color:#6E4A4E; font-size:13px; font-weight:600;">No notes uploaded yet. Switch to "+ Add Note" to upload one.</div>`;
-                return;
-            }
+    function renderAdminNotesList(notes) {
+        if (!notesListEl) return;
+        if (adminNotesCountBadge) adminNotesCountBadge.textContent = String(notes.length);
 
-            notesListEl.innerHTML = "";
+        if (!notes.length) {
+            notesListEl.innerHTML = `<div style="background:rgba(255,255,255,0.88); border:1.5px dashed #E2B887; border-radius:18px; padding:24px; text-align:center; color:#6E4A4E; font-size:13px; font-weight:600;">No notes uploaded yet. Switch to "+ Add Note" to upload one.</div>`;
+            return;
+        }
+
+        notesListEl.innerHTML = "";
             notes.forEach(note => {
                 const card = document.createElement("article");
                 card.className = "notes-list-card";
