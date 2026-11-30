@@ -4014,6 +4014,213 @@
                 cursor: pointer;
             }
 
+            /* QUESTION BANK EXECUTIVE STUDIO & DESKTOP SUITE */
+            .question-studio-stack {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .question-step-card {
+                background: #FFFFFF;
+                border-radius: 20px;
+                border: 1.5px solid #E2B887;
+                padding: 20px;
+                box-shadow: 0 8px 24px rgba(58, 1, 13, 0.06);
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .question-form-row {
+                display: grid;
+                grid-template-columns: 1.2fr 0.8fr;
+                gap: 12px;
+            }
+
+            @media (max-width: 580px) {
+                .question-form-row {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .duration-chips-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-top: 7px;
+                flex-wrap: wrap;
+            }
+
+            .page-dur-btn {
+                border: 1px solid #E2B887;
+                background: #FAF3EC;
+                color: #580E22;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 11.5px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.18s ease;
+            }
+
+            .page-dur-btn:hover {
+                background: #F4E2D0;
+                border-color: #7C1B34;
+            }
+
+            .page-dur-btn.active {
+                background: #7C1B34;
+                color: #FDF4EE;
+                border-color: #7C1B34;
+                box-shadow: 0 2px 8px rgba(124, 27, 52, 0.28);
+            }
+
+            .question-blueprint-card {
+                background: linear-gradient(145deg, #FCF8F4 0%, #F8EFE6 100%);
+                border: 1px dashed #C89B5B;
+                border-radius: 14px;
+                padding: 14px;
+                margin-top: 10px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .blueprint-card-top {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 12.5px;
+                color: #3A010D;
+            }
+
+            .blueprint-card-icon {
+                width: 24px;
+                height: 24px;
+                border-radius: 6px;
+                background: #E8C088;
+                color: #3A010D;
+                display: grid;
+                place-items: center;
+            }
+
+            .blueprint-card-text {
+                font-size: 11.5px;
+                color: #6E4A4E;
+                line-height: 1.45;
+                margin: 0;
+            }
+
+            .blueprint-card-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 11.5px;
+                font-weight: 700;
+                color: #7C1B34;
+                text-decoration: underline;
+                margin-top: 4px;
+            }
+
+            .notes-dropzone.drag-over {
+                background: #F5E6D6;
+                border-color: #7C1B34;
+                transform: scale(1.01);
+            }
+
+            /* TOOLBAR DESKTOP ACTION BUTTONS */
+            .toolbar-actions-group {
+                display: none;
+            }
+
+            @media (min-width: 901px) {
+                .admin-mobile-header {
+                    display: none !important;
+                }
+
+                .toolbar-actions-group {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-left: auto;
+                }
+
+                .btn-toolbar-action {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 8px 16px;
+                    border-radius: 999px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    text-decoration: none;
+                    white-space: nowrap;
+                }
+
+                .btn-toolbar-upload {
+                    background: linear-gradient(110deg, #7C1B34 0%, #5F1024 100%);
+                    color: #FDF4EE;
+                    border: 1px solid rgba(232, 192, 136, 0.45);
+                    box-shadow: 0 3px 10px rgba(95, 16, 36, 0.22);
+                }
+                .btn-toolbar-upload:hover {
+                    background: linear-gradient(110deg, #94223E 0%, #7C1B34 100%);
+                    transform: translateY(-1px);
+                    box-shadow: 0 5px 15px rgba(95, 16, 36, 0.32);
+                }
+
+                .btn-toolbar-notes {
+                    background: #FFFFFF;
+                    color: #5F1024;
+                    border: 1.5px solid #E2B887;
+                    box-shadow: 0 2px 8px rgba(58, 1, 13, 0.06);
+                }
+                .btn-toolbar-notes:hover {
+                    background: #FAF3EC;
+                    border-color: #7C1B34;
+                    transform: translateY(-1px);
+                }
+
+                /* DESKTOP 2-COLUMN STUDIO LAYOUTS */
+                .notes-studio-stack,
+                .question-studio-stack {
+                    display: grid;
+                    grid-template-columns: 1.18fr 0.82fr;
+                    gap: 22px;
+                    align-items: start;
+                }
+
+                .question-studio-stack .question-step-card:nth-child(1),
+                .question-studio-stack .question-step-card:nth-child(2),
+                .notes-studio-stack .notes-step-card:nth-child(1),
+                .notes-studio-stack .notes-step-card:nth-child(2) {
+                    grid-column: 1;
+                }
+
+                .question-studio-stack .question-step-card:nth-child(3),
+                .notes-studio-stack .notes-step-card:nth-child(3) {
+                    grid-column: 2;
+                    grid-row: 1 / span 3;
+                    position: sticky;
+                    top: 24px;
+                }
+
+                .notes-studio-submit-btn,
+                #noteUploadStatusBanner {
+                    grid-column: 2;
+                }
+
+                /* Notes List Multi-Column Card Grid on Desktop */
+                .notes-list-stack {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+                    gap: 20px;
+                }
+            }
+
             /* Student Ranks Podium & List on Admin */
             .mobile-leaderboard-banner {
                 background: linear-gradient(180deg, #FDF4EE 0%, #FBDEC7 45%, #F1D6C7 100%);
@@ -5006,6 +5213,23 @@
                 <span class="nav-text">Examinations</span>
             </button>
 
+            <button class="nav-link" id="desktopAddQuestionNav" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span class="nav-text">Upload Questions</span>
+            </button>
+
+            <button class="nav-link" id="desktopNotesNav" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    <line x1="9" y1="7" x2="15" y2="7"/>
+                    <line x1="9" y1="11" x2="15" y2="11"/>
+                </svg>
+                <span class="nav-text">Study Notes Studio</span>
+            </button>
+
             <button class="nav-link" id="helpNav" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="9"/>
@@ -5163,6 +5387,16 @@
                             </svg>
                             <input id="searchInput" type="search" placeholder="Search examination sets..." aria-label="Search examinations">
                         </label>
+                        <div class="toolbar-actions-group">
+                            <button type="button" class="btn-toolbar-action btn-toolbar-upload" id="toolbarUploadBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                                <span>+ Upload Questions</span>
+                            </button>
+                            <button type="button" class="btn-toolbar-action btn-toolbar-notes" id="toolbarNotesBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                <span>Study Notes Studio</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="count" id="resultCount">Showing 0 question sets</div>
@@ -5289,6 +5523,10 @@
                     </div>
                     <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
                 </div>
+
+                <button type="button" class="notes-back-btn" id="notesBackToExamsBtn" style="display: inline-flex; margin-bottom: 14px;">
+                    &larr; Back to Examinations
+                </button>
 
                 <div class="notes-hero-card">
                     <div class="notes-hero-top-badge-row">
@@ -5513,7 +5751,7 @@
             </section>
 
             <!-- ==============================================
-                 MOBILE SECTION 3: ADD / UPLOAD QUESTION SET PAGE
+                 MOBILE & DESKTOP SECTION 3: ADD / UPLOAD QUESTION SET STUDIO
             =============================================== -->
             <section id="adminAddQuestionSection" class="admin-sub-section">
                 <div class="admin-mobile-header">
@@ -5525,71 +5763,192 @@
                     <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
                 </div>
 
+                <button type="button" class="notes-back-btn" id="questionBackToExamsBtn" style="display: inline-flex; margin-bottom: 14px;">
+                    &larr; Back to Examinations
+                </button>
+
                 <div class="notes-hero-card">
-                    <span class="admin-hero-eyebrow">QUESTION BANK &bull; AUTHORING</span>
-                    <h2 class="admin-hero-title">Upload Question Set</h2>
-                    <p class="admin-hero-sub">Parse Word, PDF, Excel, CSV, TXT, or JSON files with scheduled release timing.</p>
+                    <div class="notes-hero-top-badge-row">
+                        <span class="notes-hero-studio-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            QUESTION BANK &bull; AUTHORING STUDIO
+                        </span>
+                        <span class="notes-hero-sync-pill">● Parser Engine Ready</span>
+                    </div>
+                    <h2 class="admin-hero-title">Upload Examination Set</h2>
+                    <p class="admin-hero-sub">Automatically parse Word (.docx), PDF, Excel (.xlsx), CSV, TXT, or JSON files. Set stream targeting, timing, and scheduled release timer.</p>
+                    <div class="notes-hero-metrics-grid">
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">All Formats</span>
+                            <span class="metric-lbl">Word &bull; PDF &bull; Excel</span>
+                        </div>
+                        <div class="notes-hero-metric-divider"></div>
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">Auto-Split</span>
+                            <span class="metric-lbl">P1 / P2 Streaming</span>
+                        </div>
+                        <div class="notes-hero-metric-divider"></div>
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">Instant &amp; Timed</span>
+                            <span class="metric-lbl">Release Mode</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="admin-upload-page-card">
-                    <div>
-                        <label for="pageUploadExamTitle">Examination Display Title</label>
-                        <input type="text" id="pageUploadExamTitle" placeholder="e.g. UGC NET Mock Exam 02">
+                <div class="question-studio-stack">
+                    <!-- STEP 01: EXAM ARCHITECTURE & STREAM -->
+                    <div class="question-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Examination Details &amp; Stream</h3>
+                                    <p class="notes-step-desc">Specify the test title, target syllabus stream, and examination duration.</p>
+                                </div>
+                            </div>
+                            <span class="notes-step-tag">STEP 01</span>
+                        </div>
+
+                        <div class="notes-field-group">
+                            <label for="pageUploadExamTitle" class="notes-field-label">
+                                <span>Examination Display Title</span>
+                                <span class="notes-field-required">* REQUIRED</span>
+                            </label>
+                            <input type="text" id="pageUploadExamTitle" class="notes-input" placeholder="e.g. UGC NET Mock Exam 02 - Paper 1 &amp; 2">
+                            <div class="notes-field-hint">Visible to enrolled candidates in their examination directory.</div>
+                        </div>
+
+                        <div class="question-form-row">
+                            <div class="notes-field-group">
+                                <label for="pageUploadSubject" class="notes-field-label">
+                                    <span>Paper Stream</span>
+                                    <span class="notes-field-required">* REQUIRED</span>
+                                </label>
+                                <div class="notes-select-wrapper">
+                                    <select id="pageUploadSubject" class="notes-select">
+                                        <option value="All" selected>All Students (Common Stream)</option>
+                                        <option value="Paper 1 - General Paper">Paper 1 - General Paper</option>
+                                        <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + Paper 2 - Tamil</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="notes-field-group">
+                                <label for="pageUploadDuration" class="notes-field-label">
+                                    <span>Duration (Minutes)</span>
+                                    <span class="notes-field-required">* REQUIRED</span>
+                                </label>
+                                <input type="number" id="pageUploadDuration" class="notes-input" value="180" min="5" max="360">
+                                <div class="duration-chips-row">
+                                    <button type="button" class="page-dur-btn" data-dur="30">30m</button>
+                                    <button type="button" class="page-dur-btn" data-dur="60">60m</button>
+                                    <button type="button" class="page-dur-btn" data-dur="90">90m</button>
+                                    <button type="button" class="page-dur-btn active" data-dur="180">180m (3h)</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px;">
-                        <div>
-                            <label for="pageUploadSubject">Paper Stream</label>
-                            <select id="pageUploadSubject">
-                                <option value="All" selected>All Students</option>
-                                <option value="Paper 1 - General Paper">Paper 1 - General</option>
-                                <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + 2 - Tamil</option>
-                            </select>
+                    <!-- STEP 02: QUESTION BANK DROPZONE & PAYLOAD -->
+                    <div class="question-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Question Bank File Dropzone</h3>
+                                    <p class="notes-step-desc">Accepts Word, PDF, Excel, CSV, TXT, or JSON. Automatic question parsing.</p>
+                                </div>
+                            </div>
+                            <span class="notes-step-tag">STEP 02</span>
                         </div>
-                        <div>
-                            <label for="pageUploadDuration">Duration (Mins)</label>
-                            <input type="number" id="pageUploadDuration" value="180" min="5" max="360">
-                        </div>
-                    </div>
 
-                    <div class="release-timer-card" style="margin-bottom: 0;">
-                        <label style="margin-bottom: 0;">When to Release</label>
-                        <div class="release-mode-row">
-                            <button type="button" class="release-mode-btn active" id="pageReleaseNowBtn">Publish Now</button>
-                            <button type="button" class="release-mode-btn" id="pageReleaseScheduleBtn">Schedule Timer</button>
+                        <input type="file" id="pageSetFileInput" style="display: none;" accept=".docx,.pdf,.xlsx,.csv,.txt,.json">
+                        
+                        <div class="notes-dropzone" id="pageDropBoxArea">
+                            <div class="notes-dropzone-icon">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                            </div>
+                            <strong class="notes-dropzone-heading">Drag &amp; Drop Question Bank File Here</strong>
+                            <p class="notes-dropzone-sub">or click to browse from your device</p>
+                            <div class="notes-format-pills">
+                                <span class="format-pill">Word (.docx)</span>
+                                <span class="format-pill">PDF</span>
+                                <span class="format-pill">Excel (.xlsx)</span>
+                                <span class="format-pill">CSV</span>
+                                <span class="format-pill">TXT</span>
+                                <span class="format-pill">JSON</span>
+                            </div>
                         </div>
-                        <div class="release-datetime-wrap" id="pageReleaseDatetimeWrap">
-                            <label for="pageUploadReleaseAt" style="text-transform:none; letter-spacing:0; font-weight:600; color:#6E4A4E; margin-top:4px;">Select Publish Date &amp; Time</label>
-                            <input type="datetime-local" id="pageUploadReleaseAt">
-                        </div>
-                    </div>
 
-                    <div>
-                        <label>Question Bank File</label>
-                        <input type="file" id="pageSetFileInput" style="display: none;">
-                        <div class="admin-upload-dropzone" id="pageDropBoxArea">
-                            <strong style="display:block; font-size:13.5px; color:#3A010D; margin-bottom:3px;">Tap to Choose Question File</strong>
-                            <span style="font-size:11.5px; color:#6E4A4E;">Word (.docx), PDF, Excel (.xlsx), CSV, TXT, or JSON</span>
-                        </div>
-                        <div class="selected-file-card" id="pageSelectedFileCard" style="display: none; margin-top: 8px;">
+                        <div class="selected-file-card" id="pageSelectedFileCard" style="display: none; margin-top: 12px;">
                             <div class="file-card-left">
-                                <div class="file-type-badge badge-docx" id="pageFileTypeBadge">FILE</div>
+                                <div class="file-type-badge badge-docx" id="pageFileTypeBadge">DOCX</div>
                             </div>
                             <div class="file-card-details">
-                                <div class="file-card-name" id="pageFileCardName">file.docx</div>
+                                <div class="file-card-name" id="pageFileCardName">examination_questions.docx</div>
                                 <div class="file-card-meta">
                                     <span id="pageFileCardSize">0 KB</span>
                                     <span>&bull;</span>
-                                    <span class="status-ready">Ready to upload</span>
+                                    <span class="status-ready">&#x2713; Verified &bull; Ready to publish</span>
                                 </div>
                             </div>
                             <button type="button" class="btn-change-file" id="pageChangeFileBtn">Change</button>
                         </div>
                     </div>
 
-                    <button type="button" class="notes-list-cta" id="pageSubmitUploadButton">
-                        <span>Publish Question Set</span><span>&rarr;</span>
-                    </button>
+                    <!-- STEP 03: RELEASE SCHEDULE & BLUEPRINT GUIDE -->
+                    <div class="question-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Release Timing &amp; Policy</h3>
+                                    <p class="notes-step-desc">Publish immediately to live students or schedule a future exam timer.</p>
+                                </div>
+                            </div>
+                            <span class="notes-step-tag">STEP 03</span>
+                        </div>
+
+                        <div class="release-timer-card" style="margin-bottom: 0;">
+                            <label class="notes-field-label" style="margin-bottom: 0;">When to Release</label>
+                            <div class="release-mode-row">
+                                <button type="button" class="release-mode-btn active" id="pageReleaseNowBtn">Publish Immediately (Live)</button>
+                                <button type="button" class="release-mode-btn" id="pageReleaseScheduleBtn">Schedule Exam Timer</button>
+                            </div>
+                            <div class="release-datetime-wrap" id="pageReleaseDatetimeWrap">
+                                <label for="pageUploadReleaseAt" style="text-transform:none; letter-spacing:0; font-weight:700; color:#6E4A4E; margin-top:6px; display:block; font-size:12px;">Select Publish Date &amp; Time</label>
+                                <input type="datetime-local" id="pageUploadReleaseAt" class="notes-input" style="font-size:13px;">
+                                <div class="notes-field-hint" style="margin-top: 5px;">Candidates will see a live countdown clock until this scheduled time arrives.</div>
+                            </div>
+                        </div>
+
+                        <!-- BLUEPRINT GUIDE EMBED CARD -->
+                        <div class="question-blueprint-card">
+                            <div class="blueprint-card-top">
+                                <div class="blueprint-card-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                </div>
+                                <strong>Question Formatting Standard</strong>
+                            </div>
+                            <p class="blueprint-card-text">
+                                Ensure each question contains 4 options (A, B, C, D) and an explicit Answer key. Multi-language (English / Tamil) is automatically parsed and aligned.
+                            </p>
+                            <a href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" class="blueprint-card-link">
+                                <span>View Authoring Blueprint (PDF)</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            </a>
+                        </div>
+
+                        <button type="button" class="notes-studio-submit-btn" id="pageSubmitUploadButton" style="margin-top: 18px;">
+                            <span>Publish Question Set</span><span>&rarr;</span>
+                        </button>
+                    </div>
                 </div>
             </section>
 

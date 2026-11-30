@@ -138,8 +138,26 @@ const dropdownEmail = document.getElementById("dropdownEmail");
 // NAVIGATION WORKSPACES
 // -----------------------------------------------------
 
+function hideAllAdminSections() {
+    const examSectionEl = document.getElementById("examSection");
+    const helpSectionEl = document.getElementById("helpSection");
+    const notesSectionEl = document.getElementById("adminNotesSection");
+    const addQuestionSectionEl = document.getElementById("adminAddQuestionSection");
+    const ranksSectionEl = document.getElementById("adminRanksSection");
+    const profileSectionEl = document.getElementById("adminProfileSection");
+
+    if (examSectionEl) examSectionEl.style.display = "none";
+    if (helpSectionEl) helpSectionEl.style.display = "none";
+    if (notesSectionEl) notesSectionEl.style.display = "none";
+    if (addQuestionSectionEl) addQuestionSectionEl.style.display = "none";
+    if (ranksSectionEl) ranksSectionEl.style.display = "none";
+    if (profileSectionEl) profileSectionEl.style.display = "none";
+}
+
 function setActiveNav(activeBtn) {
-    [questionsNav, helpNav].forEach(btn => {
+    const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
+    const desktopNotesNav = document.getElementById("desktopNotesNav");
+    [questionsNav, desktopAddQuestionNav, desktopNotesNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) activeBtn.classList.add("active");
@@ -164,18 +182,65 @@ function resetSearchBar(inputEl, renderFn) {
 function showQuestionsSection() {
     setActiveNav(questionsNav);
     resetSearchBar(searchInput, renderSets);
+    hideAllAdminSections();
     if (examSection) examSection.style.display = "block";
-    if (helpSection) helpSection.style.display = "none";
+    if (pageTitle) pageTitle.textContent = "Examinations";
+    if (pageSubtitle) pageSubtitle.textContent = "Browse your available question sets and split question banks.";
+    const tabHomeBtn = document.getElementById("tabHomeBtn");
+    if (tabHomeBtn) {
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b === tabHomeBtn));
+    }
     backToSets();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showAddQuestionSection() {
+    const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
+    const tabAddQuestionBtn = document.getElementById("tabAddQuestionBtn");
+    setActiveNav(desktopAddQuestionNav);
+    if (tabAddQuestionBtn) {
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b === tabAddQuestionBtn));
+    }
+    hideAllAdminSections();
+    const addQSec = document.getElementById("adminAddQuestionSection");
+    if (addQSec) addQSec.style.display = "block";
+    if (pageTitle) pageTitle.textContent = "Upload Question Set";
+    if (pageSubtitle) pageSubtitle.textContent = "Publish and schedule examination question banks with automated formatting.";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showNotesSection() {
+    const desktopNotesNav = document.getElementById("desktopNotesNav");
+    const tabNotesBtn = document.getElementById("tabNotesBtn");
+    setActiveNav(desktopNotesNav);
+    if (tabNotesBtn) {
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b === tabNotesBtn));
+    }
+    hideAllAdminSections();
+    const notesSec = document.getElementById("adminNotesSection");
+    if (notesSec) notesSec.style.display = "block";
+    if (pageTitle) pageTitle.textContent = "Study Notes Studio";
+    if (pageSubtitle) pageSubtitle.textContent = "Curate, publish, and distribute high-yield lecture notes and syllabus units.";
+    const addPanel = document.getElementById("adminAddNotePanel");
+    const listPanel = document.getElementById("adminManageNotesPanel");
+    const addTab = document.getElementById("adminNoteTabAddBtn");
+    const listTab = document.getElementById("adminNoteTabListBtn");
+    if (addPanel) addPanel.style.display = "flex";
+    if (listPanel) listPanel.style.display = "none";
+    if (addTab) addTab.classList.add("active");
+    if (listTab) listTab.classList.remove("active");
+    if (typeof window.loadAdminUploadedNotes === "function") window.loadAdminUploadedNotes();
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showHelpSection() {
     setActiveNav(helpNav);
     resetSearchBar(searchInput, renderSets);
-    if (examSection) examSection.style.display = "none";
+    hideAllAdminSections();
     if (helpSection) helpSection.style.display = "block";
     if (pageTitle) pageTitle.textContent = "Administrator Help";
     if (pageSubtitle) pageSubtitle.textContent = "Guidance on Excel question formats, auto-splitting, and paper stream assignments.";
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // -----------------------------------------------------
@@ -1716,6 +1781,20 @@ function bindEventListeners() {
     if (questionsNav) questionsNav.addEventListener("click", showQuestionsSection);
     if (helpNav) helpNav.addEventListener("click", showHelpSection);
 
+    const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
+    const desktopNotesNav = document.getElementById("desktopNotesNav");
+    const toolbarUploadBtn = document.getElementById("toolbarUploadBtn");
+    const toolbarNotesBtn = document.getElementById("toolbarNotesBtn");
+    const questionBackToExamsBtn = document.getElementById("questionBackToExamsBtn");
+    const notesBackToExamsBtn = document.getElementById("notesBackToExamsBtn");
+
+    if (desktopAddQuestionNav) desktopAddQuestionNav.addEventListener("click", showAddQuestionSection);
+    if (desktopNotesNav) desktopNotesNav.addEventListener("click", showNotesSection);
+    if (toolbarUploadBtn) toolbarUploadBtn.addEventListener("click", showAddQuestionSection);
+    if (toolbarNotesBtn) toolbarNotesBtn.addEventListener("click", showNotesSection);
+    if (questionBackToExamsBtn) questionBackToExamsBtn.addEventListener("click", showQuestionsSection);
+    if (notesBackToExamsBtn) notesBackToExamsBtn.addEventListener("click", showQuestionsSection);
+
     // Inspector & Bulk Actions
     if (backToSetsButton) backToSetsButton.addEventListener("click", backToSets);
 
@@ -2455,6 +2534,32 @@ function initAdminMobileTabs() {
 
     if (pageDropBoxArea && pageSetFileInput) {
         pageDropBoxArea.addEventListener("click", () => pageSetFileInput.click());
+
+        ["dragenter", "dragover"].forEach(eventName => {
+            pageDropBoxArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                pageDropBoxArea.classList.add("drag-over");
+            }, false);
+        });
+
+        ["dragleave", "drop"].forEach(eventName => {
+            pageDropBoxArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                pageDropBoxArea.classList.remove("drag-over");
+            }, false);
+        });
+
+        pageDropBoxArea.addEventListener("drop", (e) => {
+            const dt = e.dataTransfer;
+            const files = dt && dt.files;
+            if (files && files.length > 0) {
+                pageSetFileInput.files = files;
+                const changeEvt = new Event("change", { bubbles: true });
+                pageSetFileInput.dispatchEvent(changeEvt);
+            }
+        }, false);
     }
     if (pageChangeFileBtn && pageSetFileInput) {
         pageChangeFileBtn.addEventListener("click", () => pageSetFileInput.click());
@@ -2472,6 +2577,24 @@ function initAdminMobileTabs() {
             if (sizeEl) sizeEl.textContent = `${Math.max(1, Math.round(file.size / 1024))} KB`;
             if (pageDropBoxArea) pageDropBoxArea.style.display = "none";
             if (pageSelectedFileCard) pageSelectedFileCard.style.display = "flex";
+        });
+    }
+
+    // Preset duration buttons
+    const pageDurBtns = document.querySelectorAll(".page-dur-btn");
+    const durInput = document.getElementById("pageUploadDuration");
+    if (pageDurBtns.length && durInput) {
+        pageDurBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                pageDurBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                durInput.value = btn.getAttribute("data-dur") || "180";
+            });
+        });
+        durInput.addEventListener("input", () => {
+            pageDurBtns.forEach(b => {
+                b.classList.toggle("active", b.getAttribute("data-dur") === durInput.value);
+            });
         });
     }
 
@@ -2531,8 +2654,8 @@ function initAdminMobileTabs() {
                 if (titleEl) titleEl.value = "";
                 if (pageSetFileInput) pageSetFileInput.value = "";
                 if (pageSelectedFileCard) pageSelectedFileCard.style.display = "none";
-                if (pageDropBoxArea) pageDropBoxArea.style.display = "block";
                 await fetchSets();
+                showQuestionsSection();
                 if (tabHomeBtn) tabHomeBtn.click();
             } catch (err) {
                 alert(err.message || "Upload failed.");
