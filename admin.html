@@ -226,13 +226,14 @@
         }
 
         .nav-link:hover {
-            background: rgba(23, 107, 82, 0.06);
-            color: var(--charcoal);
+            background: #FAF2EA;
+            color: #5B1024;
         }
 
         .nav-link.active {
-            background: var(--emerald);
-            color: var(--white);
+            background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%);
+            color: #FDF4EE;
+            box-shadow: 0 4px 12px rgba(88, 14, 34, 0.22);
         }
 
         .sidebar-bottom {
@@ -3319,126 +3320,137 @@
                 transform: scale(1.06);
                 background: #F3D9B8;
             }
-
-            .release-timer-card {
-                background: #F9EBDD;
-                border: 1px solid rgba(226, 184, 135, 0.65);
-                border-radius: 16px;
-                padding: 12px 14px;
-                margin-bottom: 14px;
-            }
-
-            .release-mode-row,
-            .release-toggle-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-                margin-top: 8px;
-            }
-
-            .release-mode-btn,
-            .release-toggle-btn {
-                appearance: none;
-                -webkit-appearance: none;
-                border: 1.25px solid rgba(218, 175, 122, 0.75);
-                background: #FFFFFF !important;
-                color: #5B1024 !important;
-                border-radius: 12px;
-                padding: 10px 12px;
-                font-size: 12.5px;
-                font-weight: 700;
-                cursor: pointer;
-                transition: all 0.18s ease;
-                text-align: center;
-            }
-
-            .release-mode-btn.active,
-            .release-toggle-btn.active {
-                background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%) !important;
-                color: #FDF4EE !important;
-                border-color: #5B1024 !important;
-                box-shadow: 0 4px 12px rgba(88, 14, 34, 0.22);
-            }
-
-            .release-datetime-wrap {
-                margin-top: 10px;
-                display: none;
-            }
-
-            .release-datetime-wrap.show {
-                display: block;
-            }
-
-            .release-datetime-wrap input {
-                width: 100%;
-                padding: 9px 12px;
-                border-radius: 10px;
-                border: 1.25px solid rgba(218, 175, 122, 0.75);
-                background: #FFFFFF;
-                color: #3A010D;
-                font-size: 13px;
-                font-weight: 600;
-            }
-
-            /* DEDICATED UPLOAD QUESTIONS PAGE CARD */
-            .admin-upload-page-card {
-                background: linear-gradient(165deg, #FFFFFF 0%, #FCF9F5 52%, #F8F0E8 100%);
-                border: 1.5px solid #E2B887;
-                border-radius: 24px;
-                padding: 18px;
-                box-shadow: 0 10px 26px rgba(58, 1, 13, 0.08), inset 0 1px 0 #FFFFFF;
-                display: flex;
-                flex-direction: column;
-                gap: 14px;
-            }
-
-            .admin-upload-page-card label {
-                display: block;
-                font-size: 11.5px;
-                font-weight: 800;
-                color: #5B1024;
-                text-transform: uppercase;
-                letter-spacing: 0.45px;
-                margin-bottom: 6px;
-            }
-
-            .admin-upload-page-card input[type="text"],
-            .admin-upload-page-card input[type="number"],
-            .admin-upload-page-card select {
-                width: 100%;
-                padding: 11px 13px;
-                border-radius: 12px;
-                border: 1.25px solid rgba(218, 175, 122, 0.72);
-                background: #FFFFFF;
-                color: #3A010D;
-                font-size: 13.5px;
-                font-weight: 600;
-                outline: none;
-            }
-
-            .admin-upload-page-card input:focus,
-            .admin-upload-page-card select:focus {
-                border-color: #7C1B34;
-                box-shadow: 0 0 0 3px rgba(124, 27, 52, 0.12);
-            }
-
-            .admin-upload-dropzone {
-                border: 1.5px dashed #C89B5B;
-                background: #FAF2EA;
-                border-radius: 16px;
-                padding: 20px 14px;
-                text-align: center;
-                cursor: pointer;
-                transition: background 0.18s ease, border-color 0.18s ease;
-            }
-
-            .admin-upload-dropzone:hover {
-                background: #F5E6D6;
-                border-color: #7C1B34;
-            }
         } /* End of @media (max-width: 900px) from line 2882 */
 
-        /* Shared & Desktop Studio Luxury Styles (Applies to both Desktop and Mobile) */
+        /* SHARED & DESKTOP STUDIO LUXURY STYLES (Applies to both Desktop and Mobile) */
+        .release-timer-card {
+            background: #F9EBDD;
+            border: 1px solid rgba(226, 184, 135, 0.65);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .release-mode-row,
+        .release-toggle-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .release-mode-btn,
+        .release-toggle-btn {
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1.5px solid #E2B887;
+            background: #FFFFFF !important;
+            color: #5B1024 !important;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.35;
+            box-shadow: 0 2px 6px rgba(58, 1, 13, 0.04);
+        }
+
+        .release-mode-btn:hover,
+        .release-toggle-btn:hover {
+            background: #FAF3EC !important;
+            border-color: #7C1B34;
+            transform: translateY(-1px);
+        }
+
+        .release-mode-btn.active,
+        .release-toggle-btn.active {
+            background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%) !important;
+            color: #FDF4EE !important;
+            border-color: #5B1024 !important;
+            box-shadow: 0 4px 14px rgba(88, 14, 34, 0.25);
+        }
+
+        .release-datetime-wrap {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .release-datetime-wrap.show {
+            display: block;
+        }
+
+        .release-datetime-wrap input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1.25px solid rgba(218, 175, 122, 0.75);
+            background: #FFFFFF;
+            color: #3A010D;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* DEDICATED UPLOAD QUESTIONS PAGE CARD */
+        .admin-upload-page-card {
+            background: linear-gradient(165deg, #FFFFFF 0%, #FCF9F5 52%, #F8F0E8 100%);
+            border: 1.5px solid #E2B887;
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 10px 26px rgba(58, 1, 13, 0.08), inset 0 1px 0 #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .admin-upload-page-card label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #5B1024;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            margin-bottom: 6px;
+        }
+
+        .admin-upload-page-card input[type="text"],
+        .admin-upload-page-card input[type="number"],
+        .admin-upload-page-card select {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1.25px solid rgba(218, 175, 122, 0.72);
+            background: #FFFFFF;
+            color: #3A010D;
+            font-size: 13.5px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .admin-upload-page-card input:focus,
+        .admin-upload-page-card select:focus {
+            border-color: #7C1B34;
+            box-shadow: 0 0 0 3px rgba(124, 27, 52, 0.12);
+        }
+
+        .admin-upload-dropzone {
+            border: 1.5px dashed #C89B5B;
+            background: #FAF2EA;
+            border-radius: 16px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .admin-upload-dropzone:hover {
+            background: #F5E6D6;
+            border-color: #7C1B34;
+        }
         .admin-sub-section {
             display: none;
         }
@@ -4037,8 +4049,8 @@
 
             .question-form-row {
                 display: grid;
-                grid-template-columns: 1.2fr 0.8fr;
-                gap: 12px;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
             }
 
             @media (max-width: 580px) {
@@ -5541,7 +5553,7 @@
                 <div class="notes-tab-switcher">
                     <button type="button" class="notes-tab-btn active" id="adminNoteTabAddBtn">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        <span>+ Add Study Note</span>
+                        <span>Add Study Note</span>
                     </button>
                     <button type="button" class="notes-tab-btn" id="adminNoteTabListBtn">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -5706,14 +5718,14 @@
                                 <div class="notes-field-hint" style="margin-top: 5px;">Note will stay securely hidden from students until this scheduled countdown completes.</div>
                             </div>
                         </div>
+
+                        <!-- PUBLISHING ACTION BAR & STATUS -->
+                        <div id="noteUploadStatusBanner" style="display: none; padding: 12px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-top: 10px;"></div>
+
+                        <button type="button" class="notes-studio-submit-btn" id="noteSubmitUploadBtn" style="margin-top: 14px;">
+                            <span>Publish Study Note</span><span>&rarr;</span>
+                        </button>
                     </div>
-
-                    <!-- PUBLISHING ACTION BAR & STATUS -->
-                    <div id="noteUploadStatusBanner" style="display: none; padding: 12px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700;"></div>
-
-                    <button type="button" class="notes-studio-submit-btn" id="noteSubmitUploadBtn">
-                        <span>Publish Study Note</span><span>&rarr;</span>
-                    </button>
                 </div>
 
                 <div id="adminManageNotesPanel" style="display: none;">
