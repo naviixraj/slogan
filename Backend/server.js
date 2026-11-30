@@ -159,6 +159,25 @@ app.use((req, res, next) => {
 });
 
 // Clean URL Page Routes & Guards
+app.get("/api/health", async (req, res) => {
+    try {
+        const isSupabaseActive = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY);
+        const sets = await unifiedDb.listQuestionSets();
+        return res.json({
+            status: "ok",
+            database: isSupabaseActive ? "Supabase Cloud PostgreSQL" : "Local SQLite",
+            supabaseConnected: isSupabaseActive,
+            questionSetsCount: (sets && sets.length) || 0,
+            timestamp: new Date().toISOString()
+        });
+    } catch (err) {
+        return res.status(500).json({
+            status: "error",
+            message: err.message,
+            timestamp: new Date().toISOString()
+        });
+    }
+});
 app.get(["/admin", "/admin.html"], (req, res, next) => {
     if (!req.session.candidate) {
         return res.redirect("/login?next=admin");
