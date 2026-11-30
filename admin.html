@@ -3723,7 +3723,8 @@
             }
 
             .notes-drop-studio:hover,
-            .notes-drop-studio.drag-active {
+            .notes-drop-studio.drag-active,
+            .notes-drop-studio.drag-over {
                 border-color: #7C1B34;
                 background: #F4E5D4;
                 box-shadow: 0 6px 20px rgba(124, 27, 52, 0.12);
@@ -3745,7 +3746,8 @@
             }
 
             .notes-drop-studio:hover .notes-drop-icon-aura,
-            .notes-drop-studio.drag-active .notes-drop-icon-aura {
+            .notes-drop-studio.drag-active .notes-drop-icon-aura,
+            .notes-drop-studio.drag-over .notes-drop-icon-aura {
                 transform: scale(1.08);
                 background: #EED1B9;
             }
@@ -5863,37 +5865,35 @@
                             <span class="notes-step-tag">STEP 02</span>
                         </div>
 
-                        <input type="file" id="pageSetFileInput" style="display: none;" accept=".docx,.pdf,.xlsx,.csv,.txt,.json">
-                        
-                        <div class="notes-dropzone" id="pageDropBoxArea">
-                            <div class="notes-dropzone-icon">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
-                            </div>
-                            <strong class="notes-dropzone-heading">Drag &amp; Drop Question Bank File Here</strong>
-                            <p class="notes-dropzone-sub">or click to browse from your device</p>
-                            <div class="notes-format-pills">
-                                <span class="format-pill">Word (.docx)</span>
-                                <span class="format-pill">PDF</span>
-                                <span class="format-pill">Excel (.xlsx)</span>
-                                <span class="format-pill">CSV</span>
-                                <span class="format-pill">TXT</span>
-                                <span class="format-pill">JSON</span>
-                            </div>
-                        </div>
-
-                        <div class="selected-file-card" id="pageSelectedFileCard" style="display: none; margin-top: 12px;">
-                            <div class="file-card-left">
-                                <div class="file-type-badge badge-docx" id="pageFileTypeBadge">DOCX</div>
-                            </div>
-                            <div class="file-card-details">
-                                <div class="file-card-name" id="pageFileCardName">examination_questions.docx</div>
-                                <div class="file-card-meta">
-                                    <span id="pageFileCardSize">0 KB</span>
-                                    <span>&bull;</span>
-                                    <span class="status-ready">&#x2713; Verified &bull; Ready to publish</span>
+                        <div class="notes-field-group">
+                            <input type="file" id="pageSetFileInput" style="display: none;" accept=".docx,.pdf,.xlsx,.csv,.txt,.json">
+                            
+                            <div class="notes-drop-studio" id="pageDropBoxArea">
+                                <div class="notes-drop-icon-aura">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                                        <polyline points="12 13 12 7 9 10"/>
+                                        <polyline points="12 7 15 10"/>
+                                    </svg>
+                                </div>
+                                <div class="notes-drop-prompt">
+                                    Drag &amp; drop question bank file here, or <span class="browse-link">browse from device</span>
                                 </div>
                             </div>
-                            <button type="button" class="btn-change-file" id="pageChangeFileBtn">Change</button>
+
+                            <div class="notes-selected-card" id="pageSelectedFileCard" style="display: none;">
+                                <div class="notes-selected-left">
+                                    <div class="notes-selected-icon-badge" id="pageFileTypeBadge" style="font-size: 11px; font-weight: 800;">DOCX</div>
+                                    <div style="min-width: 0;">
+                                        <div class="notes-selected-name" id="pageFileCardName">examination_questions.docx</div>
+                                        <div class="notes-selected-meta-row">
+                                            <span class="notes-selected-meta" id="pageFileCardSize">0 KB</span>
+                                            <span class="notes-selected-ready">&check; Ready to Publish</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="notes-change-file-btn" id="pageChangeFileBtn">Change File</button>
+                            </div>
                         </div>
                     </div>
 
