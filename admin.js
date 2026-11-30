@@ -2030,7 +2030,43 @@ function bindEventListeners() {
     // File Selector, Drop Box & Rich Selected Card
     if (dropBoxArea && setFileInput) {
         dropBoxArea.addEventListener("click", () => setFileInput.click());
+
+        // Professional Drag & Drop Support
+        dropBoxArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBoxArea.classList.add("drag-active");
+        });
+
+        dropBoxArea.addEventListener("dragleave", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBoxArea.classList.remove("drag-active");
+        });
+
+        dropBoxArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBoxArea.classList.remove("drag-active");
+
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                setFileInput.files = e.dataTransfer.files;
+                handleFileSelected();
+            }
+        });
     }
+
+    // Quick Duration Preset Buttons
+    document.querySelectorAll(".duration-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const min = btn.getAttribute("data-min");
+            if (min && uploadDuration) {
+                uploadDuration.value = min;
+            }
+        });
+    });
+
     if (setFileInput) {
         setFileInput.addEventListener("change", handleFileSelected);
     }

@@ -1752,25 +1752,250 @@
             border-color: var(--emerald);
         }
 
-        .drop-box {
-            border: 2px dashed #CBD5E1;
-            border-radius: 8px;
-            padding: 22px;
-            text-align: center;
-            background: #F8FAFC;
-            cursor: pointer;
-        }
-
-        .drop-box:hover {
-            border-color: var(--emerald);
-            background: var(--emerald-soft);
-        }
-
-        /* MODAL UPLOAD STYLES */
+        /* ====================================================
+           EXECUTIVE MODAL UPLOAD STYLES (PROFESSIONAL REDESIGN)
+        ==================================================== */
         #uploadModal .form-modal-box {
-            width: min(620px, 95%);
-            max-height: 90vh;
+            width: min(660px, 95%);
+            max-height: 92vh;
             overflow-y: auto;
+            border-radius: 20px;
+            padding: 0;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.22);
+            position: relative;
+        }
+
+        .modal-accent-bar {
+            height: 5px;
+            background: linear-gradient(90deg, #10B981 0%, #059669 50%, #047857 100%);
+            width: 100%;
+        }
+
+        .upload-modal-inner {
+            padding: 26px 30px;
+        }
+
+        .executive-modal-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .header-icon-capsule {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+            border: 1.5px solid #A7F3D0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #059669;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+
+        .header-text-block {
+            flex: 1;
+        }
+
+        .header-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .header-tag-pill {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #059669;
+            background: #ECFDF5;
+            padding: 2.5px 8px;
+            border-radius: 6px;
+            border: 1px solid #A7F3D0;
+        }
+
+        .header-title-text {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.3px;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .header-subtitle-text {
+            font-size: 12.5px;
+            color: #64748B;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .modal-section-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+
+        .modal-section-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #475569;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-section-title svg {
+            color: #059669;
+        }
+
+        .executive-drop-box {
+            border: 2px dashed #CBD5E1;
+            border-radius: 14px;
+            padding: 26px 20px;
+            text-align: center;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .executive-drop-box:hover,
+        .executive-drop-box.drag-active {
+            border-color: #10B981;
+            background: #F0FDF4;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.12);
+        }
+
+        .drop-icon-aura {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #ECFDF5;
+            color: #059669;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .executive-drop-box:hover .drop-icon-aura,
+        .executive-drop-box.drag-active .drop-icon-aura {
+            transform: scale(1.08);
+            background: #D1FAE5;
+        }
+
+        .drop-primary-prompt {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+
+        .drop-primary-prompt .browse-link {
+            color: #059669;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .drop-subtext {
+            font-size: 12px;
+            color: #64748B;
+            margin-bottom: 12px;
+        }
+
+        .format-pills-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .format-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #E2E8F0;
+        }
+
+        .format-pill.pill-docx { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+        .format-pill.pill-pdf { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
+        .format-pill.pill-xlsx { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+        .format-pill.pill-csv { background: #F0FDFA; color: #0D9488; border-color: #99F6E4; }
+        .format-pill.pill-json { background: #FFFBEB; color: #D97706; border-color: #FDE68A; }
+
+        .duration-presets-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .duration-preset-btn {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #475569;
+            border-radius: 6px;
+            padding: 3px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .duration-preset-btn:hover {
+            border-color: #059669;
+            color: #059669;
+            background: #ECFDF5;
+        }
+
+        .upload-guarantee-box {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .upload-guarantee-box svg {
+            color: #059669;
+            flex-shrink: 0;
+        }
+
+        .guarantee-text {
+            font-size: 11.5px;
+            color: #166534;
+            line-height: 1.45;
+        }
+
+        .guarantee-text strong {
+            color: #14532D;
         }
 
         .paste-textarea {
@@ -5049,83 +5274,175 @@
 
     <!-- MODAL: ADD / UPLOAD QUESTION SET -->
     <div class="modal" id="uploadModal" aria-hidden="true">
-        <div class="form-modal-box">
-            <div class="upload-modal-top-actions">
-                <a class="upload-guide-pill-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Open Authoring Guide" aria-label="Open Authoring Guide">i</a>
-                <button class="modal-close-icon-btn" id="closeUploadModalButton" type="button" aria-label="Close dialog">✕</button>
-            </div>
-            <div class="form-modal-header" style="padding-right: 72px;">
-                <h3 style="font-family: 'Playfair Display', Georgia, serif; color: #3A010D; font-size: 20px;">Add Question Set</h3>
-                <p style="font-size: 11.5px; color: #6E4A4E; margin-top: 3px;">Upload an exam bank file and choose immediate publish or scheduled release timer.</p>
-            </div>
+            <!-- Top Gradient Accent Bar -->
+            <div class="modal-accent-bar"></div>
 
-            <div class="form-field">
-                <label for="uploadExamTitle">Examination Display Title (How students see it)</label>
-                <input type="text" id="uploadExamTitle" placeholder="e.g. NEET Mock Exam 02 / Physics Chapter Test">
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-                <div class="form-field">
-                    <label for="uploadSubject">Subject / Target Paper Stream</label>
-                    <select id="uploadSubject">
-                        <option value="All" selected>All (All Students)</option>
-                        <option value="Paper 1 - General Paper">Paper 1 - General Paper</option>
-                        <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + Paper 2 - Tamil</option>
-                    </select>
+            <div class="upload-modal-inner">
+                <div style="position: absolute; top: 16px; right: 20px; display: flex; align-items: center; gap: 8px; z-index: 10;">
+                    <a class="upload-guide-pill-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Open Authoring Guide" aria-label="Open Authoring Guide" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; background: #F1F5F9; color: #475569; padding: 4px 10px; border-radius: 20px; border: 1px solid #CBD5E1;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        Blueprint
+                    </a>
+                    <button class="modal-close-icon-btn" id="closeUploadModalButton" type="button" aria-label="Close dialog" style="position: static;">✕</button>
                 </div>
-                <div class="form-field">
-                    <label for="uploadDuration">Time Duration (Minutes)</label>
-                    <input type="number" id="uploadDuration" placeholder="e.g. 60" value="60" min="5" max="360">
-                </div>
-            </div>
-
-            <!-- RELEASE SCHEDULE TIMER -->
-            <div class="release-timer-card">
-                <label style="display:block; font-size:12px; font-weight:800; color:#3A010D; text-transform:uppercase; letter-spacing:0.5px;">When to Release</label>
-                <div class="release-mode-row">
-                    <button type="button" class="release-mode-btn active" id="releaseNowBtn" data-release-mode="immediate">Publish Now</button>
-                    <button type="button" class="release-mode-btn" id="releaseScheduleBtn" data-release-mode="scheduled">Schedule Timer</button>
-                </div>
-                <div class="release-datetime-wrap" id="releaseDatetimeWrap">
-                    <label for="uploadReleaseAt" style="display:block; font-size:11.5px; font-weight:600; color:#6E4A4E; margin-bottom:5px;">Select Publish Date &amp; Time</label>
-                    <input type="datetime-local" id="uploadReleaseAt">
-                </div>
-            </div>
-
-            <!-- FILE UPLOAD -->
-            <div class="form-field" id="uploadFilePane">
-                <label>Select Question Bank File (Word, PDF, Excel, CSV, TXT, JSON)</label>
-                <input type="file" id="setFileInput" style="display: none;">
-
-                <!-- DROP BOX (Shown when no file is chosen) -->
-                <div class="drop-box" id="dropBoxArea">
-                    <p style="font-size: 13px; font-weight: 700; color: var(--charcoal); margin-bottom: 4px;">Choose any file from your computer</p>
-                    <span id="selectedFileNameLabel" style="font-size: 11px; color: var(--muted);">Click to browse Word (.docx), PDF, Excel, CSV, TXT, or JSON</span>
-                </div>
-
-                <!-- RICH FILE CARD (Immediately shown after selecting a file) -->
-                <div class="selected-file-card" id="selectedFileCard" style="display: none;">
-                    <div class="file-card-left">
-                        <div class="file-type-badge badge-docx" id="fileTypeBadge">DOCX</div>
+                
+                <!-- Executive Header -->
+                <div class="executive-modal-header" style="padding-right: 120px;">
+                    <div class="header-icon-capsule">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="12" y1="18" x2="12" y2="12"></line>
+                            <polyline points="9 15 12 12 15 15"></polyline>
+                        </svg>
                     </div>
-                    <div class="file-card-details">
-                        <div class="file-card-name" id="fileCardName">file_name.docx</div>
-                        <div class="file-card-meta" id="fileCardMeta">
-                            <span id="fileCardSize">0 KB</span>
-                            <span>•</span>
-                            <span class="status-ready">● Ready to split & save</span>
+                    <div class="header-text-block">
+                        <div class="header-badge-row">
+                            <span class="header-tag-pill">Exam &amp; Notes Publisher</span>
+                            <span style="font-size: 11px; color: #10B981; font-weight: 700;">● Cloud Processing Ready</span>
+                        </div>
+                        <h3 class="header-title-text">Publish Question Set &amp; Notes</h3>
+                        <p class="header-subtitle-text">Upload your question paper, notes bank, or mock test. Single MCQs, options (A–D), and answers are parsed and synchronized automatically.</p>
+                    </div>
+
+                </div>
+
+                <!-- SECTION 1: METADATA & STREAM CONFIGURATION -->
+                <div class="modal-section-card">
+                    <div class="modal-section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        1. Examination Details &amp; Stream Assignment
+                    </div>
+
+                    <div class="form-field" style="margin-bottom: 12px;">
+                        <label for="uploadExamTitle" style="font-weight: 700; color: #1E293B; display: flex; justify-content: space-between;">
+                            <span>Examination / Notes Display Title</span>
+                            <span style="font-size: 11px; font-weight: 500; color: #64748B;">Visible to students</span>
+                        </label>
+                        <input type="text" id="uploadExamTitle" placeholder="e.g. NEET Mock Exam 02 / General Studies Paper 1" style="height: 42px; border-radius: 9px; font-size: 13px; font-weight: 500;">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-field">
+                            <label for="uploadSubject" style="font-weight: 700; color: #1E293B;">Target Paper Stream</label>
+                            <select id="uploadSubject" style="height: 42px; border-radius: 9px; font-size: 12.5px; font-weight: 500;">
+                                <option value="All" selected>All (All Registered Students)</option>
+                                <option value="Paper 1 - General Paper">Paper 1 - General Paper</option>
+                                <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + Paper 2 - Tamil</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="uploadDuration" style="font-weight: 700; color: #1E293B; display: flex; justify-content: space-between;">
+                                <span>Duration</span>
+                                <span style="font-size: 11px; color: #64748B;">(Minutes)</span>
+                            </label>
+                            <input type="number" id="uploadDuration" placeholder="e.g. 60" value="60" min="5" max="360" style="height: 42px; border-radius: 9px; font-size: 13px; font-weight: 600;">
+                            
+                            <!-- Quick Duration Presets -->
+                            <div class="duration-presets-row">
+                                <span style="font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase;">Quick:</span>
+                                <button type="button" class="duration-preset-btn" data-min="30">30m</button>
+                                <button type="button" class="duration-preset-btn" data-min="60">60m</button>
+                                <button type="button" class="duration-preset-btn" data-min="90">90m</button>
+                                <button type="button" class="duration-preset-btn" data-min="180">180m</button>
+                            </div>
                         </div>
                     </div>
-                    <button type="button" class="btn-change-file" id="changeFileBtn" title="Change file">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                        Change
+
+                    <!-- Release Schedule Timer -->
+                    <div class="release-timer-card" style="margin-top: 14px; margin-bottom: 0;">
+                        <label style="display:block; font-size:11px; font-weight:800; color:#3A010D; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">When to Release</label>
+                        <div class="release-mode-row">
+                            <button type="button" class="release-mode-btn active" id="releaseNowBtn" data-release-mode="immediate">Publish Now</button>
+                            <button type="button" class="release-mode-btn" id="releaseScheduleBtn" data-release-mode="scheduled">Schedule Timer</button>
+                        </div>
+                        <div class="release-datetime-wrap" id="releaseDatetimeWrap">
+                            <label for="uploadReleaseAt" style="display:block; font-size:11px; font-weight:600; color:#6E4A4E; margin-bottom:4px;">Select Publish Date &amp; Time</label>
+                            <input type="datetime-local" id="uploadReleaseAt" style="height: 38px; border-radius: 8px; border: 1.25px solid rgba(218,175,122,0.72); padding: 0 10px; width: 100%; box-sizing: border-box; font-size: 12.5px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: FILE UPLOAD ZONE -->
+                <div class="modal-section-card" style="margin-bottom: 0;">
+                    <div class="modal-section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        2. Upload Document or Question Bank
+                    </div>
+
+                    <div class="form-field" id="uploadFilePane" style="margin-bottom: 0;">
+                        <input type="file" id="setFileInput" style="display: none;" accept=".docx,.pdf,.xlsx,.csv,.txt,.json">
+
+                        <!-- INTERACTIVE EXECUTIVE DROP BOX -->
+                        <div class="executive-drop-box" id="dropBoxArea">
+                            <div class="drop-icon-aura">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                                    <polyline points="12 13 12 7 9 10"/>
+                                    <polyline points="12 7 15 10"/>
+                                </svg>
+                            </div>
+                            <div class="drop-primary-prompt">
+                                Drag and drop your file here, or <span class="browse-link">browse from device</span>
+                            </div>
+                            <div class="drop-subtext">
+                                Upload question papers, notes, or spreadsheets for automatic MCQ extraction.
+                            </div>
+
+                            <!-- Supported Format Chips -->
+                            <div class="format-pills-row">
+                                <span class="format-pill pill-docx">📄 Word (.docx)</span>
+                                <span class="format-pill pill-pdf">📑 PDF Document</span>
+                                <span class="format-pill pill-xlsx">📊 Excel (.xlsx)</span>
+                                <span class="format-pill pill-csv">📋 CSV Data</span>
+                                <span class="format-pill pill-json">⚡ JSON Format</span>
+                            </div>
+                            <div style="margin-top: 10px; font-size: 11px; font-weight: 600; color: #94A3B8;">
+                                Maximum file size: 30 MB • Automatic Question &amp; Key Extraction
+                            </div>
+                            <span id="selectedFileNameLabel" style="display: none;"></span>
+                        </div>
+
+                        <!-- RICH SELECTED FILE CARD (Shown immediately when file is selected) -->
+                        <div class="selected-file-card" id="selectedFileCard" style="display: none;">
+                            <div class="file-card-left">
+                                <div class="file-type-badge badge-docx" id="fileTypeBadge">DOCX</div>
+                            </div>
+                            <div class="file-card-details">
+                                <div class="file-card-name" id="fileCardName">file_name.docx</div>
+                                <div class="file-card-meta" id="fileCardMeta">
+                                    <span id="fileCardSize">0 KB</span>
+                                    <span>•</span>
+                                    <span class="status-ready">● Ready to split &amp; publish</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-change-file" id="changeFileBtn" title="Select a different file">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                                Change
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Processing Guarantee Info Banner -->
+                    <div class="upload-guarantee-box">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <polyline points="9 12 11 14 15 10"/>
+                        </svg>
+                        <div class="guarantee-text">
+                            <strong>Instant AI Processing:</strong> Questions, 4 options (A, B, C, D), and answer keys will be parsed, verified, and published to candidate dashboards automatically.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL FOOTER BUTTONS -->
+                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #E2E8F0;">
+                    <button class="btn-cancel-modal" id="cancelUploadButton" type="button" style="height: 42px; padding: 0 18px; font-size: 13px; font-weight: 600; border-radius: 9px;">Cancel</button>
+                    <button class="btn-upload-set" id="submitUploadButton" type="button" style="height: 42px; padding: 0 24px; font-size: 13px; font-weight: 700; border-radius: 9px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px rgba(23, 107, 82, 0.25);">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Publish &amp; Save Set</span>
                     </button>
                 </div>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
-                <button class="btn-cancel-modal" id="cancelUploadButton" type="button">Cancel</button>
-                <button class="btn-upload-set" id="submitUploadButton" type="button" style="height: 40px; padding: 0 20px;">Save Question Set</button>
             </div>
         </div>
     </div>
