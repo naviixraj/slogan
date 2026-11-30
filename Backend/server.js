@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const compression = require("compression");
 const path = require("path");
 const fs = require("fs");
 const https = require("https");
@@ -22,6 +23,7 @@ const upload = multer({
 
 const app = express();
 app.set("trust proxy", 1);
+app.use(compression());
 const PORT = process.env.PORT || 3000;
 const ROOT = path.join(__dirname, "..");
 
@@ -39,7 +41,7 @@ app.use(
                 "script-src-attr": ["'self'", "'unsafe-inline'"],
                 "style-src": ["'self'", "https:", "'unsafe-inline'"],
                 "font-src": ["'self'", "https:", "data:"],
-                "img-src": ["'self'", "data:"]
+                "img-src": ["'self'", "data:", "blob:"]
             }
         }
     })
@@ -47,12 +49,19 @@ app.use(
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
-// Prevent browser caching of HTML pages to guarantee immediate updates
+// High-performance caching policy: HTML stays strictly fresh; static assets are cached on client & Edge
 app.use((req, res, next) => {
-    if (req.path.endsWith(".html") || req.path === "/" || !path.extname(req.path)) {
+    const ext = path.extname(req.path).toLowerCase();
+    if (ext === ".html" || req.path === "/" || !ext) {
         res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
         res.setHeader("Pragma", "no-cache");
         res.setHeader("Expires", "0");
+    } else if (ext === ".png" || ext === ".jpg" || ext === ".jpeg" || ext === ".webp" || ext === ".svg" || ext === ".ico") {
+        res.setHeader("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    } else if (ext === ".woff" || ext === ".woff2" || ext === ".ttf") {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    } else if (ext === ".css" || ext === ".js") {
+        res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
     }
     next();
 });
@@ -1587,10 +1596,28 @@ function resolveScheduledSetStatus(setRow) {
     return { ...setRow, status: "coming", releaseAt };
 }
 
+let cachedQuestionSets = null;
+let cachedQuestionSetsAt = 0;
+
+async function getCachedQuestionSets() {
+    if (cachedQuestionSets && (Date.now() - cachedQuestionSetsAt < 60000)) {
+        return cachedQuestionSets;
+    }
+    const rawSets = await unifiedDb.listQuestionSets();
+    cachedQuestionSets = rawSets;
+    cachedQuestionSetsAt = Date.now();
+    return cachedQuestionSets;
+}
+
+function invalidateQuestionSetsCache() {
+    cachedQuestionSets = null;
+    cachedQuestionSetsAt = 0;
+}
+
 // Get all Question Sets
 app.get("/api/admin/sets", requireAdmin, async (req, res) => {
     try {
-        const rawSets = await unifiedDb.listQuestionSets();
+        const rawSets = await getCachedQuestionSets();
         const sets = rawSets.map(resolveScheduledSetStatus);
         return res.json({ success: true, sets });
     } catch (error) {
@@ -1682,6 +1709,7 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
             status: initialStatus,
             questionsJson: questions
         });
+        invalidateQuestionSetsCache();
 
         return res.json({
             success: true,
@@ -1840,8 +1868,7 @@ app.post(
 
 app.get("/api/admin/notes", requireAdmin, async (req, res) => {
     try {
-        const rows = await unifiedDb.listStudyNotes();
-        const notes = rows.map(formatStudyNoteMeta);
+        const notes = await getCachedNotesMeta();
         return res.json({ success: true, notes });
     } catch (error) {
         console.error("List admin notes error:", error);
@@ -2055,6 +2082,7 @@ app.delete("/api/admin/sets/:id", requireAdmin, async (req, res) => {
         if (!deleted) {
             return res.status(404).json({ success: false, message: "Question set not found." });
         }
+        invalidateQuestionSetsCache();
 
         return res.json({ success: true, message: `Question set ${setId} deleted.` });
     } catch (error) {
@@ -2376,7 +2404,7 @@ app.get("/api/student/tests", async (req, res) => {
     }
 
     try {
-        const rawTests = await unifiedDb.listQuestionSets();
+        const rawTests = await getCachedQuestionSets();
         const allTests = rawTests.map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
 

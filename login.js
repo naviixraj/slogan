@@ -370,6 +370,9 @@ async function handleGoogleCredentialResponse(response) {
 
         // Secure Tab Isolation: Authorize only this browser tab
         sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+        if (data && data.candidate) {
+            sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
+        }
 
         setTimeout(() => {
             const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
@@ -681,6 +684,9 @@ if (loginForm) {
 
             // Secure Tab Isolation: Authorize only this browser tab
             sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+            if (sessionData && sessionData.candidate) {
+                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(sessionData.candidate));
+            }
 
             const userRole = (sessionData.candidate && sessionData.candidate.role) || "Student";
             setTimeout(() => {
@@ -878,6 +884,13 @@ if (registerForm) {
 
             // Secure Tab Isolation: Authorize only this browser tab
             sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+            sessionStorage.setItem("slogon_cached_candidate", JSON.stringify({
+                name: candidateName,
+                userId: finalUserId,
+                email: email,
+                role: "Student",
+                examCombination: examCombination || "Paper 1"
+            }));
 
             // Cache candidate info for immediate seamless load on tests.html
             localStorage.setItem("candidateInfo", JSON.stringify({

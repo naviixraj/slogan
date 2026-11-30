@@ -67,7 +67,42 @@ let mockTests = Array.from({ length: 10 }, (_, i) => ({
     status: "coming"
 }));
 
+function applyStudentTestsData(testsArray) {
+    if (!Array.isArray(testsArray)) return;
+    const dbTests = testsArray.map(t => ({
+        id: t.id,
+        title: t.title,
+        status: t.status || "available",
+        releaseAt: t.releaseAt || null,
+        subject: t.subject || "All",
+        questionsCount: t.questions_count,
+        duration: t.duration,
+        isDb: true
+    }));
+    const existingIds = new Set(dbTests.map(t => t.id.toUpperCase()));
+    existingIds.add("MOCK01");
+    const upcoming = mockTests
+        .filter(m => !existingIds.has(m.id.toUpperCase()))
+        .map(m => ({ ...m, status: "coming" }));
+    mockTests = [...dbTests, ...upcoming];
+    renderTests();
+    if (typeof performQuestionPaperSearch === "function") {
+        performQuestionPaperSearch();
+    }
+}
+
 async function loadStudentTests() {
+    // Fast path: instant render from session cache
+    const cached = sessionStorage.getItem("slogon_student_tests_cache");
+    if (cached) {
+        try {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                applyStudentTestsData(parsed);
+            }
+        } catch (e) {}
+    }
+
     try {
         const res = await fetch("/api/student/tests", {
             credentials: "same-origin"
@@ -75,27 +110,8 @@ async function loadStudentTests() {
         if (res.ok) {
             const data = await res.json();
             if (data.success && Array.isArray(data.tests)) {
-                const dbTests = data.tests.map(t => ({
-                    id: t.id,
-                    title: t.title,
-                    status: t.status || "available",
-                    releaseAt: t.releaseAt || null,
-                    subject: t.subject || "All",
-                    questionsCount: t.questions_count,
-                    duration: t.duration,
-                    isDb: true
-                }));
-                // Filter out any unwanted/dummy MOCK01 so only real admin uploaded sets appear as available
-                const existingIds = new Set(dbTests.map(t => t.id.toUpperCase()));
-                existingIds.add("MOCK01");
-                const upcoming = mockTests
-                    .filter(m => !existingIds.has(m.id.toUpperCase()))
-                    .map(m => ({ ...m, status: "coming" }));
-                mockTests = [...dbTests, ...upcoming];
-                renderTests();
-                if (typeof performQuestionPaperSearch === "function") {
-                    performQuestionPaperSearch();
-                }
+                sessionStorage.setItem("slogon_student_tests_cache", JSON.stringify(data.tests));
+                applyStudentTestsData(data.tests);
             }
         }
     } catch (e) {
@@ -1214,10 +1230,144 @@ function showHelp() {
    LOAD AUTHENTICATED CANDIDATE
    ----------------------------------------------------- */
 
+function applyCandidateProfile(cand) {
+    if (!cand) return;
+    const name = cand.name || "Student";
+    const userId = cand.userId || "";
+    const role = cand.role || "Student";
+    const email = cand.email || `${userId}@slogon.edu`;
+    const tag = initials(name);
+    const picture = cand.picture || "";
+
+    function renderAvatar(elem, pic, text) {
+        if (!elem) return;
+        elem.textContent = "";
+        if (pic && typeof pic === "string" && /^https?:\/\//i.test(pic)) {
+            const img = document.createElement("img");
+            img.src = pic;
+            img.alt = "Profile";
+            img.style.cssText = "width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;";
+            img.addEventListener("error", () => {
+                elem.textContent = text;
+            }, { once: true });
+            elem.appendChild(img);
+            elem.style.padding = "0";
+            elem.style.overflow = "hidden";
+        } else {
+            elem.textContent = text;
+        }
+    }
+
+    if (candidateName) candidateName.textContent = name;
+    renderAvatar(candidateAvatar, picture, tag);
+    renderAvatar(topAvatar, picture, tag);
+    renderAvatar(dropdownAvatar, picture, tag);
+
+    if (dropdownCandidateName) dropdownCandidateName.textContent = name;
+    if (dropdownUserId) dropdownUserId.textContent = userId;
+    if (dropdownRole) dropdownRole.textContent = role;
+    if (dropdownEmail) dropdownEmail.textContent = email;
+
+    const candidateCombo = cand.examCombination || cand.exam_combination || "Paper 1 - General Paper";
+
+    const mobileProfileAvatar = document.getElementById("mobileProfileAvatar");
+    const mobileProfileName = document.getElementById("mobileProfileName");
+    const mobileProfileUserId = document.getElementById("mobileProfileUserId");
+    const mobileProfileStream = document.getElementById("mobileProfileStream");
+    const mobileProfileEmail = document.getElementById("mobileProfileEmail");
+    const leaderUserAvatar = document.getElementById("leaderUserAvatar");
+    const leaderUserName = document.getElementById("leaderUserName");
+
+    if (mobileProfileName) mobileProfileName.textContent = name;
+    if (mobileProfileUserId) mobileProfileUserId.textContent = userId;
+    if (mobileProfileStream) mobileProfileStream.textContent = candidateCombo;
+    if (mobileProfileEmail) mobileProfileEmail.textContent = email;
+    const mobileProfileRole = document.getElementById("mobileProfileRole");
+    if (mobileProfileRole) mobileProfileRole.textContent = role || "Student Candidate";
+    renderAvatar(mobileProfileAvatar, picture, tag);
+    renderAvatar(leaderUserAvatar, picture, tag);
+    if (leaderUserName) leaderUserName.textContent = name;
+
+    function applyAdaptiveProfileTheme(picUrl) {
+        const hero = document.getElementById("mobileProfileHero");
+        if (!hero) return;
+        const defaultBg = "linear-gradient(135deg, #1E3A8A 0%, #172554 60%, #0F172A 100%)";
+        const defaultShadow = "0 12px 30px rgba(30, 58, 138, 0.25)";
+
+        if (!picUrl || typeof picUrl !== "string") {
+            hero.style.background = defaultBg;
+            hero.style.boxShadow = defaultShadow;
+            return;
+        }
+
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+            try {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                canvas.width = 30;
+                canvas.height = 30;
+                ctx.drawImage(img, 0, 0, 30, 30);
+                const p = ctx.getImageData(0, 0, 30, 30).data;
+                let r = 0, g = 0, b = 0, count = 0;
+                for (let i = 0; i < p.length; i += 16) {
+                    const cr = p[i], cg = p[i+1], cb = p[i+2], ca = p[i+3];
+                    if (ca < 100) continue;
+                    const br = (cr * 299 + cg * 587 + cb * 114) / 1000;
+                    if (br > 235 || br < 20) continue;
+                    r += cr; g += cg; b += cb; count++;
+                }
+                if (count > 0) {
+                    r = Math.round(r / count);
+                    g = Math.round(g / count);
+                    b = Math.round(b / count);
+                    const darkR = Math.max(10, r - 35);
+                    const darkG = Math.max(15, g - 35);
+                    const darkB = Math.max(30, b - 45);
+                    hero.style.background = `linear-gradient(135deg, rgb(${r}, ${g}, ${b}) 0%, rgb(${darkR}, ${darkG}, ${darkB}) 100%)`;
+                    hero.style.boxShadow = `0 12px 30px rgba(${r}, ${g}, ${b}, 0.28)`;
+                    return;
+                }
+            } catch (e) {}
+            hero.style.background = defaultBg;
+            hero.style.boxShadow = defaultShadow;
+        };
+        img.onerror = function() {
+            hero.style.background = defaultBg;
+            hero.style.boxShadow = defaultShadow;
+        };
+        img.src = picUrl;
+    }
+
+    applyAdaptiveProfileTheme(picture);
+    localStorage.setItem("candidateInfo", JSON.stringify({
+        name: name,
+        registerNumber: userId,
+        email: email,
+        role: role,
+        picture: picture,
+        examCombination: candidateCombo,
+        subject: candidateCombo,
+        exam: "UGC NET Mock Test 01"
+    }));
+}
+
 async function loadCandidate() {
+    // Fast path: render instantly from memory or session cache
+    if (window.slogonVerifiedCandidate) {
+        applyCandidateProfile(window.slogonVerifiedCandidate);
+    } else {
+        const raw = sessionStorage.getItem("slogon_cached_candidate");
+        if (raw) {
+            try {
+                const c = JSON.parse(raw);
+                if (c) applyCandidateProfile(c);
+            } catch (e) {}
+        }
+    }
 
     try {
-
         const response = await fetch("/api/me", {
             credentials: "same-origin"
         });
@@ -1229,141 +1379,11 @@ async function loadCandidate() {
             return;
         }
 
-        const name = result.candidate.name || "Student";
-        const userId = result.candidate.userId || "";
-        const role = result.candidate.role || "Student";
-        const email = result.candidate.email || `${userId}@slogon.edu`;
-
-        const tag = initials(name);
-        const picture = result.candidate.picture || "";
-
-        function renderAvatar(elem, pic, text) {
-            if (!elem) return;
-            elem.textContent = "";
-            if (pic && typeof pic === "string" && /^https?:\/\//i.test(pic)) {
-                const img = document.createElement("img");
-                img.src = pic;
-                img.alt = "Profile";
-                img.style.cssText = "width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;";
-                img.addEventListener("error", () => {
-                    elem.textContent = text;
-                }, { once: true });
-                elem.appendChild(img);
-                elem.style.padding = "0";
-                elem.style.overflow = "hidden";
-            } else {
-                elem.textContent = text;
-            }
-        }
-
-        candidateName.textContent = name;
-        renderAvatar(candidateAvatar, picture, tag);
-        renderAvatar(topAvatar, picture, tag);
-        renderAvatar(dropdownAvatar, picture, tag);
-
-        // Populate Profile Dropdown dynamically for any logged-in user
-        if (dropdownCandidateName) dropdownCandidateName.textContent = name;
-        if (dropdownUserId) dropdownUserId.textContent = userId;
-        if (dropdownRole) dropdownRole.textContent = role;
-        if (dropdownEmail) dropdownEmail.textContent = email;
-
-        const candidateCombo = result.candidate.examCombination || result.candidate.exam_combination || "Paper 1 - General Paper";
-
-        // Populate Mobile Profile view & Leaderboard User card
-        const mobileProfileAvatar = document.getElementById("mobileProfileAvatar");
-        const mobileProfileName = document.getElementById("mobileProfileName");
-        const mobileProfileUserId = document.getElementById("mobileProfileUserId");
-        const mobileProfileStream = document.getElementById("mobileProfileStream");
-        const mobileProfileEmail = document.getElementById("mobileProfileEmail");
-        const leaderUserAvatar = document.getElementById("leaderUserAvatar");
-        const leaderUserName = document.getElementById("leaderUserName");
-
-        if (mobileProfileName) mobileProfileName.textContent = name;
-        if (mobileProfileUserId) mobileProfileUserId.textContent = userId;
-        if (mobileProfileStream) mobileProfileStream.textContent = candidateCombo;
-        if (mobileProfileEmail) mobileProfileEmail.textContent = email;
-        const mobileProfileRole = document.getElementById("mobileProfileRole");
-        if (mobileProfileRole) mobileProfileRole.textContent = role || "Student Candidate";
-        renderAvatar(mobileProfileAvatar, picture, tag);
-        renderAvatar(leaderUserAvatar, picture, tag);
-        if (leaderUserName) leaderUserName.textContent = name;
-
-        // Dynamically adapt profile hero color according to profile picture / reference colors
-        function applyAdaptiveProfileTheme(picUrl) {
-            const hero = document.getElementById("mobileProfileHero");
-            if (!hero) return;
-            const defaultBg = "linear-gradient(135deg, #1E3A8A 0%, #172554 60%, #0F172A 100%)";
-            const defaultShadow = "0 12px 30px rgba(30, 58, 138, 0.25)";
-
-            if (!picUrl || typeof picUrl !== "string") {
-                hero.style.background = defaultBg;
-                hero.style.boxShadow = defaultShadow;
-                return;
-            }
-
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.onload = function() {
-                try {
-                    const canvas = document.createElement("canvas");
-                    const ctx = canvas.getContext("2d");
-                    canvas.width = 30;
-                    canvas.height = 30;
-                    ctx.drawImage(img, 0, 0, 30, 30);
-                    const p = ctx.getImageData(0, 0, 30, 30).data;
-                    let r = 0, g = 0, b = 0, count = 0;
-                    for (let i = 0; i < p.length; i += 16) {
-                        const cr = p[i], cg = p[i+1], cb = p[i+2], ca = p[i+3];
-                        if (ca < 100) continue;
-                        const br = (cr * 299 + cg * 587 + cb * 114) / 1000;
-                        if (br > 235 || br < 20) continue;
-                        r += cr; g += cg; b += cb; count++;
-                    }
-                    if (count > 0) {
-                        r = Math.round(r / count);
-                        g = Math.round(g / count);
-                        b = Math.round(b / count);
-                        const darkR = Math.max(10, r - 35);
-                        const darkG = Math.max(15, g - 35);
-                        const darkB = Math.max(30, b - 45);
-                        hero.style.background = `linear-gradient(135deg, rgb(${r}, ${g}, ${b}) 0%, rgb(${darkR}, ${darkG}, ${darkB}) 100%)`;
-                        hero.style.boxShadow = `0 12px 30px rgba(${r}, ${g}, ${b}, 0.28)`;
-                        return;
-                    }
-                } catch (e) {
-                    // Fallback to default reference palette
-                }
-                hero.style.background = defaultBg;
-                hero.style.boxShadow = defaultShadow;
-            };
-            img.onerror = function() {
-                hero.style.background = defaultBg;
-                hero.style.boxShadow = defaultShadow;
-            };
-            img.src = picUrl;
-        }
-
-        applyAdaptiveProfileTheme(picture);
-        // Save candidate info for instructions and exam pages
-        localStorage.setItem("candidateInfo", JSON.stringify({
-            name: name,
-            registerNumber: userId,
-            email: email,
-            role: role,
-            picture: picture,
-            examCombination: candidateCombo,
-            subject: candidateCombo,
-            exam: "UGC NET Mock Test 01"
-        }));
-
+        applyCandidateProfile(result.candidate);
         renderTests();
 
     } catch (error) {
-
         console.error("Dashboard loading error:", error);
-
-        pageMessage.textContent =
-            "Unable to connect to the server. Please refresh the page.";
     }
 }
 

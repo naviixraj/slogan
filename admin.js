@@ -1369,7 +1369,71 @@ async function deleteSingleQuestion(setId, qNum) {
 // SERVER SYNC
 // -----------------------------------------------------
 
+function applyAdminProfile(candidate) {
+    if (!candidate) return;
+    const name = candidate.name || "Master Administrator";
+    const id = candidate.userId || "admin";
+    const role = candidate.role || "Admin";
+    const email = candidate.email || "admin@slogon.edu";
+
+    if (sidebarName) sidebarName.textContent = name;
+    if (dropdownCandidateName) dropdownCandidateName.textContent = name;
+    if (dropdownUserId) dropdownUserId.textContent = id;
+    if (dropdownRole) dropdownRole.textContent = role;
+    if (dropdownEmail) dropdownEmail.textContent = email;
+
+    const inits = name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "MA";
+    const picture = candidate.picture || "";
+
+    function renderAvatar(elem, pic, text) {
+        if (!elem) return;
+        elem.textContent = "";
+        if (pic && typeof pic === "string" && /^https?:\/\//i.test(pic)) {
+            const img = document.createElement("img");
+            img.src = pic;
+            img.alt = "Profile";
+            img.style.cssText = "width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;";
+            img.addEventListener("error", () => {
+                elem.textContent = text;
+            }, { once: true });
+            elem.appendChild(img);
+            elem.style.padding = "0";
+            elem.style.overflow = "hidden";
+        } else {
+            elem.textContent = text;
+        }
+    }
+
+    renderAvatar(sidebarAvatar, picture, inits);
+    renderAvatar(topAvatar, picture, inits);
+    renderAvatar(dropdownAvatar, picture, inits);
+
+    const adminMobileName = document.getElementById("adminMobileName");
+    const adminMobileEmail = document.getElementById("adminMobileEmail");
+    const adminMobileId = document.getElementById("adminMobileId");
+    const adminMobileRole = document.getElementById("adminMobileRole");
+    const adminMobileAvatar = document.getElementById("adminMobileAvatar");
+    if (adminMobileName) adminMobileName.textContent = name;
+    if (adminMobileEmail) adminMobileEmail.textContent = email;
+    if (adminMobileId) adminMobileId.textContent = id;
+    if (adminMobileRole) adminMobileRole.textContent = role;
+    renderAvatar(adminMobileAvatar, picture, inits);
+}
+
 async function loadAdminProfile() {
+    // Fast path: use already verified candidate immediately
+    if (window.slogonVerifiedCandidate) {
+        applyAdminProfile(window.slogonVerifiedCandidate);
+    } else {
+        const raw = sessionStorage.getItem("slogon_cached_candidate");
+        if (raw) {
+            try {
+                const c = JSON.parse(raw);
+                if (c && c.role === "Admin") applyAdminProfile(c);
+            } catch (e) {}
+        }
+    }
+
     try {
         const res = await fetch("/api/me", { credentials: "same-origin" });
         if (!res.ok) {
@@ -1389,66 +1453,32 @@ async function loadAdminProfile() {
             return;
         }
 
-        const name = data.candidate.name || "Master Administrator";
-        const id = data.candidate.userId || "admin";
-        const role = data.candidate.role || "Admin";
-        const email = data.candidate.email || "admin@slogon.edu";
-
-        if (sidebarName) sidebarName.textContent = name;
-        if (dropdownCandidateName) dropdownCandidateName.textContent = name;
-        if (dropdownUserId) dropdownUserId.textContent = id;
-        if (dropdownRole) dropdownRole.textContent = role;
-        if (dropdownEmail) dropdownEmail.textContent = email;
-
-        const inits = name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "MA";
-        const picture = data.candidate.picture || "";
-
-        function renderAvatar(elem, pic, text) {
-            if (!elem) return;
-            elem.textContent = "";
-            if (pic && typeof pic === "string" && /^https?:\/\//i.test(pic)) {
-                const img = document.createElement("img");
-                img.src = pic;
-                img.alt = "Profile";
-                img.style.cssText = "width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;";
-                img.addEventListener("error", () => {
-                    elem.textContent = text;
-                }, { once: true });
-                elem.appendChild(img);
-                elem.style.padding = "0";
-                elem.style.overflow = "hidden";
-            } else {
-                elem.textContent = text;
-            }
-        }
-
-        renderAvatar(sidebarAvatar, picture, inits);
-        renderAvatar(topAvatar, picture, inits);
-        renderAvatar(dropdownAvatar, picture, inits);
-
-        const adminMobileName = document.getElementById("adminMobileName");
-        const adminMobileEmail = document.getElementById("adminMobileEmail");
-        const adminMobileId = document.getElementById("adminMobileId");
-        const adminMobileRole = document.getElementById("adminMobileRole");
-        const adminMobileAvatar = document.getElementById("adminMobileAvatar");
-        if (adminMobileName) adminMobileName.textContent = name;
-        if (adminMobileEmail) adminMobileEmail.textContent = email;
-        if (adminMobileId) adminMobileId.textContent = id;
-        if (adminMobileRole) adminMobileRole.textContent = role;
-        renderAvatar(adminMobileAvatar, picture, inits);
+        applyAdminProfile(data.candidate);
     } catch (e) {
         console.log("Profile verification error:", e);
-        window.location.replace("login?next=admin");
     }
 }
 
 async function fetchSets() {
+    // Fast path: instant render from session cache
+    const cachedSetsRaw = sessionStorage.getItem("slogon_admin_sets_cache");
+    if (cachedSetsRaw && (!activeSets || activeSets.length === 0)) {
+        try {
+            const cached = JSON.parse(cachedSetsRaw);
+            if (Array.isArray(cached) && cached.length > 0) {
+                activeSets = cached;
+                renderSets();
+            }
+        } catch (e) {}
+    }
+
     try {
         const res = await fetch("/api/admin/sets", { credentials: "same-origin" });
         if (res.ok) {
             const data = await res.json();
             if (data.success && Array.isArray(data.sets) && data.sets.length > 0) {
                 activeSets = data.sets;
+                sessionStorage.setItem("slogon_admin_sets_cache", JSON.stringify(data.sets));
                 renderSets();
             }
         }

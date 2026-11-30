@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>document.documentElement.style.visibility='hidden';</script>
+    <script>
+        try {
+            var _c = sessionStorage.getItem("slogon_cached_candidate");
+            if (!_c) {
+                document.documentElement.style.visibility = 'hidden';
+            }
+        } catch (e) {
+            document.documentElement.style.visibility = 'hidden';
+        }
+    </script>
     <script src="auth-guard.js"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -12,6 +21,7 @@
     <title>Examinations | SLOGON ACADEMY</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 
     <style>

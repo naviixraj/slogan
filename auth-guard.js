@@ -19,30 +19,53 @@
         return;
     }
 
-    // 1. Immediately hide document to prevent any UI flashing
-    if (document.documentElement) {
-        document.documentElement.style.visibility = "hidden";
-    }
-
-    // 2. CHECK ONE-TIME ENTRY TOKEN (From Google OAuth redirect)
+    // 1. Check one-time entry token from OAuth redirect
     var urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has("auth_token")) {
         sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
-        // Clean URL immediately so token cannot be copied or shared
         urlParams.delete("auth_token");
         var cleanSearch = urlParams.toString() ? ("?" + urlParams.toString()) : "";
         window.history.replaceState({}, document.title, window.location.pathname + cleanSearch);
     }
 
-    // 3. STRICT TAB ISOLATION (Detect direct URL copy-paste into new tab/window)
+    // 2. Strict tab isolation check
     var tabSession = sessionStorage.getItem("slogon_tab_session");
     if (!tabSession) {
         console.warn("[SECURITY LOCK] Direct URL copy-paste detected! Blocked access to:", pathname);
-        // Wipe any storage to prevent session leakage
         sessionStorage.clear();
-        // Redirect immediately to clean /login
         window.location.replace("login");
         return;
+    }
+
+    var isAdminPage = pathname.indexOf("admin") !== -1;
+    var isExamPage = pathname.indexOf("exam") !== -1;
+
+    // 3. Fast-path: Check cached session credentials for INSTANT zero-wait UI reveal
+    var cachedCandidateRaw = sessionStorage.getItem("slogon_cached_candidate");
+    var cachedCandidate = null;
+    if (cachedCandidateRaw) {
+        try { cachedCandidate = JSON.parse(cachedCandidateRaw); } catch (e) {}
+    }
+
+    var canFastReveal = false;
+    if (cachedCandidate && cachedCandidate.userId) {
+        var cachedRole = String(cachedCandidate.role || "Student").toLowerCase();
+        if (isAdminPage && cachedRole === "admin") {
+            canFastReveal = true;
+        } else if (!isAdminPage && !isExamPage) {
+            canFastReveal = true;
+        }
+    }
+
+    if (canFastReveal) {
+        window.slogonVerifiedCandidate = cachedCandidate;
+        if (document.documentElement) {
+            document.documentElement.style.visibility = "visible";
+        }
+    } else {
+        if (document.documentElement) {
+            document.documentElement.style.visibility = "hidden";
+        }
     }
 
     // 4. Prevent Back-Forward Cache (bfcache) peeking
@@ -52,10 +75,7 @@
         }
     });
 
-    var isAdminPage = pathname.indexOf("admin") !== -1;
-    var isExamPage = pathname.indexOf("exam") !== -1;
-
-    // 5. Verify session credentials against server
+    // 5. Verify & revalidate session credentials against server (Stale-While-Revalidate)
     fetch("/api/me", {
         method: "GET",
         credentials: "same-origin",
@@ -76,6 +96,7 @@
             // Admin Page Guard: Only Admins are permitted
             if (isAdminPage && role !== "admin") {
                 console.warn("[SECURITY GUARD] Student attempted to access Admin portal. Redirecting to tests.");
+                sessionStorage.removeItem("slogon_cached_candidate");
                 window.location.replace("tests");
                 return;
             }
@@ -92,8 +113,9 @@
                 }
             }
 
-            // Save verified candidate in window scope for instant page availability
+            // Cache candidate in memory and sessionStorage for instant zero-wait page loads
             window.slogonVerifiedCandidate = candidate;
+            sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
 
             // Authentication & Authorization passed: Reveal UI
             if (document.documentElement) {
