@@ -225,7 +225,7 @@ function showNotesSection() {
     const listPanel = document.getElementById("adminManageNotesPanel");
     const addTab = document.getElementById("adminNoteTabAddBtn");
     const listTab = document.getElementById("adminNoteTabListBtn");
-    if (addPanel) addPanel.style.display = "flex";
+    if (addPanel) addPanel.style.display = "";
     if (listPanel) listPanel.style.display = "none";
     if (addTab) addTab.classList.add("active");
     if (listTab) listTab.classList.remove("active");
@@ -2479,11 +2479,11 @@ function initAdminMobileTabs() {
             const listPanel = document.getElementById("adminManageNotesPanel");
             const addTab = document.getElementById("adminNoteTabAddBtn");
             const listTab = document.getElementById("adminNoteTabListBtn");
-            if (addPanel) addPanel.style.display = "flex";
+            if (addPanel) addPanel.style.display = "";
             if (listPanel) listPanel.style.display = "none";
             if (addTab) addTab.classList.add("active");
             if (listTab) listTab.classList.remove("active");
-            if (typeof loadAdminUploadedNotes === "function") loadAdminUploadedNotes();
+            if (typeof window.loadAdminUploadedNotes === "function") window.loadAdminUploadedNotes();
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
@@ -2694,20 +2694,6 @@ function initAdminMobileTabs() {
     const noteTitleInput = document.getElementById("noteTitleInput");
     const notePaperSelect = document.getElementById("notePaperSelect");
     const noteUnitSelect = document.getElementById("noteUnitSelect");
-
-    if (notePaperSelect && noteUnitSelect) {
-        const syncAdminUnitLabels = () => {
-            const isPaper2 = String(notePaperSelect.value || "").toLowerCase() === "paper 2";
-            const prefix = isPaper2 ? "அலகு" : "Unit";
-            Array.from(noteUnitSelect.options).forEach((opt, idx) => {
-                opt.textContent = `${prefix} ${idx + 1}`;
-            });
-            syncCoverPreviewMeta();
-        };
-        notePaperSelect.addEventListener("change", syncAdminUnitLabels);
-        noteUnitSelect.addEventListener("change", () => syncCoverPreviewMeta());
-        syncAdminUnitLabels();
-    }
     const noteDropBoxArea = document.getElementById("noteDropBoxArea");
     const noteFileInput = document.getElementById("noteFileInput");
     const noteSelectedFileCard = document.getElementById("noteSelectedFileCard");
@@ -2723,7 +2709,17 @@ function initAdminMobileTabs() {
     const noteCoverPreviewImg = document.getElementById("noteCoverPreviewImg");
     const noteCoverFixedLabel = document.getElementById("noteCoverFixedLabel");
 
-    const syncCoverPreviewMeta = () => {
+    const noteReleaseNowBtn = document.getElementById("noteReleaseNowBtn");
+    const noteReleaseScheduleBtn = document.getElementById("noteReleaseScheduleBtn");
+    const noteReleaseDatetimeWrap = document.getElementById("noteReleaseDatetimeWrap");
+    const noteReleaseAt = document.getElementById("noteReleaseAt");
+    const noteUploadStatusBanner = document.getElementById("noteUploadStatusBanner");
+    const noteSubmitUploadBtn = document.getElementById("noteSubmitUploadBtn");
+
+    let selectedNoteFile = null;
+    let selectedCoverFile = null;
+
+    function syncCoverPreviewMeta() {
         if (!noteCoverFixedLabel) return;
         const titleText = (noteTitleInput && noteTitleInput.value.trim()) || "Default Luxury Burgundy & Gold Container";
         const paperText = (notePaperSelect && notePaperSelect.value) || "Paper 1";
@@ -2735,27 +2731,33 @@ function initAdminMobileTabs() {
         const crestSub = noteCoverFixedLabel.querySelector(".notes-cover-crest-sub");
         if (crestTitle) crestTitle.textContent = titleText;
         if (crestSub) crestSub.textContent = `${paperText} • ${unitLabel} • Official Slogon Repository`;
-    };
+    }
+
+    function syncAdminUnitLabels() {
+        if (!notePaperSelect || !noteUnitSelect) return;
+        const isPaper2 = String(notePaperSelect.value || "").toLowerCase().includes("paper 2");
+        const prefix = isPaper2 ? "அலகு" : "Unit";
+        Array.from(noteUnitSelect.options).forEach((opt, idx) => {
+            opt.textContent = `${prefix} ${idx + 1}`;
+        });
+        syncCoverPreviewMeta();
+    }
+
+    if (notePaperSelect && noteUnitSelect) {
+        notePaperSelect.addEventListener("change", syncAdminUnitLabels);
+        noteUnitSelect.addEventListener("change", syncCoverPreviewMeta);
+        syncAdminUnitLabels();
+    }
 
     if (noteTitleInput) {
         noteTitleInput.addEventListener("input", syncCoverPreviewMeta);
     }
 
-    const noteReleaseNowBtn = document.getElementById("noteReleaseNowBtn");
-    const noteReleaseScheduleBtn = document.getElementById("noteReleaseScheduleBtn");
-    const noteReleaseDatetimeWrap = document.getElementById("noteReleaseDatetimeWrap");
-    const noteReleaseAt = document.getElementById("noteReleaseAt");
-    const noteUploadStatusBanner = document.getElementById("noteUploadStatusBanner");
-    const noteSubmitUploadBtn = document.getElementById("noteSubmitUploadBtn");
-
-    let selectedNoteFile = null;
-    let selectedCoverFile = null;
-
     if (adminNoteTabAddBtn && adminNoteTabListBtn && adminAddNotePanel && adminManageNotesPanel) {
         adminNoteTabAddBtn.addEventListener("click", () => {
             adminNoteTabAddBtn.classList.add("active");
             adminNoteTabListBtn.classList.remove("active");
-            adminAddNotePanel.style.display = "flex";
+            adminAddNotePanel.style.display = "";
             adminManageNotesPanel.style.display = "none";
         });
         adminNoteTabListBtn.addEventListener("click", () => {
@@ -2806,6 +2808,7 @@ function initAdminMobileTabs() {
             }
         });
 
+        noteFileInput.addEventListener("click", (e) => e.stopPropagation());
         noteFileInput.addEventListener("change", () => {
             if (noteFileInput.files && noteFileInput.files[0]) showNoteFileSelected(noteFileInput.files[0]);
         });
