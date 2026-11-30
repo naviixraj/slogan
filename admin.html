@@ -3432,14 +3432,505 @@
                 display: none;
             }
 
+            /* EXECUTIVE STUDY NOTES STUDIO STYLING */
             .notes-hero-card {
                 background: linear-gradient(155deg, #821D36 0%, #631227 58%, #4F0C1E 100%);
                 border-radius: 24px;
-                padding: 20px 18px 18px;
+                padding: 22px 20px 20px;
                 border: 1.5px solid #E8C088;
-                box-shadow: 0 0 20px rgba(232, 192, 136, 0.24), 0 14px 32px rgba(58, 1, 13, 0.28);
+                box-shadow: 0 0 24px rgba(232, 192, 136, 0.26), 0 16px 36px rgba(58, 1, 13, 0.32);
                 color: #FDF4EE;
                 margin-bottom: 16px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .notes-hero-card::after {
+                content: "";
+                position: absolute;
+                top: -50px;
+                right: -50px;
+                width: 140px;
+                height: 140px;
+                background: radial-gradient(circle, rgba(232, 192, 136, 0.22) 0%, transparent 70%);
+                pointer-events: none;
+            }
+
+            .notes-hero-top-badge-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 10px;
+                flex-wrap: wrap;
+            }
+
+            .notes-hero-studio-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(255, 255, 255, 0.12);
+                border: 1px solid rgba(232, 192, 136, 0.55);
+                color: #FBDEC7;
+                border-radius: 999px;
+                padding: 4px 10px;
+                font-size: 10.5px;
+                font-weight: 800;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+            }
+
+            .notes-hero-sync-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 10.5px;
+                font-weight: 700;
+                color: #A7F3D0;
+                background: rgba(16, 185, 129, 0.15);
+                padding: 3px 9px;
+                border-radius: 999px;
+                border: 1px solid rgba(16, 185, 129, 0.35);
+            }
+
+            .notes-hero-metrics-grid {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr auto 1fr;
+                align-items: center;
+                background: rgba(45, 4, 13, 0.45);
+                border: 1px solid rgba(232, 192, 136, 0.28);
+                border-radius: 14px;
+                padding: 10px 14px;
+                margin-top: 14px;
+                text-align: center;
+            }
+
+            .notes-hero-metric-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+            }
+
+            .notes-hero-metric-item .metric-val {
+                font-size: 13.5px;
+                font-weight: 800;
+                color: #FFFFFF;
+                letter-spacing: 0.2px;
+            }
+
+            .notes-hero-metric-item .metric-lbl {
+                font-size: 10px;
+                color: #E2B887;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+
+            .notes-hero-metric-divider {
+                width: 1px;
+                height: 24px;
+                background: rgba(232, 192, 136, 0.25);
+            }
+
+            /* Studio Tab Switcher */
+            .notes-tab-switcher {
+                display: flex;
+                background: #F4E8DC;
+                border: 1.5px solid #E2B887;
+                border-radius: 16px;
+                padding: 4px;
+                gap: 4px;
+                margin-bottom: 16px;
+            }
+
+            .notes-tab-btn {
+                flex: 1;
+                border: none;
+                background: transparent;
+                color: #6E4A4E;
+                font-size: 12.5px;
+                font-weight: 700;
+                padding: 10px 12px;
+                border-radius: 12px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+            }
+
+            .notes-tab-btn.active {
+                background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%);
+                color: #FDF4EE;
+                box-shadow: 0 4px 12px rgba(88, 14, 34, 0.28);
+            }
+
+            /* Executive Multi-Card Studio Stack */
+            .notes-studio-stack {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .notes-step-card {
+                background: linear-gradient(165deg, #FFFFFF 0%, #FCF9F5 55%, #F8F0E8 100%);
+                border: 1.5px solid #E2B887;
+                border-radius: 20px;
+                padding: 18px;
+                box-shadow: 0 8px 24px rgba(58, 1, 13, 0.06), inset 0 1px 0 #FFFFFF;
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                position: relative;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .notes-step-card:focus-within {
+                border-color: #C89B5B;
+                box-shadow: 0 10px 28px rgba(58, 1, 13, 0.1), 0 0 0 1px #C89B5B;
+            }
+
+            .notes-step-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding-bottom: 12px;
+                border-bottom: 1px solid rgba(226, 184, 135, 0.4);
+            }
+
+            .notes-step-header-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .notes-step-icon-capsule {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: linear-gradient(135deg, #FAF2EA 0%, #F5E5D5 100%);
+                border: 1px solid #D4A767;
+                color: #7C1B34;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .notes-step-title {
+                font-size: 13.5px;
+                font-weight: 800;
+                color: #3A010D;
+                margin: 0;
+                letter-spacing: 0.1px;
+            }
+
+            .notes-step-desc {
+                font-size: 11px;
+                color: #6E4A4E;
+                margin: 2px 0 0 0;
+            }
+
+            .notes-step-tag {
+                font-size: 10px;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                padding: 3px 8px;
+                border-radius: 6px;
+                background: #FAF2EA;
+                color: #7C1B34;
+                border: 1px solid #E2B887;
+                flex-shrink: 0;
+            }
+
+            .notes-field-group {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .notes-field-label {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                font-size: 11.5px;
+                font-weight: 800;
+                color: #5B1024;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+
+            .notes-field-badge {
+                font-size: 10px;
+                font-weight: 700;
+                color: #C89B5B;
+                text-transform: none;
+                letter-spacing: normal;
+            }
+
+            .notes-input,
+            .notes-select {
+                width: 100%;
+                padding: 11px 13px;
+                border-radius: 12px;
+                border: 1.25px solid rgba(218, 175, 122, 0.72);
+                background: #FFFFFF;
+                color: #3A010D;
+                font-size: 13.5px;
+                font-weight: 600;
+                outline: none;
+                box-sizing: border-box;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .notes-input:focus,
+            .notes-select:focus {
+                border-color: #7C1B34;
+                box-shadow: 0 0 0 3px rgba(124, 27, 52, 0.12);
+            }
+
+            .notes-field-hint {
+                font-size: 11px;
+                color: #6E4A4E;
+                margin-top: 2px;
+            }
+
+            /* Dedicated Dropzone in Studio */
+            .notes-drop-studio {
+                border: 2px dashed #C89B5B;
+                background: #FAF2EA;
+                border-radius: 16px;
+                padding: 24px 16px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                position: relative;
+            }
+
+            .notes-drop-studio:hover,
+            .notes-drop-studio.drag-active {
+                border-color: #7C1B34;
+                background: #F4E5D4;
+                box-shadow: 0 6px 20px rgba(124, 27, 52, 0.12);
+                transform: translateY(-1px);
+            }
+
+            .notes-drop-icon-aura {
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                background: #F4DFCE;
+                border: 1.5px solid #D4A767;
+                color: #7C1B34;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 10px;
+                transition: transform 0.2s ease;
+            }
+
+            .notes-drop-studio:hover .notes-drop-icon-aura,
+            .notes-drop-studio.drag-active .notes-drop-icon-aura {
+                transform: scale(1.08);
+                background: #EED1B9;
+            }
+
+            .notes-drop-prompt {
+                font-size: 13.5px;
+                font-weight: 800;
+                color: #3A010D;
+                margin-bottom: 4px;
+            }
+
+            .notes-drop-prompt .browse-link {
+                color: #7C1B34;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+
+            .notes-drop-subtext {
+                font-size: 11.5px;
+                color: #6E4A4E;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
+
+            /* Selected File Card */
+            .notes-selected-card {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                background: #FAF2EA;
+                border: 1.5px solid #D4A767;
+                border-radius: 14px;
+                padding: 12px 14px;
+                box-shadow: 0 4px 12px rgba(58, 1, 13, 0.05);
+            }
+
+            .notes-selected-left {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+            }
+
+            .notes-selected-icon-badge {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: #7C1B34;
+                color: #FDF4EE;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .notes-selected-name {
+                font-size: 13px;
+                font-weight: 800;
+                color: #3A010D;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .notes-selected-meta-row {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin-top: 2px;
+            }
+
+            .notes-selected-meta {
+                font-size: 11px;
+                color: #6E4A4E;
+            }
+
+            .notes-selected-ready {
+                font-size: 10px;
+                font-weight: 700;
+                color: #15803D;
+                background: #DCFCE7;
+                padding: 2px 6px;
+                border-radius: 4px;
+            }
+
+            .notes-change-file-btn {
+                border: 1px solid #C89B5B;
+                background: #FFFFFF;
+                color: #5B1024;
+                border-radius: 999px;
+                padding: 6px 14px;
+                font-size: 11.5px;
+                font-weight: 800;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                flex-shrink: 0;
+            }
+
+            .notes-change-file-btn:hover {
+                background: #7C1B34;
+                color: #FFFFFF;
+                border-color: #7C1B34;
+            }
+
+            /* Container Live Preview Card */
+            .notes-cover-live-preview {
+                margin-top: 10px;
+                border-radius: 18px;
+                overflow: hidden;
+                border: 1.5px solid rgba(218, 175, 122, 0.8);
+                background: linear-gradient(135deg, #7C1B34 0%, #5B1024 60%, #460918 100%);
+                color: #FDF4EE;
+                min-height: 105px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                box-shadow: 0 6px 20px rgba(58, 1, 13, 0.18);
+            }
+
+            .notes-cover-preview-img {
+                width: 100%;
+                height: 130px;
+                object-fit: cover;
+                display: block;
+            }
+
+            .notes-cover-crest-banner {
+                padding: 16px 20px;
+                text-align: center;
+                width: 100%;
+                box-sizing: border-box;
+                position: relative;
+            }
+
+            .notes-cover-crest-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 0.8px;
+                color: #E8C088;
+                text-transform: uppercase;
+                background: rgba(255, 255, 255, 0.1);
+                border: 1px solid rgba(232, 192, 136, 0.5);
+                padding: 3px 10px;
+                border-radius: 999px;
+                margin-bottom: 6px;
+            }
+
+            .notes-cover-crest-title {
+                font-family: "Playfair Display", Georgia, serif;
+                font-size: 14.5px;
+                font-weight: 700;
+                color: #FFFFFF;
+                letter-spacing: 0.2px;
+            }
+
+            .notes-cover-crest-sub {
+                font-size: 11px;
+                color: #FBDEC7;
+                margin-top: 2px;
+            }
+
+            /* Publish Studio CTA Button */
+            .notes-studio-submit-btn {
+                width: 100%;
+                border: 1.5px solid #E8C088;
+                border-radius: 14px;
+                padding: 14px 20px;
+                background: linear-gradient(110deg, #7C1B34 0%, #5F1024 55%, #460918 100%);
+                color: #FDF4EE;
+                font-size: 13.5px;
+                font-weight: 800;
+                letter-spacing: 0.5px;
+                text-transform: uppercase;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                cursor: pointer;
+                box-shadow: 0 6px 18px rgba(88, 14, 34, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+                transition: all 0.2s ease;
+            }
+
+            .notes-studio-submit-btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 24px rgba(88, 14, 34, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+
+            .notes-studio-submit-btn:disabled {
+                opacity: 0.65;
+                cursor: not-allowed;
+                transform: none;
             }
 
             .notes-back-btn {
@@ -4790,103 +5281,218 @@
                 </div>
 
                 <div class="notes-hero-card">
-                    <span class="admin-hero-eyebrow">SYLLABUS LIBRARY &bull; ADD NOTES</span>
-                    <h2 class="admin-hero-title">Add Study Notes</h2>
-                    <p class="admin-hero-sub">Upload notes of any file type, assign to a Paper &amp; Unit (1–10), design the container cover, and publish or schedule.</p>
+                    <div class="notes-hero-top-badge-row">
+                        <span class="notes-hero-studio-pill">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            SYLLABUS DIGITAL VAULT
+                        </span>
+                        <span class="notes-hero-sync-pill">● Cloud Vault Active</span>
+                    </div>
+                    <h2 class="admin-hero-title">Study Notes Studio</h2>
+                    <p class="admin-hero-sub">Upload, curate, and distribute lecture notes, high-yield PDFs, and unit modules directly to students with luxury container styling.</p>
+                    <div class="notes-hero-metrics-grid">
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">10 Units</span>
+                            <span class="metric-lbl">Paper 1 &amp; 2</span>
+                        </div>
+                        <div class="notes-hero-metric-divider"></div>
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">All Formats</span>
+                            <span class="metric-lbl">PDF &bull; DOCX &bull; PPTX</span>
+                        </div>
+                        <div class="notes-hero-metric-divider"></div>
+                        <div class="notes-hero-metric-item">
+                            <span class="metric-val">Instant &amp; Timed</span>
+                            <span class="metric-lbl">Release Mode</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="release-toggle-row" style="margin-bottom: 14px;">
-                    <button type="button" class="release-toggle-btn active" id="adminNoteTabAddBtn">+ Add Note</button>
-                    <button type="button" class="release-toggle-btn" id="adminNoteTabListBtn">Manage Notes (<span id="adminNotesCountBadge">0</span>)</button>
+                <div class="notes-tab-switcher">
+                    <button type="button" class="notes-tab-btn active" id="adminNoteTabAddBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>+ Add Study Note</span>
+                    </button>
+                    <button type="button" class="notes-tab-btn" id="adminNoteTabListBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>Manage Notes (<strong id="adminNotesCountBadge">0</strong>)</span>
+                    </button>
                 </div>
 
-                <div id="adminAddNotePanel" class="admin-upload-page-card">
-                    <div class="admin-upload-field">
-                        <label for="noteTitleInput">Note Name</label>
-                        <input id="noteTitleInput" type="text" placeholder="e.g. Teaching Aptitude Complete Revision" required>
-                    </div>
+                <div id="adminAddNotePanel" class="notes-studio-stack">
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div class="admin-upload-field">
-                            <label for="notePaperSelect">Paper</label>
-                            <select id="notePaperSelect">
-                                <option value="Paper 1">Paper 1 — General</option>
-                                <option value="Paper 2">Paper 2 — Tamil</option>
-                            </select>
-                        </div>
-                        <div class="admin-upload-field">
-                            <label for="noteUnitSelect">Unit (1–10)</label>
-                            <select id="noteUnitSelect">
-                                <option value="1">Unit 1</option>
-                                <option value="2">Unit 2</option>
-                                <option value="3">Unit 3</option>
-                                <option value="4">Unit 4</option>
-                                <option value="5">Unit 5</option>
-                                <option value="6">Unit 6</option>
-                                <option value="7">Unit 7</option>
-                                <option value="8">Unit 8</option>
-                                <option value="9">Unit 9</option>
-                                <option value="10">Unit 10</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="admin-upload-field">
-                        <label>Upload Note File (All File Types Supported)</label>
-                        <div class="admin-upload-dropzone" id="noteDropBoxArea">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7C1B34" stroke-width="2" style="margin-bottom: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            <div style="font-size: 13px; font-weight: 800; color: #3A010D;">Tap to choose any note file</div>
-                            <div style="font-size: 11px; color: #6E4A4E; margin-top: 3px;">PDF, DOCX, PPTX, XLSX, TXT, CSV, Images &amp; more</div>
-                            <input type="file" id="noteFileInput" style="display: none;" accept="*/*">
-                        </div>
-
-                        <div id="noteSelectedFileCard" style="display: none; align-items: center; justify-content: space-between; gap: 10px; background: #FAF2EA; border: 1.25px solid #D4A767; border-radius: 12px; padding: 10px 12px; margin-top: 8px;">
-                            <div style="min-width: 0;">
-                                <div id="noteSelectedFileName" style="font-size: 13px; font-weight: 800; color: #3A010D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">note.pdf</div>
-                                <div id="noteSelectedFileMeta" style="font-size: 11px; color: #6E4A4E;">PDF &bull; 0 KB</div>
+                    <!-- STEP 01: CURRICULUM & STREAM ASSIGNMENT -->
+                    <div class="notes-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Curriculum &amp; Stream Assignment</h3>
+                                    <p class="notes-step-desc">Classify note under the appropriate examination stream and syllabus unit.</p>
+                                </div>
                             </div>
-                            <button type="button" id="noteChangeFileBtn" style="border: 1px solid #C89B5B; background: #FFFFFF; color: #5B1024; border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; cursor: pointer;">Change</button>
-                        </div>
-                    </div>
-
-                    <div class="admin-upload-field">
-                        <label>Container Cover Design</label>
-                        <div class="release-toggle-row">
-                            <button type="button" class="release-toggle-btn active" id="noteCoverFixedBtn">Fixed Academy Cover</button>
-                            <button type="button" class="release-toggle-btn" id="noteCoverCustomBtn">Upload Custom Cover</button>
-                        </div>
-                        <input type="file" id="noteCoverInput" style="display: none;" accept="image/*">
-
-                        <div id="noteCoverCustomControls" style="display: none; margin-top: 10px;">
-                            <button type="button" id="notePickCoverBtn" style="width: 100%; border: 1.25px dashed #C89B5B; background: #FAF2EA; color: #5B1024; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
-                                Choose Cover Image (.png, .jpg, .webp)
-                            </button>
+                            <span class="notes-step-tag">STEP 01</span>
                         </div>
 
-                        <div id="noteCoverPreviewBox" style="margin-top: 10px; border-radius: 16px; overflow: hidden; border: 1.25px solid rgba(218,175,122,0.75); background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%); color: #FDF4EE; min-height: 92px; display: flex; align-items: center; justify-content: center; position: relative;">
-                            <img id="noteCoverPreviewImg" alt="Cover preview" style="display: none; width: 100%; height: 120px; object-fit: cover;">
-                            <div id="noteCoverFixedLabel" style="padding: 14px; text-align: center;">
-                                <div style="font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; color: #E8C088; text-transform: uppercase;">SLOGON ACADEMY &bull; FIXED COVER</div>
-                                <div style="font-size: 13px; font-weight: 700; margin-top: 3px;">Default Luxury Burgundy &amp; Gold Container</div>
+                        <div class="notes-field-group">
+                            <label for="noteTitleInput" class="notes-field-label">
+                                <span>Study Note Display Title</span>
+                                <span class="notes-field-badge">Visible to Students</span>
+                            </label>
+                            <input id="noteTitleInput" class="notes-input" type="text" placeholder="e.g. Unit 1 — Teaching Aptitude Comprehensive Summary" required>
+                            <span class="notes-field-hint">Give a crisp, descriptive topic title that students can easily identify in their syllabus library.</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="notes-field-group">
+                                <label for="notePaperSelect" class="notes-field-label">Target Paper Stream</label>
+                                <select id="notePaperSelect" class="notes-select">
+                                    <option value="Paper 1" selected>Paper 1 — General Paper</option>
+                                    <option value="Paper 2">Paper 2 — Tamil (தமிழ்)</option>
+                                </select>
+                            </div>
+                            <div class="notes-field-group">
+                                <label for="noteUnitSelect" class="notes-field-label">Curriculum Unit</label>
+                                <select id="noteUnitSelect" class="notes-select">
+                                    <option value="1">Unit 1</option>
+                                    <option value="2">Unit 2</option>
+                                    <option value="3">Unit 3</option>
+                                    <option value="4">Unit 4</option>
+                                    <option value="5">Unit 5</option>
+                                    <option value="6">Unit 6</option>
+                                    <option value="7">Unit 7</option>
+                                    <option value="8">Unit 8</option>
+                                    <option value="9">Unit 9</option>
+                                    <option value="10">Unit 10</option>
+                                </select>
                             </div>
                         </div>
                     </div>
 
-                    <div class="admin-upload-field">
-                        <label>When to Release</label>
-                        <div class="release-toggle-row">
-                            <button type="button" class="release-toggle-btn active" id="noteReleaseNowBtn">Publish Now</button>
-                            <button type="button" class="release-toggle-btn" id="noteReleaseScheduleBtn">Schedule Release</button>
+                    <!-- STEP 02: DOCUMENT VAULT UPLOAD -->
+                    <div class="notes-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Document Vault Upload</h3>
+                                    <p class="notes-step-desc">Upload syllabus materials in any format. Stored securely in Cloud Vault.</p>
+                                </div>
+                            </div>
+                            <span class="notes-step-tag">STEP 02</span>
                         </div>
-                        <div class="release-datetime-wrap" id="noteReleaseDatetimeWrap">
-                            <input type="datetime-local" id="noteReleaseAt" aria-label="Scheduled release date and time" style="width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.25px solid rgba(218,175,122,0.72); background: #FFFFFF; color: #3A010D; font-size: 13px; font-weight: 600;">
-                            <div style="font-size: 11px; color: #6E4A4E; margin-top: 6px;">Note will stay hidden from students until this scheduled time.</div>
+
+                        <div class="notes-field-group">
+                            <div class="notes-drop-studio" id="noteDropBoxArea">
+                                <div class="notes-drop-icon-aura">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                                        <polyline points="12 13 12 7 9 10"/>
+                                        <polyline points="12 7 15 10"/>
+                                    </svg>
+                                </div>
+                                <div class="notes-drop-prompt">
+                                    Drag &amp; drop note file here, or <span class="browse-link">browse from device</span>
+                                </div>
+                                <div class="notes-drop-subtext">
+                                    Supports PDF, Word, PowerPoint slides, Excel spreadsheets, rich text &amp; images.
+                                </div>
+
+                                <div class="format-pills-row">
+                                    <span class="format-pill pill-pdf">📑 PDF Document</span>
+                                    <span class="format-pill pill-docx">📄 Word (.docx)</span>
+                                    <span class="format-pill pill-xlsx">📊 Slides (.pptx)</span>
+                                    <span class="format-pill pill-csv">📈 Excel (.xlsx)</span>
+                                    <span class="format-pill pill-json">🖼️ Infographics</span>
+                                </div>
+                                <input type="file" id="noteFileInput" style="display: none;" accept="*/*">
+                            </div>
+
+                            <div id="noteSelectedFileCard" class="notes-selected-card" style="display: none;">
+                                <div class="notes-selected-left">
+                                    <div class="notes-selected-icon-badge">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    </div>
+                                    <div style="min-width: 0;">
+                                        <div id="noteSelectedFileName" class="notes-selected-name">note.pdf</div>
+                                        <div class="notes-selected-meta-row">
+                                            <span id="noteSelectedFileMeta" class="notes-selected-meta">PDF &bull; 0 KB</span>
+                                            <span class="notes-selected-ready">&check; Ready to Publish</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" id="noteChangeFileBtn" class="notes-change-file-btn">Change File</button>
+                            </div>
                         </div>
                     </div>
 
-                    <div id="noteUploadStatusBanner" style="display: none; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px;"></div>
+                    <!-- STEP 03: CONTAINER COVER & RELEASE SCHEDULE -->
+                    <div class="notes-step-card">
+                        <div class="notes-step-header">
+                            <div class="notes-step-header-left">
+                                <div class="notes-step-icon-capsule">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                </div>
+                                <div>
+                                    <h3 class="notes-step-title">Container Presentation &amp; Release Mode</h3>
+                                    <p class="notes-step-desc">Configure visual styling for the student feed and deployment timing.</p>
+                                </div>
+                            </div>
+                            <span class="notes-step-tag">STEP 03</span>
+                        </div>
 
-                    <button type="button" class="notes-list-cta" id="noteSubmitUploadBtn">
+                        <!-- Cover Customization -->
+                        <div class="notes-field-group">
+                            <label class="notes-field-label">Container Cover Artwork</label>
+                            <div class="release-toggle-row">
+                                <button type="button" class="release-toggle-btn active" id="noteCoverFixedBtn">Fixed Academy Crest Cover</button>
+                                <button type="button" class="release-toggle-btn" id="noteCoverCustomBtn">Upload Custom Cover Banner</button>
+                            </div>
+                            <input type="file" id="noteCoverInput" style="display: none;" accept="image/*">
+
+                            <div id="noteCoverCustomControls" style="display: none; margin-top: 10px;">
+                                <button type="button" id="notePickCoverBtn" style="width: 100%; border: 1.25px dashed #C89B5B; background: #FAF2EA; color: #5B1024; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer;">
+                                    Choose Cover Image (.png, .jpg, .webp)
+                                </button>
+                            </div>
+
+                            <!-- Live Container Card Preview -->
+                            <div id="noteCoverPreviewBox" class="notes-cover-live-preview">
+                                <img id="noteCoverPreviewImg" alt="Cover preview" class="notes-cover-preview-img" style="display: none;">
+                                <div id="noteCoverFixedLabel" class="notes-cover-crest-banner">
+                                    <div class="notes-cover-crest-badge">
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                        SLOGON ACADEMY &bull; OFFICIAL VAULT
+                                    </div>
+                                    <div class="notes-cover-crest-title">Default Luxury Burgundy &amp; Gold Container</div>
+                                    <div class="notes-cover-crest-sub">Executive emblem banner rendered automatically in student study feed</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Release Schedule -->
+                        <div class="notes-field-group" style="margin-top: 6px;">
+                            <label class="notes-field-label">When to Release</label>
+                            <div class="release-toggle-row">
+                                <button type="button" class="release-toggle-btn active" id="noteReleaseNowBtn">Publish Immediately (Live)</button>
+                                <button type="button" class="release-toggle-btn" id="noteReleaseScheduleBtn">Schedule Release Timer</button>
+                            </div>
+                            <div class="release-datetime-wrap" id="noteReleaseDatetimeWrap">
+                                <label for="noteReleaseAt" style="display: block; font-size: 11px; font-weight: 700; color: #6E4A4E; margin-bottom: 4px;">Scheduled Release Date &amp; Time</label>
+                                <input type="datetime-local" id="noteReleaseAt" aria-label="Scheduled release date and time" class="notes-input" style="font-size: 13px;">
+                                <div class="notes-field-hint" style="margin-top: 5px;">Note will stay securely hidden from students until this scheduled countdown completes.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PUBLISHING ACTION BAR & STATUS -->
+                    <div id="noteUploadStatusBanner" style="display: none; padding: 12px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700;"></div>
+
+                    <button type="button" class="notes-studio-submit-btn" id="noteSubmitUploadBtn">
                         <span>Publish Study Note</span><span>&rarr;</span>
                     </button>
                 </div>

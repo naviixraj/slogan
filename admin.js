@@ -2370,7 +2370,7 @@ function initAdminMobileTabs() {
             const listPanel = document.getElementById("adminManageNotesPanel");
             const addTab = document.getElementById("adminNoteTabAddBtn");
             const listTab = document.getElementById("adminNoteTabListBtn");
-            if (addPanel) addPanel.style.display = "block";
+            if (addPanel) addPanel.style.display = "flex";
             if (listPanel) listPanel.style.display = "none";
             if (addTab) addTab.classList.add("active");
             if (listTab) listTab.classList.remove("active");
@@ -2549,8 +2549,10 @@ function initAdminMobileTabs() {
             Array.from(noteUnitSelect.options).forEach((opt, idx) => {
                 opt.textContent = `${prefix} ${idx + 1}`;
             });
+            syncCoverPreviewMeta();
         };
         notePaperSelect.addEventListener("change", syncAdminUnitLabels);
+        noteUnitSelect.addEventListener("change", () => syncCoverPreviewMeta());
         syncAdminUnitLabels();
     }
     const noteDropBoxArea = document.getElementById("noteDropBoxArea");
@@ -2568,6 +2570,24 @@ function initAdminMobileTabs() {
     const noteCoverPreviewImg = document.getElementById("noteCoverPreviewImg");
     const noteCoverFixedLabel = document.getElementById("noteCoverFixedLabel");
 
+    const syncCoverPreviewMeta = () => {
+        if (!noteCoverFixedLabel) return;
+        const titleText = (noteTitleInput && noteTitleInput.value.trim()) || "Default Luxury Burgundy & Gold Container";
+        const paperText = (notePaperSelect && notePaperSelect.value) || "Paper 1";
+        const unitVal = (noteUnitSelect && noteUnitSelect.value) || "1";
+        const isPaper2 = String(paperText).toLowerCase().includes("paper 2");
+        const unitLabel = isPaper2 ? `அலகு ${unitVal}` : `Unit ${unitVal}`;
+
+        const crestTitle = noteCoverFixedLabel.querySelector(".notes-cover-crest-title");
+        const crestSub = noteCoverFixedLabel.querySelector(".notes-cover-crest-sub");
+        if (crestTitle) crestTitle.textContent = titleText;
+        if (crestSub) crestSub.textContent = `${paperText} • ${unitLabel} • Official Slogon Repository`;
+    };
+
+    if (noteTitleInput) {
+        noteTitleInput.addEventListener("input", syncCoverPreviewMeta);
+    }
+
     const noteReleaseNowBtn = document.getElementById("noteReleaseNowBtn");
     const noteReleaseScheduleBtn = document.getElementById("noteReleaseScheduleBtn");
     const noteReleaseDatetimeWrap = document.getElementById("noteReleaseDatetimeWrap");
@@ -2582,7 +2602,7 @@ function initAdminMobileTabs() {
         adminNoteTabAddBtn.addEventListener("click", () => {
             adminNoteTabAddBtn.classList.add("active");
             adminNoteTabListBtn.classList.remove("active");
-            adminAddNotePanel.style.display = "block";
+            adminAddNotePanel.style.display = "flex";
             adminManageNotesPanel.style.display = "none";
         });
         adminNoteTabListBtn.addEventListener("click", () => {
@@ -2611,6 +2631,28 @@ function initAdminMobileTabs() {
 
     if (noteDropBoxArea && noteFileInput) {
         noteDropBoxArea.addEventListener("click", () => noteFileInput.click());
+
+        // Native Drag & Drop Support
+        noteDropBoxArea.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            noteDropBoxArea.classList.add("drag-active");
+        });
+        noteDropBoxArea.addEventListener("dragleave", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            noteDropBoxArea.classList.remove("drag-active");
+        });
+        noteDropBoxArea.addEventListener("drop", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            noteDropBoxArea.classList.remove("drag-active");
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                noteFileInput.files = e.dataTransfer.files;
+                showNoteFileSelected(e.dataTransfer.files[0]);
+            }
+        });
+
         noteFileInput.addEventListener("change", () => {
             if (noteFileInput.files && noteFileInput.files[0]) showNoteFileSelected(noteFileInput.files[0]);
         });
