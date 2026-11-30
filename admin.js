@@ -517,7 +517,7 @@ function renderSets() {
         const inspectBtn = document.createElement("button");
         inspectBtn.type = "button";
         inspectBtn.className = "avail-start-btn";
-        inspectBtn.innerHTML = `<span>▶ INSPECT QUESTIONS &rarr;</span>`;
+        inspectBtn.innerHTML = `<span>INSPECT QUESTIONS</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
         inspectBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             inspectSet(set.id);
@@ -642,7 +642,7 @@ function renderSets() {
         const inspectBtn = document.createElement("button");
         inspectBtn.type = "button";
         inspectBtn.className = "avail-start-btn";
-        inspectBtn.innerHTML = `<span>▶ INSPECT QUESTIONS &rarr;</span>`;
+        inspectBtn.innerHTML = `<span>INSPECT QUESTIONS</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
         inspectBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             inspectSet(set.id);
@@ -2860,13 +2860,13 @@ function initAdminMobileTabs() {
             noteReleaseNowBtn.classList.add("active");
             noteReleaseScheduleBtn.classList.remove("active");
             noteReleaseDatetimeWrap.classList.remove("show");
-            if (noteSubmitUploadBtn) noteSubmitUploadBtn.innerHTML = `<span>Publish Study Note</span><span>&rarr;</span>`;
+            if (noteSubmitUploadBtn) noteSubmitUploadBtn.innerHTML = `<span>Publish Study Note</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
         });
         noteReleaseScheduleBtn.addEventListener("click", () => {
             noteReleaseScheduleBtn.classList.add("active");
             noteReleaseNowBtn.classList.remove("active");
             noteReleaseDatetimeWrap.classList.add("show");
-            if (noteSubmitUploadBtn) noteSubmitUploadBtn.innerHTML = `<span>Schedule Study Note</span><span>&rarr;</span>`;
+            if (noteSubmitUploadBtn) noteSubmitUploadBtn.innerHTML = `<span>Schedule Study Note</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
             if (noteReleaseAt && !noteReleaseAt.value) {
                 const d = new Date(Date.now() + 3600000);
                 const pad = (n) => String(n).padStart(2, "0");
@@ -2959,7 +2959,7 @@ function initAdminMobileTabs() {
             } finally {
                 noteSubmitUploadBtn.disabled = false;
                 const sched = noteReleaseScheduleBtn && noteReleaseScheduleBtn.classList.contains("active");
-                noteSubmitUploadBtn.innerHTML = sched ? `<span>Schedule Study Note</span><span>&rarr;</span>` : `<span>Publish Study Note</span><span>&rarr;</span>`;
+                noteSubmitUploadBtn.innerHTML = sched ? `<span>Schedule Study Note</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>` : `<span>Publish Study Note</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
             }
         });
     }
@@ -2998,7 +2998,7 @@ function initAdminMobileTabs() {
                     <h3 class="notes-list-title">${note.title}</h3>
                     <p class="notes-list-desc">${note.fileName}${isSched && note.releaseAt ? ` &bull; Launches ${new Date(note.releaseAt).toLocaleString()}` : ""}</p>
                     <div style="display:flex; gap:8px; margin-top:4px;">
-                        <a href="${note.downloadUrl}" target="_blank" class="notes-list-cta" style="text-decoration:none; flex:1;"><span>Open File</span><span>&rarr;</span></a>
+                        <a href="${note.downloadUrl}" target="_blank" class="notes-list-cta" style="text-decoration:none; flex:1;"><span>Open File</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
                         <button type="button" class="admin-card-icon-btn is-delete" data-delete-note="${note.id}" title="Delete Note" aria-label="Delete Note" style="width:42px; height:42px; border-radius:999px;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
                         </button>

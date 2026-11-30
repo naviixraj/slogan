@@ -331,7 +331,7 @@ function renderTests() {
         const startBtn = document.createElement("button");
         startBtn.type = "button";
         startBtn.className = "avail-start-btn";
-        startBtn.innerHTML = `<span>▶ START EXAMINATION &rarr;</span>`;
+        startBtn.innerHTML = `<span>START EXAMINATION</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
 
         const launchExam = () => {
             const testIdClean = String(test.id || "MOCK01").toLowerCase();
@@ -788,7 +788,7 @@ function renderTests() {
         const openBtn = document.createElement("button");
         openBtn.type = "button";
         openBtn.className = "avail-start-btn";
-        openBtn.innerHTML = `<span>▶ OPEN STUDY NOTES &rarr;</span>`;
+        openBtn.innerHTML = `<span>OPEN STUDY NOTES</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
 
         const handleOpen = () => openStudyMaterialModal(item);
         card.addEventListener("click", handleOpen);
@@ -1940,7 +1940,7 @@ function performQuestionPaperSearch() {
         startBtn.className = isAvailable ? "assessment-start-btn" : "assessment-start-btn is-disabled";
         startBtn.disabled = !isAvailable;
         startBtn.innerHTML = isAvailable
-            ? `<span>Start Examination</span> <span style="font-size: 16px;">&rarr;</span>`
+            ? `<span>Start Examination</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`
             : `<span>Coming Soon</span>`;
 
         if (isAvailable) {

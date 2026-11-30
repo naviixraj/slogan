@@ -4591,6 +4591,38 @@
             transform: translateY(-1px);
         }
 
+        .btn-arrow-pill {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(232, 192, 136, 0.45);
+            color: #FDF4EE;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-left: 6px;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-arrow-pill svg {
+            width: 13px;
+            height: 13px;
+            display: block;
+            stroke: currentColor;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .avail-start-btn:hover .btn-arrow-pill,
+        .assessment-start-btn:hover .btn-arrow-pill {
+            transform: translateX(3px);
+            background: rgba(255, 255, 255, 0.28);
+            border-color: rgba(232, 192, 136, 0.85);
+        }
+
         /* UPCOMING EXAM CARD (WARM IVORY + CHAMPAGNE GOLD + SOFT ROSE-BURGUNDY) */
         .upcoming-exam-card {
             flex: 0 0 min(380px, calc(100% - 26px));
