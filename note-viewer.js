@@ -13,7 +13,7 @@
             if (window.opener && !window.opener.closed) {
                 window.close();
             } else {
-                window.location.href = "tests.html";
+                window.location.href = "tests";
             }
         });
     }

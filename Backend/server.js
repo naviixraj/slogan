@@ -214,6 +214,13 @@ app.get(["/review", "/review.html"], (req, res) => {
     res.sendFile(path.join(ROOT, "review.html"));
 });
 
+app.get(["/note-viewer", "/note-viewer.html"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=tests");
+    }
+    res.sendFile(path.join(ROOT, "note-viewer.html"));
+});
+
 // Main login page
 app.get(["/", "/login", "/login.html"], (req, res) => {
     res.sendFile(path.join(ROOT, "login.html"));

@@ -116,6 +116,11 @@
       "source": "/review.html",
       "destination": "/review",
       "permanent": true
+    },
+    {
+      "source": "/note-viewer.html",
+      "destination": "/note-viewer",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -154,6 +159,10 @@
     {
       "source": "/review",
       "destination": "/review.html"
+    },
+    {
+      "source": "/note-viewer",
+      "destination": "/note-viewer.html"
     }
   ]
 }
