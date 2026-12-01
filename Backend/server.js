@@ -2564,6 +2564,7 @@ document.addEventListener("keydown", function (e) {
         }
 
         if (ext === "docx") {
+            res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'none'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'");
             const result = await mammoth.convertToHtml({ buffer: buf });
             return res.send(wrapViewOnlyHtml(
                 `<main class="doc-body">${result.value || "<p>Empty document.</p>"}</main>`,
@@ -2575,6 +2576,7 @@ document.addEventListener("keydown", function (e) {
         }
 
         if (["xlsx", "xls", "csv"].includes(ext)) {
+            res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'none'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'");
             const wb = xlsx.read(buf, { type: "buffer" });
             const tablesHtml = wb.SheetNames.map(name => {
                 const html = xlsx.utils.sheet_to_html(wb.Sheets[name]);
