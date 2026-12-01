@@ -8,8 +8,12 @@ async function loadAnswerReview() {
     const questionsContainer =
         document.getElementById("reviewQuestions");
 
-    if (questionsContainer && window.SLOGONLoader) {
-        questionsContainer.innerHTML = window.SLOGONLoader.skeletons("review", 3);
+    if (window.SLOGONLoader) {
+        window.SLOGONLoader.show("Loading...");
+    }
+    if (message) {
+        message.textContent = "";
+        message.style.display = "none";
     }
 
     try {
@@ -232,16 +236,27 @@ async function loadAnswerReview() {
             questionsContainer.appendChild(card);
         });
 
-        message.textContent =
-            "Answer review loaded successfully.";
+        if (message) {
+            message.textContent = "";
+            message.style.display = "none";
+        }
+        if (window.SLOGONLoader) {
+            window.SLOGONLoader.hide();
+        }
 
     } catch (error) {
+        if (window.SLOGONLoader) {
+            window.SLOGONLoader.hide();
+        }
         if (questionsContainer) questionsContainer.innerHTML = "";
         console.error("Answer review error:", error);
 
-        message.className = "review-error";
-        message.textContent =
-            error.message ||
-            "Unable to load the answer review.";
+        if (message) {
+            message.style.display = "";
+            message.className = "review-error";
+            message.textContent =
+                error.message ||
+                "Unable to load the answer review.";
+        }
     }
 }
