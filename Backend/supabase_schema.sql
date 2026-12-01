@@ -66,3 +66,9 @@ CREATE INDEX IF NOT EXISTS idx_candidates_user_id ON candidates(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expire ON sessions(expire);
 CREATE INDEX IF NOT EXISTS idx_exam_attempts_user ON exam_attempts(candidate_user_id);
 CREATE INDEX IF NOT EXISTS idx_exam_attempts_score ON exam_attempts(percentage DESC, obtained_marks DESC);
+
+-- Enable Row Level Security (backend uses SERVICE_KEY which bypasses RLS; blocks direct anon access)
+ALTER TABLE candidates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE question_sets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE exam_attempts ENABLE ROW LEVEL SECURITY;

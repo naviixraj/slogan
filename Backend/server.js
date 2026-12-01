@@ -3012,6 +3012,72 @@ app.get("/api/student/tests", async (req, res) => {
     }
 });
 
+// Lightweight test metadata endpoint (used by instructions.html without downloading all questions)
+app.get("/api/mock-tests/:testId/meta", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({
+            success: false,
+            message: "Please log in to view examination details."
+        });
+    }
+    try {
+        const rawId = req.params.testId.toUpperCase();
+        const sets = await getCachedQuestionSets();
+        const row = (sets || []).find(s => String(s.id || "").toUpperCase() === rawId);
+        const candidate = req.session.candidate;
+
+        if (row) {
+            if (String(candidate.role || "").toLowerCase() !== "admin") {
+                const resolvedSet = resolveScheduledSetStatus(row);
+                if (resolvedSet.status === "scheduled") {
+                    return res.status(403).json({
+                        success: false,
+                        message: "This examination is scheduled for a future release."
+                    });
+                }
+                if (row.subject) {
+                    const studentCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+                    if (!isCandidateEligibleForSubject(studentCombo, row.subject)) {
+                        return res.status(403).json({
+                            success: false,
+                            message: "You are not eligible for this examination."
+                        });
+                    }
+                }
+            }
+            return res.json({
+                success: true,
+                testId: rawId,
+                testTitle: row.title || "Mock Test",
+                subject: row.subject || "All",
+                duration: row.duration || 180,
+                totalQuestions: row.questions_count || 0
+            });
+        }
+
+        if (rawId === "MOCK01") {
+            const fileContent = await fs.promises.readFile(path.join(ROOT, "data", "mock01.json"), "utf8");
+            const questions = JSON.parse(fileContent);
+            return res.json({
+                success: true,
+                testId: "MOCK01",
+                testTitle: "UGC NET Full-Length Mock Test 01",
+                subject: "All",
+                duration: 180,
+                totalQuestions: Array.isArray(questions) ? questions.length : 150
+            });
+        }
+
+        return res.status(404).json({
+            success: false,
+            message: `Examination set "${req.params.testId}" not found.`
+        });
+    } catch (error) {
+        console.error("Test metadata error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load examination metadata." });
+    }
+});
+
 // Universal question loader for mock01 and any dynamic question sets
 app.get("/api/mock-tests/:testId/questions", async (req, res) => {
     if (!req.session.candidate) {

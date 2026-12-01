@@ -98,7 +98,9 @@ async function syncLatestTestDetails() {
 
     try {
         const cleanId = String(activeTestId).toLowerCase();
-        const res = await fetch(`/api/mock-tests/${encodeURIComponent(cleanId)}/questions`);
+        const res = await fetch(`/api/mock-tests/${encodeURIComponent(cleanId)}/meta`, {
+            credentials: "same-origin"
+        });
         if (res.ok) {
             const data = await res.json();
             if (data.success) {

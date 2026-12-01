@@ -621,7 +621,7 @@ function getExamDurationMs() {
 
         if (
             remainingSeconds <= 600 &&
-            remainingSeconds > 599
+            remainingSeconds > 300
         ) {
 
             showWarningOnce(
