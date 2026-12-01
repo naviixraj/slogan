@@ -2873,12 +2873,23 @@ function initPasswordSecurityModal() {
     if (form) {
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            const currentPwdInput = document.getElementById("secCurrentPassword");
+            const currentPassword = currentPwdInput ? currentPwdInput.value : "";
             const newPassword = newPwdInput ? newPwdInput.value : "";
             const confirmPassword = confirmPwdInput ? confirmPwdInput.value : "";
 
             if (statusEl) {
                 statusEl.textContent = "";
                 statusEl.style.color = "";
+            }
+
+            if (!currentPassword) {
+                if (statusEl) {
+                    statusEl.style.color = "#B91C1C";
+                    statusEl.textContent = "Please enter your current password.";
+                }
+                if (currentPwdInput) currentPwdInput.focus();
+                return;
             }
 
             if (!newPassword || newPassword.length < 6) {
@@ -2908,7 +2919,7 @@ function initPasswordSecurityModal() {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     credentials: "same-origin",
-                    body: JSON.stringify({ newPassword, confirmPassword })
+                    body: JSON.stringify({ currentPassword, newPassword, confirmPassword })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
@@ -2918,6 +2929,7 @@ function initPasswordSecurityModal() {
                     statusEl.style.color = "#15803D";
                     statusEl.textContent = "✓ " + (data.message || "Password changed successfully!");
                 }
+                if (currentPwdInput) currentPwdInput.value = "";
                 if (newPwdInput) newPwdInput.value = "";
                 if (confirmPwdInput) confirmPwdInput.value = "";
                 setTimeout(closeModal, 1400);

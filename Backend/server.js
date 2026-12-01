@@ -1301,9 +1301,17 @@ app.post("/api/account/change-password", async (req, res) => {
     }
 
     try {
-        const { newPassword, confirmPassword } = req.body || {};
+        const { currentPassword, newPassword, confirmPassword } = req.body || {};
+        const cleanCurrent = typeof currentPassword === "string" ? currentPassword : "";
         const cleanNew = typeof newPassword === "string" ? newPassword : "";
         const cleanConfirm = typeof confirmPassword === "string" ? confirmPassword : "";
+
+        if (!cleanCurrent) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter your current password."
+            });
+        }
 
         if (!cleanNew || cleanNew.length < 6) {
             return res.status(400).json({
@@ -1320,6 +1328,22 @@ app.post("/api/account/change-password", async (req, res) => {
         }
 
         const userId = req.session.candidate.userId;
+        const candidate = await unifiedDb.findCandidateByUserId(userId);
+        if (!candidate) {
+            return res.status(404).json({
+                success: false,
+                message: "Account record not found. Please contact administrator."
+            });
+        }
+
+        const currentMatches = await bcrypt.compare(cleanCurrent, candidate.password_hash);
+        if (!currentMatches) {
+            return res.status(401).json({
+                success: false,
+                message: "Current password is incorrect."
+            });
+        }
+
         const passwordHash = await bcrypt.hash(cleanNew, 10);
         const updated = await unifiedDb.updateCandidatePassword(userId, passwordHash);
 

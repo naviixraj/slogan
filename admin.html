@@ -6563,7 +6563,17 @@
 
             <form id="passwordSecurityForm" autocomplete="off">
                 <div style="margin-bottom: 14px;">
-                    <label for="secNewPassword" style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #5B1024; margin-bottom: 6px;">Change Password</label>
+                    <label for="secCurrentPassword" style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #5B1024; margin-bottom: 6px;">Current Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="secCurrentPassword" placeholder="Enter current password" required style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13.5px; font-weight: 500; outline: none;">
+                        <button type="button" class="sec-eye-toggle" data-target="secCurrentPassword" aria-label="Show password" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #6E4A4E; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <label for="secNewPassword" style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #5B1024; margin-bottom: 6px;">New Password</label>
                     <div style="position: relative;">
                         <input type="password" id="secNewPassword" placeholder="Enter new password (min 6 chars)" minlength="6" required style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13.5px; font-weight: 500; outline: none;">
                         <button type="button" class="sec-eye-toggle" data-target="secNewPassword" aria-label="Show password" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #6E4A4E; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
@@ -6654,6 +6664,6 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261201-loader4"></script>
+    <script src="admin.js?v=20261201-loader7"></script>
 </body>
 </html>
