@@ -647,12 +647,34 @@ async function getLeaderboardStandings(limit = 20) {
     }
 }
 
+async function updateCandidatePassword(userId, passwordHash) {
+    const cleanUserId = String(userId || "").trim();
+    if (!cleanUserId || !passwordHash) return false;
+
+    if (isSupabase) {
+        const { data, error } = await supabase
+            .from("candidates")
+            .update({ password_hash: passwordHash })
+            .ilike("user_id", cleanUserId)
+            .select("id, user_id")
+            .limit(1);
+        if (error) throw new Error(error.message);
+        return Boolean(data && data.length > 0);
+    } else {
+        const res = sqliteDb.prepare(
+            "UPDATE candidates SET password_hash = ? WHERE LOWER(TRIM(user_id)) = LOWER(TRIM(?))"
+        ).run(passwordHash, cleanUserId);
+        return res.changes > 0;
+    }
+}
+
 module.exports = {
     isSupabase,
     supabase,
     findCandidateByUserId,
     findCandidateByEmail,
     createCandidate,
+    updateCandidatePassword,
     listQuestionSets,
     getQuestionSetById,
     createQuestionSet,

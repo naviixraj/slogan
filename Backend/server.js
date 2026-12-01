@@ -10,6 +10,7 @@ const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
+const nodemailer = require("nodemailer");
 
 const unifiedDb = require("./db");
 const multer = require("multer");
@@ -1056,6 +1057,289 @@ app.get("/api/me", (req, res) => {
         authenticated: true,
         candidate: req.session.candidate
     });
+});
+
+// -------------------------------------------------------------
+// PASSWORD & SECURITY (CHANGE PASSWORD & EMAIL RESET LINK)
+// -------------------------------------------------------------
+
+function generatePasswordResetToken({ userId, email }) {
+    const payload = Buffer.from(JSON.stringify({
+        purpose: "pwd_reset",
+        userId: String(userId || "").trim(),
+        email: String(email || "").trim().toLowerCase(),
+        exp: Date.now() + 30 * 60 * 1000
+    })).toString("base64url");
+    const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+    return `${payload}.${sig}`;
+}
+
+function verifyPasswordResetToken(tokenStr) {
+    if (!tokenStr || typeof tokenStr !== "string") return null;
+    const parts = tokenStr.split(".");
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return null;
+    }
+    try {
+        const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+        if (!data || data.purpose !== "pwd_reset" || !data.userId || !data.exp || Date.now() > data.exp) {
+            return null;
+        }
+        return data;
+    } catch {
+        return null;
+    }
+}
+
+function maskEmailAddress(email) {
+    const clean = String(email || "").trim();
+    const parts = clean.split("@");
+    if (parts.length !== 2) return clean;
+    const [local, domain] = parts;
+    if (local.length <= 2) return `${local[0] || "*"}***@${domain}`;
+    return `${local.slice(0, 2)}***@${domain}`;
+}
+
+async function sendPasswordResetEmail({ toEmail, candidateName, userId, resetUrl }) {
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
+    const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;
+    const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+    const smtpFrom = process.env.SMTP_FROM || (smtpUser ? `"SLOGON ACADEMY" <${smtpUser}>` : '"SLOGON ACADEMY" <noreply@slogon.edu>');
+
+    if (!smtpUser || !smtpPass) {
+        console.log(`[PASSWORD RESET LINK READY - SMTP NOT CONFIGURED] User: ${userId} | Email: ${toEmail} | Link: ${resetUrl}`);
+        return { sent: false, reason: "smtp_not_configured" };
+    }
+
+    const transporter = smtpHost
+        ? nodemailer.createTransport({
+            host: smtpHost,
+            port: smtpPort,
+            secure: smtpPort === 465,
+            auth: { user: smtpUser, pass: smtpPass }
+        })
+        : nodemailer.createTransport({
+            service: "gmail",
+            auth: { user: smtpUser, pass: smtpPass }
+        });
+
+    const safeName = escapeHtml(candidateName || userId || "Scholar");
+    const safeUrl = escapeHtml(resetUrl);
+
+    await transporter.sendMail({
+        from: smtpFrom,
+        to: toEmail,
+        subject: "SLOGON ACADEMY — Reset Your Account Password",
+        text: `Hello ${candidateName || userId},\n\nWe received a request to reset your SLOGON ACADEMY password.\n\nChange your password using this link (valid for 30 minutes):\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.`,
+        html: `
+            <div style="font-family: 'Inter', Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #FDF7F1; border: 1px solid #E2B887; border-radius: 16px; overflow: hidden;">
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); padding: 22px 24px; text-align: center; color: #FDF4EE;">
+                    <h2 style="margin: 0; font-size: 20px; letter-spacing: 0.6px; color: #FBDEC7;">SLOGON ACADEMY</h2>
+                    <p style="margin: 4px 0 0; font-size: 12px; color: #E8C088;">Account Password &amp; Security</p>
+                </div>
+                <div style="padding: 24px; color: #2E1416; line-height: 1.6;">
+                    <p style="margin: 0 0 12px;">Hello <strong>${safeName}</strong>,</p>
+                    <p style="margin: 0 0 18px;">Click the button below to change your password for your SLOGON ACADEMY account. This link expires in <strong>30 minutes</strong>.</p>
+                    <div style="text-align: center; margin: 22px 0;">
+                        <a href="${safeUrl}" style="display: inline-block; background: linear-gradient(135deg, #7C1B34 0%, #4E0C1D 100%); color: #FDF4EE; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 26px; border-radius: 999px; border: 1px solid #E8C088;">Change Password &rarr;</a>
+                    </div>
+                    <p style="font-size: 12px; color: #6E4A4E; word-break: break-all;">Or copy and paste this link into your browser:<br>${safeUrl}</p>
+                    <p style="font-size: 12px; color: #8A6A6E; margin-top: 18px;">If you did not request a password change, you can safely ignore this email.</p>
+                </div>
+            </div>
+        `
+    });
+
+    return { sent: true };
+}
+
+// Change Password (Authenticated User from Profile -> Password & Security)
+app.post("/api/account/change-password", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({
+            success: false,
+            message: "Please log in to update your password."
+        });
+    }
+
+    try {
+        const { newPassword, confirmPassword } = req.body || {};
+        const cleanNew = typeof newPassword === "string" ? newPassword : "";
+        const cleanConfirm = typeof confirmPassword === "string" ? confirmPassword : "";
+
+        if (!cleanNew || cleanNew.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters long."
+            });
+        }
+
+        if (cleanNew !== cleanConfirm) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match. Please re-enter to confirm."
+            });
+        }
+
+        const userId = req.session.candidate.userId;
+        const passwordHash = await bcrypt.hash(cleanNew, 10);
+        const updated = await unifiedDb.updateCandidatePassword(userId, passwordHash);
+
+        if (!updated) {
+            return res.status(404).json({
+                success: false,
+                message: "Account record not found. Please contact administrator."
+            });
+        }
+
+        console.log(`[SECURITY] Password changed for account "${userId}"`);
+        return res.json({
+            success: true,
+            message: "Password changed successfully for your account."
+        });
+    } catch (error) {
+        console.error("Change password error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update password right now. Please try again."
+        });
+    }
+});
+
+// Forgot Password -> Send Reset Link to Registered Email
+app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
+    try {
+        const rawIdentifier = req.body && typeof req.body.identifier === "string" ? req.body.identifier.trim() : "";
+        let candidate = null;
+
+        if (rawIdentifier) {
+            candidate = rawIdentifier.includes("@")
+                ? await unifiedDb.findCandidateByEmail(rawIdentifier)
+                : await unifiedDb.findCandidateByUserId(rawIdentifier);
+            if (!candidate && rawIdentifier.includes("@")) {
+                candidate = await unifiedDb.findCandidateByUserId(rawIdentifier);
+            }
+        } else if (req.session && req.session.candidate) {
+            candidate = await unifiedDb.findCandidateByUserId(req.session.candidate.userId);
+            if (!candidate && req.session.candidate.email) {
+                candidate = await unifiedDb.findCandidateByEmail(req.session.candidate.email);
+            }
+        }
+
+        if (!candidate) {
+            return res.status(404).json({
+                success: false,
+                message: rawIdentifier
+                    ? "No registered account found with that Email or User ID."
+                    : "Unable to locate your registered account."
+            });
+        }
+
+        const registeredEmail = String(candidate.email || (req.session && req.session.candidate && req.session.candidate.email) || "").trim();
+        if (!registeredEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registeredEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "No valid registered email address is linked to this account."
+            });
+        }
+
+        const resetToken = generatePasswordResetToken({
+            userId: candidate.user_id,
+            email: registeredEmail
+        });
+        const baseUrl = getAppBaseUrl(req);
+        const resetUrl = `${baseUrl}/login?reset_token=${encodeURIComponent(resetToken)}`;
+
+        const mailRes = await sendPasswordResetEmail({
+            toEmail: registeredEmail,
+            candidateName: candidate.candidate_name,
+            userId: candidate.user_id,
+            resetUrl
+        });
+
+        const masked = maskEmailAddress(registeredEmail);
+
+        if (!mailRes.sent) {
+            return res.status(503).json({
+                success: false,
+                smtpNotConfigured: true,
+                maskedEmail: masked,
+                message: `Email delivery is not configured yet on the server (set GMAIL_USER / GMAIL_APP_PASSWORD or SMTP_* env vars).`
+            });
+        }
+
+        return res.json({
+            success: true,
+            emailSent: true,
+            maskedEmail: masked,
+            message: `Password reset link sent to your registered email (${masked}). Check your inbox.`
+        });
+    } catch (error) {
+        console.error("Forgot password error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to send password reset email: " + error.message
+        });
+    }
+});
+
+// Reset Password Using Signed Email Token
+app.post("/api/auth/reset-password", loginLimiter, async (req, res) => {
+    try {
+        const { token, newPassword, confirmPassword } = req.body || {};
+        const tokenData = verifyPasswordResetToken(token);
+        if (!tokenData) {
+            return res.status(400).json({
+                success: false,
+                message: "This password reset link is invalid or has expired. Please request a new one."
+            });
+        }
+
+        const cleanNew = typeof newPassword === "string" ? newPassword : "";
+        const cleanConfirm = typeof confirmPassword === "string" ? confirmPassword : "";
+
+        if (!cleanNew || cleanNew.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters long."
+            });
+        }
+
+        if (cleanNew !== cleanConfirm) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match. Please re-enter to confirm."
+            });
+        }
+
+        const passwordHash = await bcrypt.hash(cleanNew, 10);
+        const updated = await unifiedDb.updateCandidatePassword(tokenData.userId, passwordHash);
+
+        if (!updated) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found for this reset link."
+            });
+        }
+
+        console.log(`[SECURITY] Password reset completed via email link for "${tokenData.userId}"`);
+        return res.json({
+            success: true,
+            message: "Password updated successfully! You can now sign in with your new password."
+        });
+    } catch (error) {
+        console.error("Reset password error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to reset password right now. Please try again."
+        });
+    }
 });
 
 // Middleware: Master Admin authorization

@@ -5193,6 +5193,14 @@
 
                     <div class="dropdown-divider"></div>
 
+                    <button class="dropdown-logout-btn" id="dropdownPasswordSecurityBtn" type="button" style="color: #FDF4EE; margin-bottom: 6px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Password &amp; Security</span>
+                    </button>
+
                     <button class="dropdown-logout-btn" id="dropdownLogoutButton" type="button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -5892,6 +5900,19 @@
                             </div>
                         </div>
 
+                        <!-- Account Security Group (Structural Reference) -->
+                        <div style="font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #8A5A60; padding: 6px 6px 2px;">Account</div>
+                        <button class="profile-action-card" id="profilePasswordSecurityBtn" type="button" style="justify-content: space-between;">
+                            <span style="display: inline-flex; align-items: center; gap: 10px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>Password &amp; Security</span>
+                            </span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; opacity: 0.75;"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+
                         <!-- Card 5: Contact Us Helpdesk -->
                         <button class="profile-action-card" id="profileContactUsBtn" type="button">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6208,6 +6229,55 @@
         </div>
     </div>
 
+    <!-- PASSWORD & SECURITY MODAL -->
+    <div class="modal" id="passwordSecurityModal" aria-hidden="true" role="dialog" aria-labelledby="pwdSecModalTitle">
+        <div class="modal-content" style="max-width: 430px; padding: 26px 24px 24px; border-radius: 26px; background: linear-gradient(165deg, #FFFFFF 0%, #FDF7F1 100%);">
+            <button type="button" class="notif-close-x" id="closePwdSecXBtn" aria-label="Close dialog">✕</button>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
+                <div style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #7C1B34 0%, #4E0C1D 100%); border: 1.5px solid #E8C088; color: #FBDEC7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                    <h2 id="pwdSecModalTitle" style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #3A010D;">Password &amp; Security</h2>
+                    <p style="margin: 2px 0 0; font-size: 12px; color: #6E4A4E; font-weight: 500;">Update your account password or request a reset link</p>
+                </div>
+            </div>
+
+            <form id="passwordSecurityForm" autocomplete="off">
+                <div style="margin-bottom: 14px;">
+                    <label for="secNewPassword" style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #5B1024; margin-bottom: 6px;">Change Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="secNewPassword" placeholder="Enter new password (min 6 chars)" minlength="6" required style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13.5px; font-weight: 500; outline: none;">
+                        <button type="button" class="sec-eye-toggle" data-target="secNewPassword" aria-label="Show password" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #6E4A4E; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 8px;">
+                    <label for="secConfirmPassword" style="display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #5B1024; margin-bottom: 6px;">Confirm Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="secConfirmPassword" placeholder="Re-enter your new password" minlength="6" required style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13.5px; font-weight: 500; outline: none;">
+                        <button type="button" class="sec-eye-toggle" data-target="secConfirmPassword" aria-label="Show password" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: #6E4A4E; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+                    <button type="button" id="secForgotPasswordBtn" style="background: transparent; border: none; color: #7C1B34; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 2px; text-decoration: underline;">Forgot Password?</button>
+                </div>
+
+                <div id="secStatusMessage" style="min-height: 20px; font-size: 12.5px; font-weight: 600; text-align: center; margin-bottom: 14px; line-height: 1.45;"></div>
+
+                <button type="submit" id="secSubmitBtn" class="avail-start-btn" style="width: 100%;">
+                    <span>Submit</span>
+                    <span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- MOBILE BOTTOM TAB BAR (VISIBLE ON MOBILE ONLY) -->
     <nav class="mobile-tab-bar" id="mobileTabBar" aria-label="Student Navigation">
         <button type="button" class="tab-btn active" id="tabHomeBtn" data-tab="home" aria-label="Home Examinations">
@@ -6265,7 +6335,7 @@
         </button>
     </nav>
 
-    <script src="tests.js?v=20261201-fast-v1"></script>
+    <script src="tests.js?v=20261201-sec-v1"></script>
 
 </body>
 </html>

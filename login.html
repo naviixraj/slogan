@@ -1074,6 +1074,10 @@
                                 </button>
                             </div>
 
+                            <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                                <a href="#" id="linkToForgotPwd" style="font-size: 12.5px; font-weight: 600; color: #F5C542; text-decoration: none;">Forgot Password?</a>
+                            </div>
+
                             <button type="submit" id="loginButton" class="btn-primary">
                                 Sign In →
                             </button>
@@ -1407,6 +1411,115 @@
                         </form>
                     </div>
 
+                    <!-- ==============================================
+                         SLIDE 4: FORGOT PASSWORD (SEND EMAIL LINK)
+                    =============================================== -->
+                    <div class="auth-slide" id="forgotSlide">
+                        <h2>Forgot Password</h2>
+                        <p class="subtitle">Enter your registered email or User ID to receive a password reset link.</p>
+
+                        <form id="forgotPwdForm">
+                            <label for="forgotIdentifier">Registered Email or User ID</label>
+                            <div class="input-with-icon">
+                                <span class="field-svg-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                        <polyline points="22,6 12,13 2,6"></polyline>
+                                    </svg>
+                                </span>
+                                <input
+                                    type="text"
+                                    id="forgotIdentifier"
+                                    name="identifier"
+                                    placeholder="Enter email or User ID"
+                                    required
+                                >
+                            </div>
+
+                            <button type="submit" id="forgotSubmitBtn" class="btn-primary">
+                                Send Reset Link →
+                            </button>
+
+                            <p id="forgotMessage" class="auth-message" role="status" aria-live="polite"></p>
+
+                            <div class="auth-switch-hint">
+                                <a href="#" id="linkBackFromForgot">← Back to Sign In</a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ==============================================
+                         SLIDE 5: RESET PASSWORD VIA EMAIL LINK
+                    =============================================== -->
+                    <div class="auth-slide" id="resetPwdSlide">
+                        <h2>Change Password</h2>
+                        <p class="subtitle">Create a new password for your SLOGON Academy account.</p>
+
+                        <form id="resetPwdForm">
+                            <input type="hidden" id="resetTokenInput" name="token">
+
+                            <label for="resetNewPassword">New Password</label>
+                            <div class="input-with-icon password-wrapper">
+                                <span class="field-svg-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                                <input
+                                    type="password"
+                                    id="resetNewPassword"
+                                    name="newPassword"
+                                    placeholder="Enter new password (min 6 characters)"
+                                    minlength="6"
+                                    autocomplete="new-password"
+                                    required
+                                >
+                                <button type="button" id="toggleResetNewPwd" class="toggle-password-btn" aria-label="Show password" title="Show password">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <label for="resetConfirmPassword">Confirm Password</label>
+                            <div class="input-with-icon password-wrapper">
+                                <span class="field-svg-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </span>
+                                <input
+                                    type="password"
+                                    id="resetConfirmPassword"
+                                    name="confirmPassword"
+                                    placeholder="Re-enter your new password"
+                                    minlength="6"
+                                    autocomplete="new-password"
+                                    required
+                                >
+                                <button type="button" id="toggleResetConfirmPwd" class="toggle-password-btn" aria-label="Show password" title="Show password">
+                                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <button type="submit" id="resetPwdSubmitBtn" class="btn-primary">
+                                Submit →
+                            </button>
+
+                            <p id="resetPwdMessage" class="auth-message" role="status" aria-live="polite"></p>
+
+                            <div class="auth-switch-hint">
+                                <a href="#" id="linkBackFromResetPwd">← Back to Sign In</a>
+                            </div>
+                        </form>
+                    </div>
+
                     <footer class="footer">
                         © SLOGON ACADEMY | Mock Test Portal
                     </footer>
@@ -1419,7 +1532,7 @@
 
     </div><!-- /.auth-page-wrapper -->
 
-    <script src="login.js?v=20261201-fast-v1" defer></script>
+    <script src="login.js?v=20261201-sec-v1" defer></script>
 
 </body>
 </html>

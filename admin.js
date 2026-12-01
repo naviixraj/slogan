@@ -3087,6 +3087,164 @@ function initAdminMobileTabs() {
     }
 }
 
+function initPasswordSecurityModal() {
+    const modal = document.getElementById("passwordSecurityModal");
+    if (!modal) return;
+
+    const closeX = document.getElementById("closePwdSecXBtn");
+    const form = document.getElementById("passwordSecurityForm");
+    const newPwdInput = document.getElementById("secNewPassword");
+    const confirmPwdInput = document.getElementById("secConfirmPassword");
+    const forgotBtn = document.getElementById("secForgotPasswordBtn");
+    const statusEl = document.getElementById("secStatusMessage");
+    const submitBtn = document.getElementById("secSubmitBtn");
+    const openBtns = [
+        document.getElementById("adminProfilePasswordSecurityBtn"),
+        document.getElementById("dropdownPasswordSecurityBtn")
+    ].filter(Boolean);
+
+    function openModal() {
+        if (typeof closeProfileDropdown === "function") closeProfileDropdown();
+        if (statusEl) {
+            statusEl.textContent = "";
+            statusEl.style.color = "";
+        }
+        if (newPwdInput) {
+            newPwdInput.value = "";
+            newPwdInput.type = "password";
+        }
+        if (confirmPwdInput) {
+            confirmPwdInput.value = "";
+            confirmPwdInput.type = "password";
+        }
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        setTimeout(() => newPwdInput && newPwdInput.focus(), 60);
+    }
+
+    function closeModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    openBtns.forEach(btn => btn.addEventListener("click", openModal));
+    if (closeX) closeX.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
+
+    modal.querySelectorAll(".sec-eye-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-target");
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            btn.style.color = show ? "#7C1B34" : "#6E4A4E";
+        });
+    });
+
+    if (form) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const newPassword = newPwdInput ? newPwdInput.value : "";
+            const confirmPassword = confirmPwdInput ? confirmPwdInput.value : "";
+
+            if (statusEl) {
+                statusEl.textContent = "";
+                statusEl.style.color = "";
+            }
+
+            if (!newPassword || newPassword.length < 6) {
+                if (statusEl) {
+                    statusEl.style.color = "#B91C1C";
+                    statusEl.textContent = "Password must be at least 6 characters long.";
+                }
+                if (newPwdInput) newPwdInput.focus();
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                if (statusEl) {
+                    statusEl.style.color = "#B91C1C";
+                    statusEl.textContent = "Passwords do not match. Please re-enter to confirm.";
+                }
+                if (confirmPwdInput) confirmPwdInput.focus();
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            const labelSpan = submitBtn ? submitBtn.querySelector("span") : null;
+            if (labelSpan) labelSpan.textContent = "Updating...";
+
+            try {
+                const res = await fetch("/api/account/change-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ newPassword, confirmPassword })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Failed to update password.");
+                }
+                if (statusEl) {
+                    statusEl.style.color = "#15803D";
+                    statusEl.textContent = "✓ " + (data.message || "Password changed successfully!");
+                }
+                if (newPwdInput) newPwdInput.value = "";
+                if (confirmPwdInput) confirmPwdInput.value = "";
+                setTimeout(closeModal, 1400);
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.color = "#B91C1C";
+                    statusEl.textContent = err.message || "Unable to update password.";
+                }
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (labelSpan) labelSpan.textContent = "Submit";
+            }
+        });
+    }
+
+    if (forgotBtn) {
+        forgotBtn.addEventListener("click", async () => {
+            if (statusEl) {
+                statusEl.style.color = "#5B1024";
+                statusEl.textContent = "Sending password reset link to your registered email...";
+            }
+            forgotBtn.disabled = true;
+            try {
+                const res = await fetch("/api/account/forgot-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Unable to send reset email.");
+                }
+                if (statusEl) {
+                    statusEl.style.color = "#15803D";
+                    statusEl.textContent = "✓ " + (data.message || "Reset link sent to your registered email.");
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.color = "#B91C1C";
+                    statusEl.textContent = err.message || "Could not send reset email.";
+                }
+            } finally {
+                forgotBtn.disabled = false;
+            }
+        });
+    }
+}
+
 // -----------------------------------------------------
 // INITIALIZE
 // -----------------------------------------------------
@@ -3095,6 +3253,7 @@ function initAdminPortal() {
     renderSets();
     bindEventListeners();
     initAdminMobileTabs();
+    initPasswordSecurityModal();
     loadAdminProfile();
     fetchSets();
 }

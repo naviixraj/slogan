@@ -95,6 +95,11 @@ function switchToLogin() {
         tabRegisterBtn.setAttribute("aria-selected", "false");
     }
 
+    const _fSlide = document.getElementById("forgotSlide");
+    const _rSlide = document.getElementById("resetPwdSlide");
+    if (_fSlide) { _fSlide.classList.remove("active", "slide-in-right", "slide-in-left"); _fSlide.style.display = ""; }
+    if (_rSlide) { _rSlide.classList.remove("active", "slide-in-right", "slide-in-left"); _rSlide.style.display = ""; }
+
     if (googleSetupSlide) {
         googleSetupSlide.classList.remove("active", "slide-in-right", "slide-in-left");
         googleSetupSlide.style.display = "";
@@ -129,6 +134,11 @@ function switchToRegister() {
         tabLoginBtn.classList.remove("active");
         tabLoginBtn.setAttribute("aria-selected", "false");
     }
+
+    const _fSlide = document.getElementById("forgotSlide");
+    const _rSlide = document.getElementById("resetPwdSlide");
+    if (_fSlide) { _fSlide.classList.remove("active", "slide-in-right", "slide-in-left"); _fSlide.style.display = ""; }
+    if (_rSlide) { _rSlide.classList.remove("active", "slide-in-right", "slide-in-left"); _rSlide.style.display = ""; }
 
     if (googleSetupSlide) {
         googleSetupSlide.classList.remove("active", "slide-in-right", "slide-in-left");
@@ -903,3 +913,194 @@ if (registerForm) {
         }
     });
 }
+
+// -------------------------------------------------------------
+// FORGOT PASSWORD & EMAIL RESET LINK FLOW
+// -------------------------------------------------------------
+
+(function initForgotAndResetPassword() {
+    const forgotSlide = document.getElementById("forgotSlide");
+    const resetPwdSlide = document.getElementById("resetPwdSlide");
+    const linkToForgotPwd = document.getElementById("linkToForgotPwd");
+    const linkBackFromForgot = document.getElementById("linkBackFromForgot");
+    const linkBackFromResetPwd = document.getElementById("linkBackFromResetPwd");
+    const forgotPwdForm = document.getElementById("forgotPwdForm");
+    const forgotIdentifier = document.getElementById("forgotIdentifier");
+    const forgotSubmitBtn = document.getElementById("forgotSubmitBtn");
+    const forgotMessage = document.getElementById("forgotMessage");
+
+    const resetPwdForm = document.getElementById("resetPwdForm");
+    const resetTokenInput = document.getElementById("resetTokenInput");
+    const resetNewPassword = document.getElementById("resetNewPassword");
+    const resetConfirmPassword = document.getElementById("resetConfirmPassword");
+    const toggleResetNewPwd = document.getElementById("toggleResetNewPwd");
+    const toggleResetConfirmPwd = document.getElementById("toggleResetConfirmPwd");
+    const resetPwdSubmitBtn = document.getElementById("resetPwdSubmitBtn");
+    const resetPwdMessage = document.getElementById("resetPwdMessage");
+
+    function showExclusiveSlide(targetSlide) {
+        [loginSlide, registerSlide, googleSetupSlide, forgotSlide, resetPwdSlide].forEach(s => {
+            if (!s) return;
+            s.classList.remove("active", "slide-in-right", "slide-in-left");
+            s.style.display = s === targetSlide ? "" : "none";
+        });
+        if (authSwitchWrapper) authSwitchWrapper.style.display = "none";
+        if (targetSlide) {
+            targetSlide.style.display = "";
+            targetSlide.classList.add("active", "slide-in-right");
+        }
+        if (authCard) authCard.scrollTop = 0;
+    }
+
+    if (linkToForgotPwd) {
+        linkToForgotPwd.addEventListener("click", (e) => {
+            e.preventDefault();
+            if (forgotMessage) { forgotMessage.textContent = ""; forgotMessage.style.color = ""; }
+            const loginUserIdEl = document.getElementById("userId");
+            if (forgotIdentifier && loginUserIdEl && loginUserIdEl.value.trim()) {
+                forgotIdentifier.value = loginUserIdEl.value.trim();
+            }
+            showExclusiveSlide(forgotSlide);
+            if (forgotIdentifier) setTimeout(() => forgotIdentifier.focus({ preventScroll: true }), 100);
+        });
+    }
+
+    if (linkBackFromForgot) {
+        linkBackFromForgot.addEventListener("click", (e) => {
+            e.preventDefault();
+            switchToLogin();
+        });
+    }
+
+    if (linkBackFromResetPwd) {
+        linkBackFromResetPwd.addEventListener("click", (e) => {
+            e.preventDefault();
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, document.title, "/login?tab=login");
+            }
+            switchToLogin();
+        });
+    }
+
+    if (toggleResetNewPwd && resetNewPassword) {
+        toggleResetNewPwd.addEventListener("click", () => {
+            resetNewPassword.type = resetNewPassword.type === "password" ? "text" : "password";
+        });
+    }
+    if (toggleResetConfirmPwd && resetConfirmPassword) {
+        toggleResetConfirmPwd.addEventListener("click", () => {
+            resetConfirmPassword.type = resetConfirmPassword.type === "password" ? "text" : "password";
+        });
+    }
+
+    if (forgotPwdForm) {
+        forgotPwdForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const identifier = forgotIdentifier ? forgotIdentifier.value.trim() : "";
+            if (!identifier) return;
+
+            if (forgotMessage) { forgotMessage.textContent = ""; forgotMessage.style.color = ""; }
+            if (forgotSubmitBtn) {
+                forgotSubmitBtn.disabled = true;
+                forgotSubmitBtn.textContent = "SENDING LINK...";
+            }
+
+            try {
+                const res = await fetch("/api/account/forgot-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ identifier })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Unable to send password reset email.");
+                }
+                if (forgotMessage) {
+                    forgotMessage.style.color = "#4ADE80";
+                    forgotMessage.textContent = "✓ " + (data.message || "Reset link sent! Please check your email.");
+                }
+            } catch (err) {
+                if (forgotMessage) {
+                    forgotMessage.style.color = "#FCA5A5";
+                    forgotMessage.textContent = err.message || "Failed to send reset link.";
+                }
+            } finally {
+                if (forgotSubmitBtn) {
+                    forgotSubmitBtn.disabled = false;
+                    forgotSubmitBtn.textContent = "Send Reset Link →";
+                }
+            }
+        });
+    }
+
+    if (resetPwdForm) {
+        resetPwdForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const token = resetTokenInput ? resetTokenInput.value : "";
+            const newPassword = resetNewPassword ? resetNewPassword.value : "";
+            const confirmPassword = resetConfirmPassword ? resetConfirmPassword.value : "";
+
+            if (resetPwdMessage) { resetPwdMessage.textContent = ""; resetPwdMessage.style.color = ""; }
+
+            if (!newPassword || newPassword.length < 6) {
+                if (resetPwdMessage) {
+                    resetPwdMessage.style.color = "#FCA5A5";
+                    resetPwdMessage.textContent = "Password must be at least 6 characters long.";
+                }
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                if (resetPwdMessage) {
+                    resetPwdMessage.style.color = "#FCA5A5";
+                    resetPwdMessage.textContent = "Passwords do not match. Please re-enter.";
+                }
+                return;
+            }
+
+            if (resetPwdSubmitBtn) {
+                resetPwdSubmitBtn.disabled = true;
+                resetPwdSubmitBtn.textContent = "UPDATING...";
+            }
+
+            try {
+                const res = await fetch("/api/auth/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token, newPassword, confirmPassword })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Reset link invalid or expired.");
+                }
+                if (resetPwdMessage) {
+                    resetPwdMessage.style.color = "#4ADE80";
+                    resetPwdMessage.textContent = "✓ " + (data.message || "Password updated! Redirecting to Sign In...");
+                }
+                setTimeout(() => {
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState({}, document.title, "/login?tab=login");
+                    }
+                    switchToLogin();
+                }, 1300);
+            } catch (err) {
+                if (resetPwdMessage) {
+                    resetPwdMessage.style.color = "#FCA5A5";
+                    resetPwdMessage.textContent = err.message || "Unable to update password.";
+                }
+            } finally {
+                if (resetPwdSubmitBtn) {
+                    resetPwdSubmitBtn.disabled = false;
+                    resetPwdSubmitBtn.textContent = "Submit →";
+                }
+            }
+        });
+    }
+
+    // Auto-open Reset Password slide if ?reset_token=... is in URL
+    const resetTokenParam = params.get("reset_token");
+    if (resetTokenParam && resetPwdSlide) {
+        if (resetTokenInput) resetTokenInput.value = resetTokenParam;
+        showExclusiveSlide(resetPwdSlide);
+        if (resetNewPassword) setTimeout(() => resetNewPassword.focus({ preventScroll: true }), 120);
+    }
+})();
