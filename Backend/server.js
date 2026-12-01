@@ -148,6 +148,33 @@ app.use(
     })
 );
 
+// CSRF defense-in-depth: verify Origin/Referer matches host on state-changing API calls
+app.use((req, res, next) => {
+    if (!req.path.startsWith("/api/") || !["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+        return next();
+    }
+    const sourceHeader = req.get("origin") || req.get("referer");
+    if (!sourceHeader) {
+        return next();
+    }
+    try {
+        const sourceHost = new URL(sourceHeader).host.toLowerCase();
+        const requestHost = String(req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim().toLowerCase();
+        if (requestHost && sourceHost !== requestHost) {
+            return res.status(403).json({
+                success: false,
+                message: "Cross-origin state-changing requests are not permitted."
+            });
+        }
+    } catch {
+        return res.status(403).json({
+            success: false,
+            message: "Invalid request origin."
+        });
+    }
+    next();
+});
+
 // Prevent access to private project files
 app.use((req, res, next) => {
     const blocked =
