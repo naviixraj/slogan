@@ -5153,33 +5153,44 @@
                 pointer-events: none;
             }
 
+            .mobile-intro-bottom-waves {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: 92px;
+                z-index: 2;
+                pointer-events: none;
+            }
+
             .mobile-intro-content {
                 position: relative;
-                z-index: 2;
-                width: 60%;
+                z-index: 3;
+                width: 62%;
                 height: 100%;
-                padding: max(26px, env(safe-area-inset-top)) 10px max(16px, env(safe-area-inset-bottom)) 16px;
+                padding: max(26px, env(safe-area-inset-top)) 10px max(26px, env(safe-area-inset-bottom)) 18px;
                 display: flex;
                 flex-direction: column;
                 justify-content: flex-start;
-                gap: 20px;
+                gap: 18px;
             }
 
             .mobile-intro-brand {
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 7px;
+                gap: 10px;
                 animation: introFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
             }
 
             .mobile-intro-logo-box {
-                width: 58px;
-                height: 58px;
-                border-radius: 16px;
-                background: linear-gradient(145deg, #FFFBF6 0%, #FBEAD9 100%);
-                border: 1.5px solid rgba(232, 192, 136, 0.9);
-                padding: 6px;
+                width: 66px;
+                height: 66px;
+                border-radius: 18px;
+                background: #FFF9F2;
+                border: 1.5px solid rgba(232, 192, 136, 0.92);
+                padding: 7px;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -5193,32 +5204,33 @@
             }
 
             .mobile-intro-brand-name {
-                font-size: 13.5px;
-                font-weight: 700;
-                letter-spacing: 0.06em;
-                color: #FFFFFF;
+                font-size: 18px;
+                font-weight: 500;
+                letter-spacing: 0.04em;
+                color: #E2B478;
                 line-height: 1.15;
+                text-transform: uppercase;
             }
 
-            .mobile-intro-tagline {
-                font-size: 10.5px;
-                color: rgba(232, 192, 136, 0.92);
-                font-weight: 500;
-                letter-spacing: 0.02em;
+            .mobile-intro-gold-line {
+                width: 34px;
+                height: 2px;
+                background: #D4A15E;
+                border-radius: 999px;
             }
 
             .mobile-intro-hero-text {
                 margin-top: 2px;
-                max-width: 168px;
+                max-width: 188px;
                 animation: introFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
             }
 
             .mobile-intro-title {
-                margin: 0 0 8px;
-                font-family: "Mukta Malar", Georgia, serif;
-                font-size: clamp(22px, 5.9vw, 26px);
+                margin: 0 0 10px;
+                font-family: "Playfair Display", Georgia, serif;
+                font-size: clamp(25px, 6.8vw, 30px);
                 font-weight: 700;
-                letter-spacing: -0.02em;
+                letter-spacing: -0.01em;
                 line-height: 1.08;
                 color: #FFFFFF;
                 text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
@@ -5226,39 +5238,46 @@
 
             .mobile-intro-desc {
                 margin: 0;
-                font-size: 11.8px;
+                font-size: 12.5px;
                 line-height: 1.5;
-                color: rgba(253, 244, 238, 0.9);
-                max-width: 162px;
+                color: rgba(255, 245, 238, 0.9);
+                max-width: 178px;
             }
 
             .mobile-intro-stats-card {
                 margin-top: auto;
-                background: linear-gradient(165deg, rgba(255, 247, 239, 0.97) 0%, rgba(252, 235, 220, 0.96) 100%);
-                backdrop-filter: blur(14px);
-                -webkit-backdrop-filter: blur(14px);
+                margin-bottom: 18px;
+                background: #FFF5EB;
                 color: #24040B;
-                border-radius: 26px 88px 30px 26px;
+                border-radius: 24px 86px 24px 24px;
                 padding: 20px 26px 22px 18px;
                 box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-                border: 1.5px solid rgba(232, 192, 136, 0.8);
+                border: 1.5px solid rgba(232, 192, 136, 0.82);
                 width: 100%;
-                max-width: 222px;
+                max-width: 224px;
                 animation: introFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
             }
 
             .mobile-intro-stats-title {
-                margin: 0 0 14px;
-                font-size: 16px;
+                margin: 0 0 6px;
+                font-size: 16.5px;
                 font-weight: 700;
                 letter-spacing: 0.01em;
                 color: #24040B;
             }
 
+            .mobile-intro-stats-line {
+                width: 28px;
+                height: 2px;
+                background: #E6C7A8;
+                border-radius: 999px;
+                margin-bottom: 14px;
+            }
+
             .mobile-intro-stat-row {
                 display: flex;
                 align-items: center;
-                gap: 9px;
+                gap: 10px;
                 margin-bottom: 12px;
             }
 
@@ -5267,16 +5286,16 @@
             }
 
             .mobile-intro-stat-icon {
-                width: 30px;
-                height: 30px;
+                width: 32px;
+                height: 32px;
                 border-radius: 50%;
-                background: linear-gradient(135deg, #FCE7D3 0%, #F6D5B6 100%);
+                background: #FBE2C8;
                 color: #3D0814;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 flex-shrink: 0;
-                box-shadow: 0 2px 6px rgba(61, 8, 20, 0.14);
+                box-shadow: 0 2px 6px rgba(61, 8, 20, 0.12);
             }
 
             .mobile-intro-stat-icon svg {
@@ -5285,36 +5304,34 @@
             }
 
             .mobile-intro-stat-num {
-                font-size: 15.5px;
+                font-size: 16px;
                 font-weight: 700;
                 font-variant-numeric: tabular-nums;
                 color: #24040B;
-                min-width: 14px;
+                min-width: 16px;
             }
 
             .mobile-intro-stat-lbl {
-                font-size: 13px;
+                font-size: 13.5px;
                 font-weight: 600;
-                color: #4B1D27;
+                color: #3D1A21;
             }
 
             .mobile-intro-enter-btn {
                 position: absolute;
-                right: 22px;
-                bottom: max(30px, env(safe-area-inset-bottom));
-                z-index: 3;
+                right: 20px;
+                bottom: max(32px, env(safe-area-inset-bottom));
+                z-index: 4;
                 width: 58px;
                 height: 58px;
                 border-radius: 50%;
-                background: linear-gradient(145deg, rgba(75, 7, 23, 0.94), rgba(35, 3, 10, 0.98));
-                backdrop-filter: blur(8px);
-                -webkit-backdrop-filter: blur(8px);
-                border: 2px solid #E8C088;
+                background: #4A0717;
+                border: 2px solid #F5E2C8;
                 color: #FFFFFF;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 0 6px rgba(232, 192, 136, 0.16);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(244, 211, 147, 0.35);
                 cursor: pointer;
                 transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
                 animation: introFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
@@ -5323,7 +5340,7 @@
             .mobile-intro-enter-btn:active {
                 transform: scale(0.92);
                 background: #5F1024;
-                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 0 10px rgba(232, 192, 136, 0.22);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 24px rgba(244, 211, 147, 0.5);
             }
 
             .mobile-intro-enter-btn svg {
@@ -5359,16 +5376,51 @@
     <!-- MOBILE FULL-SCREEN SPLIT INTRO (AFTER LOGIN / REGISTER) -->
     <section class="mobile-split-intro" id="mobileSplitIntro" aria-label="Examinations Welcome">
         <img class="mobile-intro-art" src="mobile-intro-art.jpg" alt="" aria-hidden="true" fetchpriority="high">
+
+        <!-- Left Velvet Maroon Panel + Multi-Shade Wavy Shading + Glowing Gold S-Curve -->
         <svg class="mobile-intro-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <defs>
                 <linearGradient id="introMaroonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#4F0819"/>
-                    <stop offset="55%" stop-color="#380511"/>
+                    <stop offset="0%" stop-color="#4D0718"/>
+                    <stop offset="55%" stop-color="#350410"/>
+                    <stop offset="100%" stop-color="#220209"/>
+                </linearGradient>
+                <linearGradient id="introUpperWaveGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#6B0C23" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#470616" stop-opacity="0.25"/>
+                </linearGradient>
+                <linearGradient id="introMidWaveGrad" x1="0%" y1="30%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#620B20" stop-opacity="0.82"/>
+                    <stop offset="100%" stop-color="#2E030D" stop-opacity="0.45"/>
+                </linearGradient>
+                <clipPath id="introLeftClip">
+                    <path d="M 0 0 L 62 0 C 48 28, 54 56, 77 100 L 0 100 Z"/>
+                </clipPath>
+            </defs>
+            <g clip-path="url(#introLeftClip)">
+                <rect x="0" y="0" width="100" height="100" fill="url(#introMaroonGrad)"/>
+                <path d="M 62 0 C 46 18, 22 30, -5 44 L -5 0 Z" fill="url(#introUpperWaveGrad)"/>
+                <path d="M -5 62 C 18 46, 38 36, 62 34 L 80 100 L -5 100 Z" fill="url(#introMidWaveGrad)"/>
+            </g>
+            <path d="M 62 0 C 48 28, 54 56, 77 100" fill="none" stroke="rgba(244, 211, 147, 0.38)" stroke-width="5.5" vector-effect="non-scaling-stroke"/>
+            <path d="M 62 0 C 48 28, 54 56, 77 100" fill="none" stroke="#F4D393" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <!-- Full-Width Bottom Overlapping Maroon Wave Hills -->
+        <svg class="mobile-intro-bottom-waves" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="bottomWaveBackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3E0513"/>
                     <stop offset="100%" stop-color="#24030A"/>
                 </linearGradient>
+                <linearGradient id="bottomWaveFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#7D102A"/>
+                    <stop offset="100%" stop-color="#440514"/>
+                </linearGradient>
             </defs>
-            <path d="M 0 0 L 52 0 C 48 24, 54 55, 76 100 L 0 100 Z" fill="url(#introMaroonGrad)"/>
-            <path d="M 52 0 C 48 24, 54 55, 76 100" fill="none" stroke="#E8C088" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+            <path d="M 0 34 C 32 20, 64 70, 100 74 L 100 100 L 0 100 Z" fill="url(#bottomWaveBackGrad)"/>
+            <path d="M 22 100 C 48 48, 72 32, 100 60 L 100 100 Z" fill="url(#bottomWaveFrontGrad)"/>
+            <path d="M 22 100 C 48 48, 72 32, 100 60" fill="none" stroke="rgba(232, 192, 136, 0.28)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
         </svg>
 
         <div class="mobile-intro-content">
@@ -5377,7 +5429,7 @@
                     <img src="Logoicon.png" alt="SLOGON Logo" class="mobile-intro-logo">
                 </div>
                 <div class="mobile-intro-brand-name">SLOGON ACADEMY</div>
-                <div class="mobile-intro-tagline">Prepare. Perform. Succeed.</div>
+                <div class="mobile-intro-gold-line"></div>
             </div>
 
             <div class="mobile-intro-hero-text">
@@ -5389,6 +5441,7 @@
 
             <div class="mobile-intro-stats-card">
                 <h2 class="mobile-intro-stats-title">Statistics</h2>
+                <div class="mobile-intro-stats-line"></div>
                 <div class="mobile-intro-stat-row">
                     <span class="mobile-intro-stat-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>
