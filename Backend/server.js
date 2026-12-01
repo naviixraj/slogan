@@ -2315,9 +2315,29 @@ async function getCachedNotesMeta() {
     return cachedNotesMeta;
 }
 
+const recentNoteRowCache = new Map();
+
+async function getCachedNoteRow(id) {
+    const key = String(id || "").trim();
+    const cached = recentNoteRowCache.get(key);
+    if (cached && Date.now() - cached.at < 15000) {
+        return cached.row;
+    }
+    const row = await unifiedDb.getStudyNoteById(key);
+    if (row) {
+        if (recentNoteRowCache.size >= 5) {
+            const oldestKey = recentNoteRowCache.keys().next().value;
+            recentNoteRowCache.delete(oldestKey);
+        }
+        recentNoteRowCache.set(key, { row, at: Date.now() });
+    }
+    return row;
+}
+
 function invalidateNotesMetaCache() {
     cachedNotesMeta = null;
     cachedNotesMetaAt = 0;
+    recentNoteRowCache.clear();
 }
 
 app.post(
@@ -2492,7 +2512,7 @@ app.get("/api/notes", async (req, res) => {
 
 app.get("/api/notes/:id", async (req, res) => {
     try {
-        const row = await unifiedDb.getStudyNoteById(req.params.id);
+        const row = await getCachedNoteRow(req.params.id);
         if (!row) {
             return res.status(404).json({ success: false, message: "Study note not found." });
         }
@@ -2500,6 +2520,7 @@ app.get("/api/notes/:id", async (req, res) => {
         if (meta.status !== "published") {
             return res.status(403).json({ success: false, message: "This study note is not published yet." });
         }
+        res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
         return res.json({ success: true, note: meta });
     } catch (error) {
         return res.status(500).json({ success: false, message: "Failed to load study note." });
@@ -2508,14 +2529,14 @@ app.get("/api/notes/:id", async (req, res) => {
 
 app.get("/api/notes/:id/cover", async (req, res) => {
     try {
-        const row = await unifiedDb.getStudyNoteById(req.params.id);
+        const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
         if (!row || payload.coverType !== "custom" || !payload.coverDataBase64) {
             return res.status(404).send("Cover not found");
         }
         const buf = Buffer.from(payload.coverDataBase64, "base64");
         res.setHeader("Content-Type", payload.coverMime || "image/png");
-        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400");
         return res.send(buf);
     } catch (error) {
         return res.status(500).send("Failed to load cover");
@@ -2524,7 +2545,7 @@ app.get("/api/notes/:id/cover", async (req, res) => {
 
 app.get("/api/notes/:id/view", async (req, res) => {
     try {
-        const row = await unifiedDb.getStudyNoteById(req.params.id);
+        const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
         if (!row || (!payload.fileDataBase64 && !payload.storageKey)) {
             return res.status(404).send("Note file not found.");
@@ -2534,10 +2555,6 @@ app.get("/api/notes/:id/view", async (req, res) => {
             return res.status(403).send("This study note is not published yet.");
         }
 
-        const buf = await getNoteFileBuffer(payload);
-        if (!buf) {
-            return res.status(404).send("Note file not found.");
-        }
         const ext = String(payload.fileType || "").toLowerCase();
         const mime = String(payload.fileMime || "").toLowerCase();
         const escapeHtml = (str) => String(str || "")
@@ -2546,12 +2563,13 @@ app.get("/api/notes/:id/view", async (req, res) => {
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;");
 
-        const wrapViewOnlyHtml = (bodyHtml, extraStyles = "") => `<!DOCTYPE html>
+        const wrapViewOnlyHtml = (bodyHtml, extraStyles = "", extraHead = "") => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(row.title || payload.fileName || "Study Note")}</title>
+${extraHead}
 <style>
 * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
 html, body { margin: 0; padding: 0; background: #FFFFFF; color: #111827; font-family: Inter, system-ui, -apple-system, sans-serif; }
@@ -2574,11 +2592,13 @@ document.addEventListener("keydown", function (e) {
 
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Cache-Control", "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
 
         if (ext === "pdf" || mime.includes("pdf")) {
-            const pdfUrl = `/api/notes/${encodeURIComponent(row.id)}/download#toolbar=0&navpanes=0&scrollbar=1`;
+            const downloadBase = `/api/notes/${encodeURIComponent(row.id)}/download`;
+            const pdfUrl = `${downloadBase}#toolbar=0&navpanes=0&scrollbar=1`;
             return res.send(wrapViewOnlyHtml(
-                `<iframe src="${pdfUrl}" style="width:100vw; height:100vh; border:0; display:block;" title="${escapeHtml(row.title)}"></iframe>`,
+                `<div id="noteLoading" style="position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; color:#4B5563; background:#F9FAFB; z-index:0;">Loading document...</div><iframe src="${pdfUrl}" onload="var l=document.getElementById('noteLoading');if(l)l.style.display='none';" style="position:relative; z-index:1; width:100vw; height:100vh; border:0; display:block;" title="${escapeHtml(row.title)}"></iframe>`,
                 `html, body { overflow: hidden; height: 100%; }`
             ));
         }
@@ -2586,11 +2606,15 @@ document.addEventListener("keydown", function (e) {
         if (["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"].includes(ext) || mime.startsWith("image/")) {
             const imgUrl = `/api/notes/${encodeURIComponent(row.id)}/download`;
             return res.send(wrapViewOnlyHtml(
-                `<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:12px; background:#111827;"><img src="${imgUrl}" alt="${escapeHtml(row.title)}" draggable="false" style="max-width:100%; max-height:96vh; object-fit:contain; pointer-events:none;"></div>`
+                `<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:12px; background:#111827;"><img src="${imgUrl}" alt="${escapeHtml(row.title)}" draggable="false" style="max-width:100%; max-height:96vh; object-fit:contain; pointer-events:none;"></div>`,
+                "",
+                `<link rel="preload" href="${imgUrl}" as="image">`
             ));
         }
 
         if (ext === "docx") {
+            const buf = await getNoteFileBuffer(payload);
+            if (!buf) return res.status(404).send("Note file not found.");
             res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'none'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'");
             const result = await mammoth.convertToHtml({ buffer: buf });
             return res.send(wrapViewOnlyHtml(
@@ -2603,6 +2627,8 @@ document.addEventListener("keydown", function (e) {
         }
 
         if (["xlsx", "xls", "csv"].includes(ext)) {
+            const buf = await getNoteFileBuffer(payload);
+            if (!buf) return res.status(404).send("Note file not found.");
             res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'none'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'");
             const wb = xlsx.read(buf, { type: "buffer" });
             const tablesHtml = wb.SheetNames.map(name => {
@@ -2618,13 +2644,16 @@ document.addEventListener("keydown", function (e) {
         }
 
         if (["txt", "json", "md", "log"].includes(ext) || mime.startsWith("text/")) {
+            const buf = await getNoteFileBuffer(payload);
+            if (!buf) return res.status(404).send("Note file not found.");
             return res.send(wrapViewOnlyHtml(
                 `<pre style="max-width:880px; margin:0 auto; padding:22px; white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:1.6;">${escapeHtml(buf.toString("utf8"))}</pre>`
             ));
         }
 
+        const fallbackUrl = `/api/notes/${encodeURIComponent(row.id)}/download`;
         return res.send(wrapViewOnlyHtml(
-            `<iframe src="/api/notes/${encodeURIComponent(row.id)}/download" style="width:100vw; height:100vh; border:0; display:block;" title="${escapeHtml(row.title)}"></iframe>`,
+            `<iframe src="${fallbackUrl}" style="width:100vw; height:100vh; border:0; display:block;" title="${escapeHtml(row.title)}"></iframe>`,
             `html, body { overflow: hidden; height: 100%; }`
         ));
     } catch (error) {
@@ -2635,7 +2664,7 @@ document.addEventListener("keydown", function (e) {
 
 app.get("/api/notes/:id/download", async (req, res) => {
     try {
-        const row = await unifiedDb.getStudyNoteById(req.params.id);
+        const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
         if (!row || (!payload.fileDataBase64 && !payload.storageKey)) {
             return res.status(404).json({ success: false, message: "Note file not found." });
@@ -2652,6 +2681,12 @@ app.get("/api/notes/:id/download", async (req, res) => {
         res.setHeader("Content-Type", payload.fileMime || "application/octet-stream");
         res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
         res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(
+            "Cache-Control",
+            meta.status === "published"
+                ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+                : "private, no-store"
+        );
         return res.send(buf);
     } catch (error) {
         return res.status(500).json({ success: false, message: "Failed to download note file." });
