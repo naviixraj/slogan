@@ -1500,14 +1500,18 @@ async function loadAdminProfile() {
     }
 
     try {
-        const res = await fetch("/api/me", { credentials: "same-origin" });
-        if (!res.ok) {
-            window.location.replace("login?next=admin");
-            return;
+        let data = null;
+        if (window.slogonMePromise) {
+            data = await window.slogonMePromise;
+        } else {
+            const res = await fetch("/api/me", { credentials: "same-origin" });
+            if (!res.ok) {
+                window.location.replace("login?next=admin");
+                return;
+            }
+            data = await res.json();
         }
-
-        const data = await res.json();
-        if (!data.success || !data.candidate) {
+        if (!data || !data.success || !data.candidate) {
             window.location.replace("login?next=admin");
             return;
         }
@@ -1541,7 +1545,7 @@ async function fetchSets() {
         const res = await fetch("/api/admin/sets", { credentials: "same-origin" });
         if (res.ok) {
             const data = await res.json();
-            if (data.success && Array.isArray(data.sets) && data.sets.length > 0) {
+            if (data.success && Array.isArray(data.sets)) {
                 activeSets = data.sets;
                 sessionStorage.setItem("slogon_admin_sets_cache", JSON.stringify(data.sets));
                 renderSets();
@@ -2978,7 +2982,8 @@ function initAdminMobileTabs() {
         }
 
         try {
-            const res = await fetch("/api/admin/notes");
+            const res = await fetch("/api/admin/notes", { credentials: "same-origin" });
+            if (!res.ok) return;
             const data = await res.json();
             const notes = (data && data.notes) ? data.notes : [];
             sessionStorage.setItem("slogon_admin_notes_cache", JSON.stringify(notes));
@@ -2998,46 +3003,44 @@ function initAdminMobileTabs() {
         }
 
         notesListEl.innerHTML = "";
-            notes.forEach(note => {
-                const card = document.createElement("article");
-                card.className = "notes-list-card";
-                const isSched = note.status === "scheduled";
-                const statusBadge = isSched
-                    ? `<span style="background:#F6DFC4; color:#6E1A2E; border:1px solid rgba(218,175,122,0.78); font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;">SCHEDULED</span>`
-                    : `<span style="background:#DCFCE7; color:#15803D; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;">PUBLISHED</span>`;
-                const coverHtml = note.hasCustomCover && note.coverUrl
-                    ? `<img src="${note.coverUrl}" alt="${note.title}" style="width:100%; height:110px; object-fit:cover; border-radius:14px; border:1px solid rgba(226,184,135,0.5);">`
-                    : `<div style="width:100%; height:54px; border-radius:12px; background:linear-gradient(135deg,#7C1B34 0%,#5B1024 100%); display:flex; align-items:center; justify-content:space-between; padding:0 14px; color:#FDF4EE;"><span style="font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#E8C088;">SLOGON ACADEMY COVER</span><span style="font-size:11px; font-weight:700;">${String(note.fileType || "FILE").toUpperCase()}</span></div>`;
+        notes.forEach(note => {
+            const card = document.createElement("article");
+            card.className = "notes-list-card";
+            const isSched = note.status === "scheduled";
+            const statusBadge = isSched
+                ? `<span style="background:#F6DFC4; color:#6E1A2E; border:1px solid rgba(218,175,122,0.78); font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;">SCHEDULED</span>`
+                : `<span style="background:#DCFCE7; color:#15803D; font-size:10px; font-weight:800; padding:3px 9px; border-radius:999px;">PUBLISHED</span>`;
+            const coverHtml = note.hasCustomCover && note.coverUrl
+                ? `<img src="${note.coverUrl}" alt="${note.title}" style="width:100%; height:110px; object-fit:cover; border-radius:14px; border:1px solid rgba(226,184,135,0.5);">`
+                : `<div style="width:100%; height:54px; border-radius:12px; background:linear-gradient(135deg,#7C1B34 0%,#5B1024 100%); display:flex; align-items:center; justify-content:space-between; padding:0 14px; color:#FDF4EE;"><span style="font-size:10.5px; font-weight:800; letter-spacing:0.6px; color:#E8C088;">SLOGON ACADEMY COVER</span><span style="font-size:11px; font-weight:700;">${String(note.fileType || "FILE").toUpperCase()}</span></div>`;
 
-                card.innerHTML = `
-                    ${coverHtml}
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
-                        <span style="background:linear-gradient(135deg,#7C1B34,#5B1024); color:#FDF4EE; font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;">${note.paper} &bull; ${String(note.paper || "").toLowerCase() === "paper 2" ? "அலகு" : "UNIT"} ${note.unit}</span>
-                        ${statusBadge}
-                    </div>
-                    <h3 class="notes-list-title">${note.title}</h3>
-                    <p class="notes-list-desc">${note.fileName}${isSched && note.releaseAt ? ` &bull; Launches ${new Date(note.releaseAt).toLocaleString()}` : ""}</p>
-                    <div style="display:flex; gap:8px; margin-top:4px;">
-                        <a href="${note.downloadUrl}" target="_blank" class="notes-list-cta" style="text-decoration:none; flex:1;"><span>Open File</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
-                        <button type="button" class="admin-card-icon-btn is-delete" data-delete-note="${note.id}" title="Delete Note" aria-label="Delete Note" style="width:42px; height:42px; border-radius:999px;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                        </button>
-                    </div>
-                `;
-                const delBtn = card.querySelector("[data-delete-note]");
-                if (delBtn) {
-                    delBtn.addEventListener("click", async () => {
-                        if (!confirm(`Delete "${note.title}"?`)) return;
-                        await fetch(`/api/admin/notes/${encodeURIComponent(note.id)}`, { method: "DELETE" });
-                        window.loadAdminUploadedNotes();
-                    });
-                }
-                notesListEl.appendChild(card);
-            });
-        } catch (err) {
-            console.error("Failed to load admin notes:", err);
-        }
-    };
+            card.innerHTML = `
+                ${coverHtml}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+                    <span style="background:linear-gradient(135deg,#7C1B34,#5B1024); color:#FDF4EE; font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;">${note.paper} &bull; ${String(note.paper || "").toLowerCase() === "paper 2" ? "அலகு" : "UNIT"} ${note.unit}</span>
+                    ${statusBadge}
+                </div>
+                <h3 class="notes-list-title">${note.title}</h3>
+                <p class="notes-list-desc">${note.fileName}${isSched && note.releaseAt ? ` &bull; Launches ${new Date(note.releaseAt).toLocaleString()}` : ""}</p>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                    <a href="${note.downloadUrl}" target="_blank" class="notes-list-cta" style="text-decoration:none; flex:1;"><span>Open File</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></a>
+                    <button type="button" class="admin-card-icon-btn is-delete" data-delete-note="${note.id}" title="Delete Note" aria-label="Delete Note" style="width:42px; height:42px; border-radius:999px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            `;
+            const delBtn = card.querySelector("[data-delete-note]");
+            if (delBtn) {
+                delBtn.addEventListener("click", async () => {
+                    if (!confirm(`Delete "${note.title}"?`)) return;
+                    await fetch(`/api/admin/notes/${encodeURIComponent(note.id)}`, { method: "DELETE", credentials: "same-origin" });
+                    sessionStorage.removeItem("slogon_admin_notes_cache");
+                    window.loadAdminUploadedNotes();
+                });
+            }
+            notesListEl.appendChild(card);
+        });
+    }
 
     if (closeStudyModalBtn && studyModal) {
         closeStudyModalBtn.addEventListener("click", () => studyModal.classList.remove("open"));
