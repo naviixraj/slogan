@@ -222,10 +222,17 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
     const blocked =
         /^\/(backend|data|node_modules|certs)(\/|$)/i.test(req.path) ||
-        /^\/(\.env|package\.json|package-lock\.json)(\/|$)/i.test(req.path);
+        /^\/(\.env|package\.json|package-lock\.json|vercel\.json|README\.md|api\/index\.js)(\/|$)/i.test(req.path);
 
     if (blocked) {
         return res.sendStatus(404);
+    }
+
+    if (/^\/QUESTION_AUTHORING_BLUEPRINT\.pdf$/i.test(req.path)) {
+        const isAdmin = req.session && req.session.candidate && String(req.session.candidate.role || "").toLowerCase() === "admin";
+        if (!isAdmin) {
+            return res.sendStatus(404);
+        }
     }
 
     next();
@@ -1500,7 +1507,13 @@ app.post("/api/auth/reset-password", loginLimiter, async (req, res) => {
 
 // Middleware: Master Admin authorization
 function requireAdmin(req, res, next) {
-    if (!req.session.candidate || req.session.candidate.role !== "Admin") {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({
+            success: false,
+            message: "Authentication required. Please log in."
+        });
+    }
+    if (String(req.session.candidate.role || "").toLowerCase() !== "admin") {
         return res.status(403).json({
             success: false,
             message: "Access denied. Master Administrator privileges required."
@@ -3374,6 +3387,39 @@ app.post("/api/logout", (req, res) => {
 
 // Serve existing website files
 app.use(express.static(ROOT, { index: false }));
+
+// Global error-handling middleware (Multer, JSON size/syntax, and unhandled route errors)
+app.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+            return res.status(413).json({
+                success: false,
+                message: "Uploaded file exceeds the 30 MB limit. Please upload a smaller file."
+            });
+        }
+        return res.status(400).json({
+            success: false,
+            message: `Upload error: ${err.message}`
+        });
+    }
+    if (err && err.type === "entity.too.large") {
+        return res.status(413).json({
+            success: false,
+            message: "The question file or payload exceeds the size limit. Please reduce the file size."
+        });
+    }
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({
+            success: false,
+            message: "Malformed data payload received."
+        });
+    }
+    console.error("Unhandled Express error:", err);
+    return res.status(500).json({
+        success: false,
+        message: "An unexpected server error occurred."
+    });
+});
 
 // Start server (HTTPS if certificates exist, otherwise HTTP for local development)
 if (!process.env.VERCEL) {
