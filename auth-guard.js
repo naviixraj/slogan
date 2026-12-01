@@ -63,6 +63,7 @@
             document.documentElement.style.visibility = "visible";
         }
     } else {
+        window.__slogonAuthPending = true;
         if (document.documentElement) {
             document.documentElement.style.visibility = "visible";
         }
@@ -123,10 +124,11 @@
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
 
             // Authentication & Authorization passed: Reveal UI
+            window.__slogonAuthPending = false;
             if (document.documentElement) {
                 document.documentElement.style.visibility = "visible";
             }
-            if (window.SLOGONLoader) {
+            if (window.SLOGONLoader && !canFastReveal) {
                 window.SLOGONLoader.hide();
             }
         })

@@ -128,4 +128,35 @@
         hide: hide,
         skeletons: skeletons
     };
+
+    function isPageReload() {
+        try {
+            if (window.performance && typeof window.performance.getEntriesByType === "function") {
+                var navEntries = window.performance.getEntriesByType("navigation");
+                if (navEntries && navEntries.length > 0) {
+                    return navEntries[0].type === "reload";
+                }
+            }
+            if (window.performance && window.performance.navigation) {
+                return window.performance.navigation.type === 1;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    if (isPageReload()) {
+        var shownAt = Date.now();
+        show("Loading...");
+        var dismissReloadLoader = function () {
+            if (window.__slogonAuthPending) return;
+            var elapsed = Date.now() - shownAt;
+            var remaining = Math.max(0, 350 - elapsed);
+            setTimeout(hide, remaining);
+        };
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", dismissReloadLoader, { once: true });
+        } else {
+            dismissReloadLoader();
+        }
+    }
 })();
