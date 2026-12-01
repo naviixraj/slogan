@@ -16,7 +16,7 @@ const unifiedDb = require("./db");
 const multer = require("multer");
 const xlsx = require("xlsx");
 const mammoth = require("mammoth");
-const { S3Client, PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 
 const s3Configured = Boolean(
     process.env.S3_BUCKET &&
@@ -2435,9 +2435,23 @@ app.get("/api/admin/notes", requireAdmin, async (req, res) => {
 
 app.delete("/api/admin/notes/:id", requireAdmin, async (req, res) => {
     try {
+        const existing = await unifiedDb.getStudyNoteById(req.params.id);
+        const payload = parseNotePayload(existing);
         const deleted = await unifiedDb.deleteStudyNote(req.params.id);
         if (!deleted) {
             return res.status(404).json({ success: false, message: "Note not found." });
+        }
+        if (payload && payload.storageKey && s3Client) {
+            try {
+                await s3Client.send(
+                    new DeleteObjectCommand({
+                        Bucket: process.env.S3_BUCKET,
+                        Key: payload.storageKey
+                    })
+                );
+            } catch (s3Err) {
+                console.warn("Failed to delete note object from S3/R2:", s3Err.message);
+            }
         }
         invalidateNotesMetaCache();
         return res.json({ success: true, message: "Study note deleted." });

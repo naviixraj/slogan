@@ -476,6 +476,23 @@ async function getSession(sid) {
     }
 }
 
+let lastSessionPurgeAt = 0;
+
+async function purgeExpiredSessions() {
+    const now = Date.now();
+    if (now - lastSessionPurgeAt < 15 * 60 * 1000) return;
+    lastSessionPurgeAt = now;
+    try {
+        if (isSupabase) {
+            await supabase.from("sessions").delete().lt("expire", now);
+        } else {
+            sqliteDb.prepare("DELETE FROM sessions WHERE expire < ?").run(now);
+        }
+    } catch (e) {
+        console.warn("Expired session purge notice:", e.message);
+    }
+}
+
 async function setSession(sid, sess, expire) {
     if (isSupabase) {
         await supabase.from("sessions").upsert({
@@ -489,6 +506,7 @@ async function setSession(sid, sess, expire) {
             ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expire = excluded.expire
         `).run(sid, JSON.stringify(sess), expire);
     }
+    purgeExpiredSessions();
 }
 
 async function destroySession(sid) {
