@@ -30,7 +30,12 @@ const ROOT = path.join(__dirname, "..");
 
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 if (!process.env.SESSION_SECRET) {
-    console.warn("[SECURITY WARNING] SESSION_SECRET is not set. Using an ephemeral runtime secret; set SESSION_SECRET in .env or hosting environment variables.");
+    const msg = "[SECURITY] SESSION_SECRET is not set. Using an ephemeral runtime secret; sessions and reset tokens will break across restarts/serverless invocations. Set SESSION_SECRET in .env or hosting environment variables.";
+    if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+        console.error(msg);
+    } else {
+        console.warn(msg);
+    }
 }
 
 app.use(
