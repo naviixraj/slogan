@@ -116,19 +116,25 @@ async function findCandidateByUserId(userId) {
     const phoneDigits = cleanId.replace(/[^0-9]/g, "");
 
     if (isSupabase) {
-        let { data, error } = await supabase
-            .from("candidates")
-            .select("*")
-            .ilike("user_id", cleanId)
-            .maybeSingle();
+        let data = null;
+        let error = null;
 
-        if (!data && cleanId.includes("@")) {
+        if (cleanId.includes("@")) {
             const res = await supabase
                 .from("candidates")
                 .select("*")
-                .or(`email.ilike.${cleanId},email.ilike.${cleanId}|%`)
+                .or(`user_id.ilike.${cleanId},email.ilike.${cleanId},email.ilike.${cleanId}|%`)
                 .limit(1);
+            error = res.error;
             if (res.data && res.data.length > 0) data = res.data[0];
+        } else {
+            const res = await supabase
+                .from("candidates")
+                .select("*")
+                .ilike("user_id", cleanId)
+                .maybeSingle();
+            error = res.error;
+            data = res.data;
         }
 
         if (!data && phoneDigits.length >= 10) {
@@ -192,8 +198,10 @@ async function createCandidate({ userId, passwordHash, candidateName, email, pho
     const cleanCombo = examCombination ? String(examCombination).trim() : "Paper 1 - General Paper";
 
     if (isSupabase) {
-        const hasPhone = await checkSupabaseHasPhone();
-        const hasCombo = await checkSupabaseHasExamCombo();
+        const [hasPhone, hasCombo] = await Promise.all([
+            checkSupabaseHasPhone(),
+            checkSupabaseHasExamCombo()
+        ]);
         let insertObj = {
             user_id: cleanUserId,
             password_hash: passwordHash,

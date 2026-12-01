@@ -7,7 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="prefetch" href="/auth-guard.js" as="script">
+    <link rel="prefetch" href="/tests.js?v=20261201-fast-v1" as="script">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         * {
@@ -24,13 +25,17 @@
             font-family: 'Poppins', Arial, sans-serif;
             background: #F8FAF7;
             color: #26332D;
-            /* Mobile Default Background Image */
-            background-image: url('loginbg.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
             background-color: #f4f5f0;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                background-image: url('loginbg.jpg');
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-attachment: fixed;
+            }
         }
 
         /* Default Wrapper Elements (Mobile First) */
@@ -953,7 +958,7 @@
         <!-- TOP BAR (Logo Left, Brand Center, Help Right) -->
         <header class="desktop-topbar">
             <div class="topbar-logo-side">
-                <img src="Logoicon.png" alt="SLOGON Academy Logo" class="topbar-logo-circle">
+                <img src="Logoicon.png" alt="SLOGON Academy Logo" class="topbar-logo-circle" width="46" height="46" decoding="async">
             </div>
             <div class="topbar-center-brand">
                 <h1 class="topbar-academy-title"><span class="brand-slogon">SLOGON</span> <span class="brand-academy">ACADEMY</span></h1>
@@ -983,7 +988,7 @@
                 </div>
 
                 <div class="scholar-image-container">
-                    <img src="scholar-showcase.png" alt="Scholar Student in Hallway" class="scholar-visual-image">
+                    <img src="scholar-showcase.jpg" alt="Scholar Student in Hallway" class="scholar-visual-image" width="440" height="293" fetchpriority="high" decoding="async">
                 </div>
 
             </section>
@@ -1414,7 +1419,7 @@
 
     </div><!-- /.auth-page-wrapper -->
 
-    <script src="login.js"></script>
+    <script src="login.js?v=20261201-fast-v1" defer></script>
 
 </body>
 </html>

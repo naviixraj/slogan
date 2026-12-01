@@ -1381,13 +1381,21 @@ async function loadCandidate() {
     }
 
     try {
-        const response = await fetch("/api/me", {
-            credentials: "same-origin"
-        });
+        let result = null;
+        if (window.slogonMePromise) {
+            result = await window.slogonMePromise;
+        } else {
+            const response = await fetch("/api/me", {
+                credentials: "same-origin"
+            });
+            result = await response.json();
+            if (!response.ok) {
+                window.location.replace("login");
+                return;
+            }
+        }
 
-        const result = await response.json();
-
-        if (!response.ok || !result.success || !result.candidate) {
+        if (!result || !result.success || !result.candidate) {
             window.location.replace("login");
             return;
         }

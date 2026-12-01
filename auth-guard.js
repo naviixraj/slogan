@@ -76,7 +76,7 @@
     });
 
     // 5. Verify & revalidate session credentials against server (Stale-While-Revalidate)
-    fetch("/api/me", {
+    window.slogonMePromise = fetch("/api/me", {
         method: "GET",
         credentials: "same-origin",
         headers: { "Accept": "application/json" }
@@ -84,7 +84,9 @@
         .then(function (res) {
             if (!res.ok) throw new Error("Unauthenticated");
             return res.json();
-        })
+        });
+
+    window.slogonMePromise
         .then(function (data) {
             if (!data || (!data.success && !data.authenticated) || !data.candidate) {
                 throw new Error("Unauthorized");

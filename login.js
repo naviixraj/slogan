@@ -296,11 +296,18 @@ let googleClientId = null;
 
 async function checkGoogleConfig() {
     try {
+        const cachedClientId = sessionStorage.getItem("slogon_google_client_id");
+        if (cachedClientId) {
+            googleClientId = cachedClientId;
+            initGoogleClient();
+            return;
+        }
         const res = await fetch("/api/auth/google/config");
         if (res.ok) {
             const data = await res.json();
             if (data.success && data.clientId) {
                 googleClientId = data.clientId;
+                try { sessionStorage.setItem("slogon_google_client_id", data.clientId); } catch (e) {}
                 initGoogleClient();
             }
         }
@@ -362,7 +369,7 @@ async function handleGoogleCredentialResponse(response) {
             return;
         }
 
-        // Existing student: redirect to test portal
+        // Existing student: redirect immediately to test portal
         if (activeMsg) {
             activeMsg.style.color = "#16A34A";
             activeMsg.textContent = "✓ " + (data.message || "Google verification successful! Redirecting...");
@@ -374,13 +381,16 @@ async function handleGoogleCredentialResponse(response) {
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
         }
 
-        setTimeout(() => {
+        const userRole = (data.candidate && data.candidate.role) || "Student";
+        if (userRole === "Admin" || userRole === "Master Admin") {
+            window.location.replace("admin");
+        } else {
             const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
             const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
                 ? cleanTarget
                 : redirectPage;
             window.location.replace(targetPage);
-        }, 500);
+        }
 
     } catch (err) {
         console.error("Google Auth verification error:", err);
@@ -563,10 +573,13 @@ if (googleSetupForm) {
 
             // Secure Tab Isolation: Authorize only this browser tab
             sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+            if (data && data.candidate) {
+                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
+            }
 
             if (gSetupMessage) {
                 gSetupMessage.style.color = "#16A34A";
-                gSetupMessage.textContent = "✓ " + (data.message || "Account created! Automatically logging you in...");
+                gSetupMessage.textContent = "✓ " + (data.message || "Account created! Entering test portal...");
             }
 
             const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
@@ -574,9 +587,7 @@ if (googleSetupForm) {
                 ? cleanTarget
                 : redirectPage;
 
-            setTimeout(() => {
-                window.location.replace(targetPage);
-            }, 600);
+            window.location.replace(targetPage);
 
         } catch (err) {
             console.error("Complete registration error:", err);
@@ -666,40 +677,40 @@ if (loginForm) {
                 throw new Error(result.message || "Invalid User ID or password.");
             }
 
-            // Verify session
-            const sessionResponse = await fetch("/api/me", {
-                method: "GET",
-                credentials: "same-origin"
-            });
-            const sessionData = await sessionResponse.json();
-
-            if (!sessionResponse.ok || !sessionData.success) {
-                throw new Error("Login succeeded, but candidate session verification failed.");
+            let candidate = result.candidate;
+            if (!candidate) {
+                const sessionResponse = await fetch("/api/me", {
+                    method: "GET",
+                    credentials: "same-origin"
+                });
+                const sessionData = await sessionResponse.json();
+                if (!sessionResponse.ok || !sessionData.success) {
+                    throw new Error("Login succeeded, but candidate session verification failed.");
+                }
+                candidate = sessionData.candidate;
             }
 
             if (message) {
                 message.style.color = "#16A34A";
-                message.textContent = "✓ Login successful! Opening examination portal...";
+                message.textContent = "✓ Login successful! Entering portal...";
             }
 
             // Secure Tab Isolation: Authorize only this browser tab
             sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
-            if (sessionData && sessionData.candidate) {
-                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(sessionData.candidate));
+            if (candidate) {
+                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
             }
 
-            const userRole = (sessionData.candidate && sessionData.candidate.role) || "Student";
-            setTimeout(() => {
-                if (userRole === "Admin" || userRole === "Master Admin") {
-                    window.location.replace("admin");
-                } else {
-                    const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
-                    const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
-                        ? cleanTarget
-                        : redirectPage;
-                    window.location.replace(targetPage);
-                }
-            }, 500);
+            const userRole = (candidate && candidate.role) || "Student";
+            if (userRole === "Admin" || userRole === "Master Admin") {
+                window.location.replace("admin");
+            } else {
+                const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
+                const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
+                    ? cleanTarget
+                    : redirectPage;
+                window.location.replace(targetPage);
+            }
 
         } catch (error) {
             console.error("Login error:", error);
@@ -850,55 +861,28 @@ if (registerForm) {
 
             if (regMessage) {
                 regMessage.style.color = "#16A34A";
-                regMessage.textContent = "✓ Account created! Automatically logging you in...";
+                regMessage.textContent = "✓ Account created! Entering portal...";
             }
 
-            // Auto-Login Guarantee: verify session or immediately authenticate
-            let sessionVerified = false;
-            try {
-                const sessionRes = await fetch("/api/me", {
-                    method: "GET",
-                    credentials: "same-origin"
-                });
-                const sessionData = await sessionRes.json();
-                if (sessionRes.ok && sessionData.success && sessionData.authenticated) {
-                    sessionVerified = true;
-                }
-            } catch (sessErr) {
-                console.log("Pre-session check skipped:", sessErr);
-            }
-
-            if (!sessionVerified) {
-                // Instantly authenticate session using newly created credentials
-                try {
-                    await fetch("/api/login", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "same-origin",
-                        body: JSON.stringify({ userId: finalUserId, password: finalPassword })
-                    });
-                } catch (loginErr) {
-                    console.warn("Direct login fallback notice:", loginErr);
-                }
-            }
-
-            // Secure Tab Isolation: Authorize only this browser tab
-            sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
-            sessionStorage.setItem("slogon_cached_candidate", JSON.stringify({
+            const candidateObj = data.candidate || {
                 name: candidateName,
                 userId: finalUserId,
                 email: email,
                 role: "Student",
                 examCombination: examCombination || "Paper 1"
-            }));
+            };
+
+            // Secure Tab Isolation: Authorize only this browser tab
+            sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+            sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidateObj));
 
             // Cache candidate info for immediate seamless load on tests.html
             localStorage.setItem("candidateInfo", JSON.stringify({
-                name: candidateName,
-                registerNumber: finalUserId,
-                email: email,
-                role: "Student",
-                examCombination: examCombination || "Paper 1"
+                name: candidateObj.name || candidateName,
+                registerNumber: candidateObj.userId || finalUserId,
+                email: candidateObj.email || email,
+                role: candidateObj.role || "Student",
+                examCombination: candidateObj.examCombination || examCombination || "Paper 1"
             }));
 
             const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
@@ -906,9 +890,7 @@ if (registerForm) {
                 ? cleanTarget
                 : redirectPage;
 
-            setTimeout(() => {
-                window.location.replace(targetPage);
-            }, 500);
+            window.location.replace(targetPage);
 
         } catch (error) {
             console.error("Register error:", error);
@@ -917,7 +899,7 @@ if (registerForm) {
                 regMessage.textContent = error.message;
             }
             registerButton.disabled = false;
-            registerButton.textContent = "Create Account →";
+            registerButton.textContent = "Register Now →";
         }
     });
 }

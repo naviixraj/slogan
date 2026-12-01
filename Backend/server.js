@@ -251,8 +251,10 @@ app.post("/api/login", loginLimiter, async (req, res) => {
         });
     }
 
-    const isMatch = bcrypt.compareSync(password, candidate.password_hash) ||
-                    bcrypt.compareSync(password.trim(), candidate.password_hash);
+    let isMatch = await bcrypt.compare(password, candidate.password_hash);
+    if (!isMatch && password.trim() !== password) {
+        isMatch = await bcrypt.compare(password.trim(), candidate.password_hash);
+    }
 
     if (!isMatch) {
         console.log(`[LOGIN FAILED] Password mismatch for User ID: "${candidate.user_id}"`);
@@ -264,30 +266,23 @@ app.post("/api/login", loginLimiter, async (req, res) => {
 
     console.log(`[LOGIN SUCCESS] Authenticated as "${candidate.user_id}" (${candidate.role})`);
 
-    req.session.regenerate((error) => {
-        if (error) {
-            console.error("Session error:", error);
-            return res.status(500).json({
-                success: false,
-                message: "Unable to create login session."
-            });
-        }
+    const candidateEmail = candidate.email || `${candidate.user_id}@slogon.edu`;
+    const candidateRole = candidate.role || "Student";
+    const candidatePhone = candidate.phone || "";
+    const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
 
-        const candidateEmail = candidate.email || `${candidate.user_id}@slogon.edu`;
-        const candidateRole = candidate.role || "Student";
-        const candidatePhone = candidate.phone || "";
-        const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+    const sessionCandidate = {
+        id: candidate.id,
+        userId: candidate.user_id,
+        name: candidate.candidate_name,
+        email: candidateEmail,
+        phone: candidatePhone,
+        examCombination: candidateCombo,
+        role: candidateRole
+    };
 
-        req.session.candidate = {
-            id: candidate.id,
-            userId: candidate.user_id,
-            name: candidate.candidate_name,
-            email: candidateEmail,
-            phone: candidatePhone,
-            examCombination: candidateCombo,
-            role: candidateRole
-        };
-
+    const saveAndRespond = () => {
+        req.session.candidate = sessionCandidate;
         req.session.save((saveError) => {
             if (saveError) {
                 console.error("Session save error:", saveError);
@@ -305,11 +300,28 @@ app.post("/api/login", loginLimiter, async (req, res) => {
                     name: candidate.candidate_name,
                     email: candidateEmail,
                     phone: candidatePhone,
+                    examCombination: candidateCombo,
                     role: candidateRole
                 }
             });
         });
-    });
+    };
+
+    const hasExistingCookie = Boolean(req.headers.cookie && req.headers.cookie.includes("slogon.sid"));
+    if (hasExistingCookie && typeof req.session.regenerate === "function") {
+        req.session.regenerate((error) => {
+            if (error) {
+                console.error("Session error:", error);
+                return res.status(500).json({
+                    success: false,
+                    message: "Unable to create login session."
+                });
+            }
+            saveAndRespond();
+        });
+    } else {
+        saveAndRespond();
+    }
 });
 
 // -------------------------------------------------------------
@@ -532,7 +544,7 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
-        const passwordHash = bcrypt.hashSync(cleanPassword, 12);
+        const passwordHash = await bcrypt.hash(cleanPassword, 10);
 
         const candidate = await unifiedDb.createCandidate({
             userId: cleanUserId,
@@ -577,7 +589,8 @@ app.post("/api/register", async (req, res) => {
             });
         };
 
-        if (typeof req.session.regenerate === "function") {
+        const hasExistingCookie = Boolean(req.headers.cookie && req.headers.cookie.includes("slogon.sid"));
+        if (hasExistingCookie && typeof req.session.regenerate === "function") {
             req.session.regenerate((error) => {
                 if (error) {
                     console.warn("Session regenerate notice on registration, attaching directly:", error.message);
@@ -632,6 +645,7 @@ function getAppBaseUrl(req) {
 
 // Google Auth Configuration
 app.get("/api/auth/google/config", (req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
     res.json({
         success: true,
         clientId: process.env.GOOGLE_CLIENT_ID || "",
@@ -861,25 +875,20 @@ app.post("/api/auth/google", async (req, res) => {
             });
         }
 
-        // Existing student -> establish session
-        req.session.regenerate((error) => {
-            if (error) {
-                console.error("Session error during Google login:", error);
-                return res.status(500).json({ success: false, message: "Unable to create session." });
-            }
+        const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+        const sessionCandidate = {
+            id: candidate.id,
+            userId: candidate.user_id,
+            name: candidate.candidate_name,
+            email: candidate.email || googleEmail,
+            phone: candidate.phone || "",
+            examCombination: candidateCombo,
+            role: candidate.role || "Student",
+            picture: googlePicture || candidate.picture || candidate.avatar_url || ""
+        };
 
-            const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
-            req.session.candidate = {
-                id: candidate.id,
-                userId: candidate.user_id,
-                name: candidate.candidate_name,
-                email: candidate.email || googleEmail,
-                phone: candidate.phone || "",
-                examCombination: candidateCombo,
-                role: candidate.role || "Student",
-                picture: googlePicture || candidate.picture || candidate.avatar_url || ""
-            };
-
+        const saveGoogleAndRespond = () => {
+            req.session.candidate = sessionCandidate;
             req.session.save((saveErr) => {
                 if (saveErr) console.error("Session save error:", saveErr);
                 return res.json({
@@ -887,10 +896,24 @@ app.post("/api/auth/google", async (req, res) => {
                     isNew: false,
                     needsPasswordSetup: false,
                     message: `Welcome back, ${googleName}!`,
-                    redirect: candidate.role === "Admin" ? "/admin.html" : "/tests.html"
+                    redirect: candidate.role === "Admin" ? "/admin.html" : "/tests.html",
+                    candidate: req.session.candidate
                 });
             });
-        });
+        };
+
+        const hasExistingCookie = Boolean(req.headers.cookie && req.headers.cookie.includes("slogon.sid"));
+        if (hasExistingCookie && typeof req.session.regenerate === "function") {
+            req.session.regenerate((error) => {
+                if (error) {
+                    console.error("Session error during Google login:", error);
+                    return res.status(500).json({ success: false, message: "Unable to create session." });
+                }
+                saveGoogleAndRespond();
+            });
+        } else {
+            saveGoogleAndRespond();
+        }
 
     } catch (err) {
         console.error("Google Auth Error:", err);
@@ -942,19 +965,19 @@ app.post("/api/auth/google/complete-registration", async (req, res) => {
             return res.status(400).json({ success: false, message: "Passwords do not match." });
         }
 
-        // Check if userId is already taken
-        const existing = await unifiedDb.findCandidateByUserId(cleanUserId);
+        // Check if userId or email is already registered in parallel
+        const [existing, emailExisting] = await Promise.all([
+            unifiedDb.findCandidateByUserId(cleanUserId),
+            unifiedDb.findCandidateByEmail(cleanEmail)
+        ]);
         if (existing) {
             return res.status(400).json({ success: false, message: `The User ID "${cleanUserId}" is already taken. Please choose another.` });
         }
-
-        // Check if email already registered
-        const emailExisting = await unifiedDb.findCandidateByEmail(cleanEmail);
         if (emailExisting) {
             return res.status(400).json({ success: false, message: `An account with ${cleanEmail} already exists. Please sign in instead.` });
         }
 
-        const passwordHash = bcrypt.hashSync(password, 12);
+        const passwordHash = await bcrypt.hash(password, 10);
 
         const newCandidate = await unifiedDb.createCandidate({
             userId: cleanUserId,
@@ -975,32 +998,42 @@ app.post("/api/auth/google/complete-registration", async (req, res) => {
             userId: cleanUserId
         }).catch((err) => console.warn("[WHATSAPP] Dispatch notice:", err.message));
 
-        req.session.regenerate((error) => {
-            if (error) {
-                console.error("Session error after Google registration:", error);
-                return res.status(500).json({ success: false, message: "Unable to establish session." });
-            }
+        const gRegCandidate = {
+            id: newCandidate.id,
+            userId: newCandidate.user_id,
+            name: newCandidate.candidate_name,
+            email: newCandidate.email,
+            phone: newCandidate.phone || cleanPhone,
+            examCombination: cleanExamCombination,
+            role: newCandidate.role || "Student",
+            picture: tokenData.picture || ""
+        };
 
-            req.session.candidate = {
-                id: newCandidate.id,
-                userId: newCandidate.user_id,
-                name: newCandidate.candidate_name,
-                email: newCandidate.email,
-                phone: newCandidate.phone || cleanPhone,
-                examCombination: cleanExamCombination,
-                role: newCandidate.role || "Student",
-                picture: tokenData.picture || ""
-            };
-
+        const saveGRegAndRespond = () => {
+            req.session.candidate = gRegCandidate;
             req.session.save((saveErr) => {
                 if (saveErr) console.error("Session save error:", saveErr);
                 return res.json({
                     success: true,
                     message: "Account created successfully! Redirecting to test portal...",
-                    redirect: "/tests.html"
+                    redirect: "/tests.html",
+                    candidate: req.session.candidate
                 });
             });
-        });
+        };
+
+        const hasExistingCookie = Boolean(req.headers.cookie && req.headers.cookie.includes("slogon.sid"));
+        if (hasExistingCookie && typeof req.session.regenerate === "function") {
+            req.session.regenerate((error) => {
+                if (error) {
+                    console.error("Session error after Google registration:", error);
+                    return res.status(500).json({ success: false, message: "Unable to establish session." });
+                }
+                saveGRegAndRespond();
+            });
+        } else {
+            saveGRegAndRespond();
+        }
 
     } catch (err) {
         console.error("Google complete registration error:", err);
