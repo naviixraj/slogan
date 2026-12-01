@@ -226,18 +226,30 @@ app.get(["/tests", "/tests.html"], (req, res, next) => {
 });
 
 app.get(["/instructions", "/instructions.html"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=tests");
+    }
     res.sendFile(path.join(ROOT, "instructions.html"));
 });
 
 app.get(["/exam", "/exam.html"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=tests");
+    }
     res.sendFile(path.join(ROOT, "exam.html"));
 });
 
 app.get(["/result", "/result.html"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=tests");
+    }
     res.sendFile(path.join(ROOT, "result.html"));
 });
 
 app.get(["/review", "/review.html"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=tests");
+    }
     res.sendFile(path.join(ROOT, "review.html"));
 });
 
@@ -509,7 +521,7 @@ async function sendWhatsAppWelcomeMessage({ phone, candidateName, userId }) {
 }
 
 // Candidate Self-Registration API
-app.post("/api/register", async (req, res) => {
+app.post("/api/register", loginLimiter, async (req, res) => {
     try {
         const { candidateName, email, phone, examCombination, userId, password, confirmPassword } = req.body;
 
