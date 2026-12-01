@@ -2436,6 +2436,10 @@ app.get("/api/notes/:id/download", async (req, res) => {
         if (!row || !payload.fileDataBase64) {
             return res.status(404).json({ success: false, message: "Note file not found." });
         }
+        const meta = formatStudyNoteMeta(row);
+        if (meta.status !== "published" && (!req.session || !req.session.candidate || req.session.candidate.role !== "Admin")) {
+            return res.status(403).json({ success: false, message: "This study note is not published yet." });
+        }
         const buf = Buffer.from(payload.fileDataBase64, "base64");
         const safeName = String(payload.fileName || "note").replace(/["\r\n]/g, "_");
         res.setHeader("Content-Type", payload.fileMime || "application/octet-stream");
