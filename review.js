@@ -8,6 +8,10 @@ async function loadAnswerReview() {
     const questionsContainer =
         document.getElementById("reviewQuestions");
 
+    if (questionsContainer && window.SLOGONLoader) {
+        questionsContainer.innerHTML = window.SLOGONLoader.skeletons("review", 3);
+    }
+
     try {
         let currentCandidate = window.slogonVerifiedCandidate || null;
         if (!currentCandidate && window.slogonMePromise) {
@@ -228,6 +232,7 @@ async function loadAnswerReview() {
             "Answer review loaded successfully.";
 
     } catch (error) {
+        if (questionsContainer) questionsContainer.innerHTML = "";
         console.error("Answer review error:", error);
 
         message.className = "review-error";

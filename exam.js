@@ -184,6 +184,9 @@ if (window.location.hostname === "127.0.0.1" || window.location.hostname === "lo
     questionTypeEl = document.querySelector(".question-type");
     questionTextEl = document.getElementById("questionText");
     optionsContainerEl = document.getElementById("optionsContainer");
+    if (questionTextEl && !questionTextEl.textContent.trim() && window.SLOGONLoader) {
+        questionTextEl.innerHTML = window.SLOGONLoader.skeletons("question", 1);
+    }
 
     // Navigation — match the actual HTML IDs
     prevButtonEl = document.getElementById("previousButton");
