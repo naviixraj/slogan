@@ -2865,6 +2865,11 @@ app.get("/api/mock-tests/:testId/questions", async (req, res) => {
             return safeQ;
         });
 
+        // Record server-side exam start timestamp for tamper-resistant duration tracking
+        if (req.session) {
+            req.session.examStartedAt = { testId: rawId, startedAt: Date.now() };
+        }
+
         res.set("Cache-Control", "no-store");
         return res.json({
             success: true,
@@ -2929,10 +2934,18 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
 
         const submittedAnswers = (req.body && typeof req.body.answers === "object" && req.body.answers) ? req.body.answers : {};
         const submittedStatus = (req.body && typeof req.body.questionStatus === "object" && req.body.questionStatus) ? req.body.questionStatus : {};
-        const startedAtMs = Number(req.body && req.body.startedAt);
+        const sessionStart = req.session && req.session.examStartedAt && req.session.examStartedAt.testId === rawId
+            ? Number(req.session.examStartedAt.startedAt)
+            : NaN;
+        const clientStart = Number(req.body && req.body.startedAt);
+        const startedAtMs = Number.isFinite(sessionStart) && sessionStart > 0 ? sessionStart : clientStart;
+        const maxDurationSeconds = ((row && Number(row.duration)) ? Number(row.duration) : 180) * 60 + 300;
         const timeTakenSeconds = Number.isFinite(startedAtMs) && startedAtMs > 0
-            ? Math.max(0, Math.round((Date.now() - startedAtMs) / 1000))
+            ? Math.min(maxDurationSeconds, Math.max(1, Math.round((Date.now() - startedAtMs) / 1000)))
             : 0;
+        if (req.session && req.session.examStartedAt && req.session.examStartedAt.testId === rawId) {
+            delete req.session.examStartedAt;
+        }
 
         let correct = 0;
         let attempted = 0;

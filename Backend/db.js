@@ -627,8 +627,22 @@ async function hasAttemptForTest(userId, testId) {
     }
 }
 
+function deduplicateLeaderboardRows(rows, safeLimit) {
+    const seen = new Set();
+    const unique = [];
+    for (const row of rows || []) {
+        const key = String(row.candidate_user_id || "").trim().toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        unique.push(row);
+        if (unique.length >= safeLimit) break;
+    }
+    return unique;
+}
+
 async function getLeaderboardStandings(limit = 20) {
     const safeLimit = Math.max(1, Math.min(50, Number(limit) || 20));
+    const fetchLimit = Math.max(safeLimit * 5, 100);
     if (isSupabase) {
         try {
             const { data, error } = await supabase
@@ -637,22 +651,23 @@ async function getLeaderboardStandings(limit = 20) {
                 .order("percentage", { ascending: false })
                 .order("obtained_marks", { ascending: false })
                 .order("time_taken_seconds", { ascending: true })
-                .limit(safeLimit);
+                .limit(fetchLimit);
             if (error) {
                 console.warn("Supabase getLeaderboardStandings notice:", error.message);
                 return [];
             }
-            return data || [];
+            return deduplicateLeaderboardRows(data, safeLimit);
         } catch {
             return [];
         }
     } else {
-        return sqliteDb.prepare(`
+        const rows = sqliteDb.prepare(`
             SELECT candidate_user_id, candidate_name, test_id, test_title, obtained_marks, total_marks, percentage, time_taken_seconds, submitted_at
             FROM exam_attempts
             ORDER BY percentage DESC, obtained_marks DESC, time_taken_seconds ASC, datetime(submitted_at) DESC
             LIMIT ?
-        `).all(safeLimit) || [];
+        `).all(fetchLimit) || [];
+        return deduplicateLeaderboardRows(rows, safeLimit);
     }
 }
 
