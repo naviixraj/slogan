@@ -758,14 +758,19 @@ app.get("/api/auth/google/start", (req, res) => {
     }
     const baseUrl = getAppBaseUrl(req);
     const redirectUri = `${baseUrl}/api/auth/google/callback`;
+    const oauthState = crypto.randomBytes(24).toString("hex");
+    req.session.googleOAuthState = oauthState;
     const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
         `client_id=${encodeURIComponent(clientId)}&` +
         `redirect_uri=${encodeURIComponent(redirectUri)}&` +
         `response_type=code&` +
         `scope=${encodeURIComponent("openid email profile")}&` +
+        `state=${encodeURIComponent(oauthState)}&` +
         `prompt=select_account&` +
         `access_type=offline`;
-    res.redirect(googleAuthUrl);
+    req.session.save(() => {
+        res.redirect(googleAuthUrl);
+    });
 });
 
 // Helper: decode JWT payload from direct Google server-to-server token exchange
@@ -820,13 +825,24 @@ async function verifyGoogleIdToken(token) {
 
 // Google OAuth Callback (Exchanges authorization code for profile)
 app.get("/api/auth/google/callback", async (req, res) => {
-    const { code, error } = req.query;
+    const { code, error, state } = req.query;
     if (error) {
         console.warn("[GOOGLE OAUTH] Google returned error:", error);
         return res.redirect("/login.html?error=google_denied");
     }
     if (!code) {
         return res.redirect("/login.html");
+    }
+    const expectedState = req.session && req.session.googleOAuthState ? String(req.session.googleOAuthState) : "";
+    const returnedState = String(state || "");
+    if (req.session) {
+        delete req.session.googleOAuthState;
+    }
+    const expBuf = Buffer.from(expectedState);
+    const retBuf = Buffer.from(returnedState);
+    if (!expectedState || expBuf.length !== retBuf.length || !crypto.timingSafeEqual(expBuf, retBuf)) {
+        console.warn("[GOOGLE OAUTH] Invalid or missing OAuth state parameter.");
+        return res.redirect("/login.html?error=invalid_oauth_state");
     }
 
     try {
