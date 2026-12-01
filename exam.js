@@ -1463,7 +1463,11 @@ if (totalNumberEl) {
        SUBMIT EXAM
     ===================================================== */
 
+    let isSubmittingExam = false;
+
     async function submitExam() {
+        if (isSubmittingExam) return;
+        isSubmittingExam = true;
         saveExamState();
 
         if (modalSubmitEl) {
@@ -1515,6 +1519,7 @@ if (totalNumberEl) {
             window.location.href =
                 RESULT_PAGE;
         } catch (error) {
+            isSubmittingExam = false;
             console.error("Exam submission error:", error);
             if (modalSubmitEl) {
                 modalSubmitEl.disabled = false;

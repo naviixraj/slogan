@@ -9,16 +9,54 @@ async function loadAnswerReview() {
         document.getElementById("reviewQuestions");
 
     try {
-        // Load the result saved when the exam was submitted.
-        const savedResult = localStorage.getItem("examResult");
+        let currentCandidate = window.slogonVerifiedCandidate || null;
+        if (!currentCandidate && window.slogonMePromise) {
+            try {
+                const meData = await window.slogonMePromise;
+                if (meData && meData.candidate) currentCandidate = meData.candidate;
+            } catch (e) {}
+        }
 
-        if (!savedResult) {
+        const currentUid = currentCandidate && currentCandidate.userId
+            ? String(currentCandidate.userId).trim().toLowerCase()
+            : "";
+
+        // Load the result saved when the exam was submitted.
+        let result = null;
+        const savedResult = localStorage.getItem("examResult");
+        if (savedResult) {
+            try {
+                const parsed = JSON.parse(savedResult);
+                const cachedUid = parsed && parsed.candidate
+                    ? String(parsed.candidate.userId || parsed.candidate.registerNumber || "").trim().toLowerCase()
+                    : "";
+                if (!currentUid || !cachedUid || cachedUid === currentUid) {
+                    result = parsed;
+                } else {
+                    localStorage.removeItem("examResult");
+                }
+            } catch (e) {}
+        }
+
+        // Fallback to latest server-saved result if localStorage is missing or belonged to another user
+        if (!result) {
+            const latestRes = await fetch("/api/student/results/latest", {
+                cache: "no-store",
+                credentials: "same-origin"
+            });
+            if (latestRes.ok) {
+                const latestData = await latestRes.json();
+                if (latestData && latestData.success && latestData.result) {
+                    result = latestData.result;
+                }
+            }
+        }
+
+        if (!result) {
             throw new Error(
                 "No submitted result was found. Please complete an exam first."
             );
         }
-
-        const result = JSON.parse(savedResult);
 
         // Use questions snapshot from exam result if available; otherwise fetch the specific test dynamically
         let questions = Array.isArray(result.questions) && result.questions.length > 0 ? result.questions : null;
