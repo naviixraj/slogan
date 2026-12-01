@@ -16,6 +16,44 @@ const unifiedDb = require("./db");
 const multer = require("multer");
 const xlsx = require("xlsx");
 const mammoth = require("mammoth");
+const { S3Client, PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+const s3Configured = Boolean(
+    process.env.S3_BUCKET &&
+    process.env.S3_ACCESS_KEY_ID &&
+    process.env.S3_SECRET_ACCESS_KEY
+);
+
+const s3Client = s3Configured
+    ? new S3Client({
+          region: process.env.S3_REGION || "auto",
+          endpoint: process.env.S3_ENDPOINT || undefined,
+          credentials: {
+              accessKeyId: process.env.S3_ACCESS_KEY_ID,
+              secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+          }
+      })
+    : null;
+
+async function getNoteFileBuffer(payload) {
+    if (payload && payload.storageKey && s3Client) {
+        const resp = await s3Client.send(
+            new GetObjectCommand({
+                Bucket: process.env.S3_BUCKET,
+                Key: payload.storageKey
+            })
+        );
+        const chunks = [];
+        for await (const chunk of resp.Body) {
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        return Buffer.concat(chunks);
+    }
+    if (payload && payload.fileDataBase64) {
+        return Buffer.from(payload.fileDataBase64, "base64");
+    }
+    return null;
+}
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -2239,6 +2277,23 @@ app.post(
             const useCustomCover = coverMode === "custom" && coverFile;
             const noteId = `NOTE_${Date.now().toString(36).toUpperCase()}_${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
 
+            let storageKey = null;
+            let fileDataBase64 = null;
+            if (s3Client) {
+                const safeKeyName = String(noteFile.originalname || "note").replace(/[^a-zA-Z0-9._-]/g, "_");
+                storageKey = `notes/${noteId}/${safeKeyName}`;
+                await s3Client.send(
+                    new PutObjectCommand({
+                        Bucket: process.env.S3_BUCKET,
+                        Key: storageKey,
+                        Body: noteFile.buffer,
+                        ContentType: noteFile.mimetype || "application/octet-stream"
+                    })
+                );
+            } else {
+                fileDataBase64 = noteFile.buffer.toString("base64");
+            }
+
             const notePayload = {
                 kind: "study_note",
                 paper: paperName,
@@ -2247,7 +2302,8 @@ app.post(
                 fileType: ext,
                 fileMime: noteFile.mimetype || "application/octet-stream",
                 fileSize: noteFile.size || noteFile.buffer.length,
-                fileDataBase64: noteFile.buffer.toString("base64"),
+                storageKey,
+                fileDataBase64,
                 coverType: useCustomCover ? "custom" : "fixed",
                 coverMime: useCustomCover ? (coverFile.mimetype || "image/png") : null,
                 coverDataBase64: useCustomCover ? coverFile.buffer.toString("base64") : null,
@@ -2378,7 +2434,7 @@ app.get("/api/notes/:id/view", async (req, res) => {
     try {
         const row = await unifiedDb.getStudyNoteById(req.params.id);
         const payload = parseNotePayload(row);
-        if (!row || !payload.fileDataBase64) {
+        if (!row || (!payload.fileDataBase64 && !payload.storageKey)) {
             return res.status(404).send("Note file not found.");
         }
         const meta = formatStudyNoteMeta(row);
@@ -2386,7 +2442,10 @@ app.get("/api/notes/:id/view", async (req, res) => {
             return res.status(403).send("This study note is not published yet.");
         }
 
-        const buf = Buffer.from(payload.fileDataBase64, "base64");
+        const buf = await getNoteFileBuffer(payload);
+        if (!buf) {
+            return res.status(404).send("Note file not found.");
+        }
         const ext = String(payload.fileType || "").toLowerCase();
         const mime = String(payload.fileMime || "").toLowerCase();
         const escapeHtml = (str) => String(str || "")
@@ -2484,14 +2543,17 @@ app.get("/api/notes/:id/download", async (req, res) => {
     try {
         const row = await unifiedDb.getStudyNoteById(req.params.id);
         const payload = parseNotePayload(row);
-        if (!row || !payload.fileDataBase64) {
+        if (!row || (!payload.fileDataBase64 && !payload.storageKey)) {
             return res.status(404).json({ success: false, message: "Note file not found." });
         }
         const meta = formatStudyNoteMeta(row);
         if (meta.status !== "published" && (!req.session || !req.session.candidate || req.session.candidate.role !== "Admin")) {
             return res.status(403).json({ success: false, message: "This study note is not published yet." });
         }
-        const buf = Buffer.from(payload.fileDataBase64, "base64");
+        const buf = await getNoteFileBuffer(payload);
+        if (!buf) {
+            return res.status(404).json({ success: false, message: "Note file not found." });
+        }
         const safeName = String(payload.fileName || "note").replace(/["\r\n]/g, "_");
         res.setHeader("Content-Type", payload.fileMime || "application/octet-stream");
         res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
