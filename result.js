@@ -74,6 +74,7 @@ async function initializeResultPage() {
 
     // Fallback to latest server-saved result if localStorage is empty or belonged to another user
     if (!examResult) {
+        if (window.SLOGONLoader) window.SLOGONLoader.show("Loading...");
         try {
             const res = await fetch("/api/student/results/latest", { credentials: "same-origin" });
             if (res.ok) {
@@ -86,6 +87,8 @@ async function initializeResultPage() {
             }
         } catch (e) {
             console.warn("Could not fetch latest server result:", e);
+        } finally {
+            if (window.SLOGONLoader) window.SLOGONLoader.hide();
         }
     }
 

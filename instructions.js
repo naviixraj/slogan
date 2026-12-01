@@ -96,6 +96,9 @@ if (testDetails) {
 async function syncLatestTestDetails() {
     if (!activeTestId) return;
 
+    const needsLoader = !testDetails && window.SLOGONLoader;
+    if (needsLoader) window.SLOGONLoader.show("Loading...");
+
     try {
         const cleanId = String(activeTestId).toLowerCase();
         const res = await fetch(`/api/mock-tests/${encodeURIComponent(cleanId)}/meta`, {
@@ -123,6 +126,8 @@ async function syncLatestTestDetails() {
         }
     } catch (err) {
         console.warn("Could not sync test details with server, using cached:", err);
+    } finally {
+        if (needsLoader) window.SLOGONLoader.hide();
     }
 }
 

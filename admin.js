@@ -2388,6 +2388,9 @@ const adminNotesCatalog = [
 async function loadAdminLeaderboard() {
     const itemsEl = document.getElementById("adminLeaderboardItems");
     if (!itemsEl) return;
+    if (itemsEl.children.length === 0 && window.SLOGONLoader) {
+        itemsEl.innerHTML = window.SLOGONLoader.skeletons("row", 5);
+    }
     try {
         const res = await fetch("/api/leaderboard", { credentials: "same-origin" });
         const data = await res.json();
@@ -2978,14 +2981,20 @@ function initAdminMobileTabs() {
     window.loadAdminUploadedNotes = async function () {
         if (!notesListEl) return;
         // Fast path: instant render from session cache
+        let hasCached = false;
         const cachedNotes = sessionStorage.getItem("slogon_admin_notes_cache");
         if (cachedNotes) {
             try {
                 const parsed = JSON.parse(cachedNotes);
                 if (Array.isArray(parsed) && parsed.length > 0) {
+                    hasCached = true;
                     renderAdminNotesList(parsed);
                 }
             } catch (e) {}
+        }
+
+        if (!hasCached && window.SLOGONLoader && notesListEl.children.length === 0) {
+            notesListEl.innerHTML = window.SLOGONLoader.skeletons("row", 4);
         }
 
         try {
