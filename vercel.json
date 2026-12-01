@@ -19,6 +19,15 @@
       ]
     },
     {
+      "source": "/api/notes/(.*)",
+      "headers": [
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
       "source": "/api/notes",
       "headers": [
         {
