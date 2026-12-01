@@ -38,11 +38,13 @@ app.use(
         contentSecurityPolicy: {
             directives: {
                 ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-                "script-src": ["'self'", "'unsafe-inline'"],
+                "script-src": ["'self'", "'unsafe-inline'", "https://accounts.google.com"],
                 "script-src-attr": ["'self'", "'unsafe-inline'"],
                 "style-src": ["'self'", "https:", "'unsafe-inline'"],
                 "font-src": ["'self'", "https:", "data:"],
-                "img-src": ["'self'", "data:", "blob:"]
+                "img-src": ["'self'", "data:", "blob:"],
+                "frame-src": ["'self'", "https://accounts.google.com"],
+                "connect-src": ["'self'", "https://accounts.google.com"]
             }
         }
     })
