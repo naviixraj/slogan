@@ -63,12 +63,8 @@
             document.documentElement.style.visibility = "visible";
         }
     } else {
-        window.__slogonAuthPending = true;
         if (document.documentElement) {
             document.documentElement.style.visibility = "visible";
-        }
-        if (window.SLOGONLoader) {
-            window.SLOGONLoader.show("Loading...");
         }
     }
 

@@ -8,9 +8,6 @@ async function loadAnswerReview() {
     const questionsContainer =
         document.getElementById("reviewQuestions");
 
-    if (window.SLOGONLoader) {
-        window.SLOGONLoader.show("Loading...");
-    }
     if (message) {
         message.textContent = "";
         message.style.display = "none";
