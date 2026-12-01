@@ -50,9 +50,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
 async function initializeResultPage() {
 
-    let examResult = getExamResult();
+    let currentCandidate = window.slogonVerifiedCandidate || null;
+    if (!currentCandidate && window.slogonMePromise) {
+        try {
+            const meData = await window.slogonMePromise;
+            if (meData && meData.candidate) currentCandidate = meData.candidate;
+        } catch (e) {}
+    }
 
-    // Fallback to latest server-saved result if localStorage is empty
+    let examResult = getExamResult();
+    const currentUid = currentCandidate && currentCandidate.userId ? String(currentCandidate.userId).trim().toLowerCase() : "";
+    const cachedUid = examResult && examResult.candidate
+        ? String(examResult.candidate.userId || examResult.candidate.registerNumber || "").trim().toLowerCase()
+        : "";
+
+    if (examResult && currentUid && cachedUid && cachedUid !== currentUid) {
+        examResult = null;
+        try {
+            localStorage.removeItem(RESULT_STORAGE_KEY);
+            localStorage.removeItem("slogon_last_exam_result");
+        } catch (e) {}
+    }
+
+    // Fallback to latest server-saved result if localStorage is empty or belonged to another user
     if (!examResult) {
         try {
             const res = await fetch("/api/student/results/latest", { credentials: "same-origin" });
