@@ -445,7 +445,7 @@ async function sendWhatsAppWelcomeMessage({ phone, candidateName, userId }) {
     const metaToken = process.env.WHATSAPP_ACCESS_TOKEN || process.env.META_WA_TOKEN;
     const metaPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || process.env.META_WA_PHONE_ID;
 
-    const portalUrl = process.env.APP_URL || "https://slogonacademy.in";
+    const portalUrl = process.env.APP_URL || "https://sloganacademy.in";
 
     const greetingText =
 `🎓 *Welcome to SLOGON ACADEMY!* 🎓\n\n` +
