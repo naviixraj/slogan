@@ -2950,8 +2950,17 @@ app.get("/api/mock-tests/:testId/questions", async (req, res) => {
             });
         }
 
-        // Stream eligibility check: protect against direct URL bypass
+        // Scheduled release & stream eligibility checks: protect against direct URL bypass
         const candidate = req.session.candidate;
+        if (candidate.role !== "Admin" && row) {
+            const resolvedSet = resolveScheduledSetStatus(row);
+            if (resolvedSet.status === "scheduled") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This examination is scheduled for a future release and is not open yet."
+                });
+            }
+        }
         if (candidate.role !== "Admin" && row && row.subject) {
             const studentCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
             if (!isCandidateEligibleForSubject(studentCombo, row.subject)) {
@@ -3028,6 +3037,15 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
         }
 
         const candidate = req.session.candidate;
+        if (candidate.role !== "Admin" && row) {
+            const resolvedSet = resolveScheduledSetStatus(row);
+            if (resolvedSet.status === "scheduled") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This examination is not open for submission yet."
+                });
+            }
+        }
         if (candidate.role !== "Admin" && row && row.subject) {
             const studentCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
             if (!isCandidateEligibleForSubject(studentCombo, row.subject)) {
