@@ -716,5 +716,8 @@ module.exports = {
     saveExamAttempt,
     getLatestExamAttemptByUser,
     hasAttemptForTest,
-    getLeaderboardStandings
+    getLeaderboardStandings,
+    escapePostgrestIlike,
+    deduplicateLeaderboardRows,
+    normalizeCandidate
 };
