@@ -1154,11 +1154,16 @@ app.get("/api/me", (req, res) => {
 // PASSWORD & SECURITY (CHANGE PASSWORD & EMAIL RESET LINK)
 // -------------------------------------------------------------
 
-function generatePasswordResetToken({ userId, email }) {
+function hashPasswordFingerprint(passwordHash) {
+    return crypto.createHash("sha256").update(String(passwordHash || "")).digest("hex").slice(0, 16);
+}
+
+function generatePasswordResetToken({ userId, email, passwordHash }) {
     const payload = Buffer.from(JSON.stringify({
         purpose: "pwd_reset",
         userId: String(userId || "").trim(),
         email: String(email || "").trim().toLowerCase(),
+        pwdFp: hashPasswordFingerprint(passwordHash),
         exp: Date.now() + 30 * 60 * 1000
     })).toString("base64url");
     const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
@@ -1324,16 +1329,28 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
         }
 
         if (!candidate) {
+            if (rawIdentifier) {
+                return res.json({
+                    success: true,
+                    emailSent: true,
+                    message: "If an account matches that Email or User ID, a password reset link has been sent."
+                });
+            }
             return res.status(404).json({
                 success: false,
-                message: rawIdentifier
-                    ? "No registered account found with that Email or User ID."
-                    : "Unable to locate your registered account."
+                message: "Unable to locate your registered account."
             });
         }
 
         const registeredEmail = String(candidate.email || (req.session && req.session.candidate && req.session.candidate.email) || "").trim();
         if (!registeredEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registeredEmail)) {
+            if (rawIdentifier) {
+                return res.json({
+                    success: true,
+                    emailSent: true,
+                    message: "If an account matches that Email or User ID, a password reset link has been sent."
+                });
+            }
             return res.status(400).json({
                 success: false,
                 message: "No valid registered email address is linked to this account."
@@ -1342,7 +1359,8 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
 
         const resetToken = generatePasswordResetToken({
             userId: candidate.user_id,
-            email: registeredEmail
+            email: registeredEmail,
+            passwordHash: candidate.password_hash
         });
         const baseUrl = getAppBaseUrl(req);
         const resetUrl = `${baseUrl}/login?reset_token=${encodeURIComponent(resetToken)}`;
@@ -1354,7 +1372,8 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
             resetUrl
         });
 
-        const masked = maskEmailAddress(registeredEmail);
+        const isAuthenticatedSelf = Boolean(req.session && req.session.candidate);
+        const masked = isAuthenticatedSelf ? maskEmailAddress(registeredEmail) : undefined;
 
         if (!mailRes.sent) {
             return res.status(503).json({
@@ -1369,7 +1388,9 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
             success: true,
             emailSent: true,
             maskedEmail: masked,
-            message: `Password reset link sent to your registered email (${masked}). Check your inbox.`
+            message: isAuthenticatedSelf
+                ? `Password reset link sent to your registered email (${masked}). Check your inbox.`
+                : "If an account matches that Email or User ID, a password reset link has been sent."
         });
     } catch (error) {
         console.error("Forgot password error:", error);
@@ -1406,6 +1427,22 @@ app.post("/api/auth/reset-password", loginLimiter, async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Passwords do not match. Please re-enter to confirm."
+            });
+        }
+
+        const candidate = await unifiedDb.findCandidateByUserId(tokenData.userId);
+        if (!candidate) {
+            return res.status(404).json({
+                success: false,
+                message: "Account not found for this reset link."
+            });
+        }
+
+        const currentFp = hashPasswordFingerprint(candidate.password_hash);
+        if (!tokenData.pwdFp || tokenData.pwdFp !== currentFp) {
+            return res.status(400).json({
+                success: false,
+                message: "This password reset link has already been used or is no longer valid. Please request a new one."
             });
         }
 
