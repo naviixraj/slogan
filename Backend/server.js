@@ -1984,7 +1984,7 @@ let cachedQuestionSets = null;
 let cachedQuestionSetsAt = 0;
 
 async function getCachedQuestionSets() {
-    if (cachedQuestionSets && (Date.now() - cachedQuestionSetsAt < 60000)) {
+    if (!process.env.VERCEL && cachedQuestionSets && (Date.now() - cachedQuestionSetsAt < 60000)) {
         return cachedQuestionSets;
     }
     const rawSets = await unifiedDb.listQuestionSets();
@@ -2185,7 +2185,7 @@ let cachedNotesMeta = null;
 let cachedNotesMetaAt = 0;
 
 async function getCachedNotesMeta() {
-    if (cachedNotesMeta && Date.now() - cachedNotesMetaAt < 60000) {
+    if (!process.env.VERCEL && cachedNotesMeta && Date.now() - cachedNotesMetaAt < 60000) {
         return cachedNotesMeta;
     }
     const rows = await unifiedDb.listStudyNotes();
