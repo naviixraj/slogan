@@ -108,6 +108,10 @@ async function loadAnswerReview() {
             throw new Error("No questions were found.");
         }
 
+        if (questionsContainer) {
+            questionsContainer.innerHTML = "";
+        }
+
         // Display questions in their original order.
         questions.forEach(function (question, index) {
             const questionId = String(question.id !== undefined ? question.id : (question.number !== undefined ? question.number : index + 1));
