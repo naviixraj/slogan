@@ -110,6 +110,11 @@ function normalizeCandidate(candidate) {
     };
 }
 
+function escapePostgrestIlike(val) {
+    const escapedLiteral = String(val || "").replace(/[\\%_]/g, "\\$&");
+    return `"${escapedLiteral.replace(/"/g, '\\"')}"`;
+}
+
 async function findCandidateByUserId(userId) {
     const cleanId = String(userId || "").trim();
     if (!cleanId) return null;
@@ -120,10 +125,12 @@ async function findCandidateByUserId(userId) {
         let error = null;
 
         if (cleanId.includes("@")) {
+            const exactFilter = escapePostgrestIlike(cleanId);
+            const prefixFilter = `"${String(cleanId).replace(/[\\%_"]/g, "\\$&")}|%"`;
             const res = await supabase
                 .from("candidates")
                 .select("*")
-                .or(`user_id.ilike.${cleanId},email.ilike.${cleanId},email.ilike.${cleanId}|%`)
+                .or(`user_id.ilike.${exactFilter},email.ilike.${exactFilter},email.ilike.${prefixFilter}`)
                 .limit(1);
             error = res.error;
             if (res.data && res.data.length > 0) data = res.data[0];
@@ -175,10 +182,12 @@ async function findCandidateByEmail(email) {
     if (!cleanEmail) return null;
 
     if (isSupabase) {
+        const exactFilter = escapePostgrestIlike(cleanEmail);
+        const prefixFilter = `"${String(cleanEmail).replace(/[\\%_"]/g, "\\$&")}|%"`;
         const { data, error } = await supabase
             .from("candidates")
             .select("*")
-            .or(`email.ilike.${cleanEmail},email.ilike.${cleanEmail}|%`)
+            .or(`email.ilike.${exactFilter},email.ilike.${prefixFilter}`)
             .limit(1);
         if (error) console.error("Supabase findCandidateByEmail error:", error.message);
         return normalizeCandidate(data && data.length > 0 ? data[0] : null);
