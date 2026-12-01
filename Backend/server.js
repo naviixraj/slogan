@@ -574,8 +574,8 @@ app.post("/api/register", loginLimiter, async (req, res) => {
         const cleanExamCombination = String(examCombination || "Paper 1 - General Paper").trim();
         const phoneDigits = cleanPhone.replace(/[\s\-\(\)\+]/g, "");
         const cleanUserId = String(userId || phoneDigits || cleanEmail.split("@")[0].replace(/[^a-zA-Z0-9_\-\.]/g, "")).trim().toLowerCase();
-        const cleanPassword = String(password || phoneDigits || "slogon123");
-        const cleanConfirm = String(confirmPassword || cleanPassword);
+        const cleanPassword = typeof password === "string" ? password : "";
+        const cleanConfirm = typeof confirmPassword === "string" ? confirmPassword : cleanPassword;
 
         if (!cleanName || cleanName.length < 2) {
             return res.status(400).json({
@@ -627,12 +627,19 @@ app.post("/api/register", loginLimiter, async (req, res) => {
             });
         }
 
-        // Check if User ID already exists
+        // Check if User ID or Email already exists
         const existingUser = await unifiedDb.findCandidateByUserId(cleanUserId);
         if (existingUser) {
             return res.status(400).json({
                 success: false,
                 message: `Account User ID "${cleanUserId}" is already registered. Please choose a different User ID.`
+            });
+        }
+        const existingEmail = await unifiedDb.findCandidateByEmail(cleanEmail);
+        if (existingEmail) {
+            return res.status(400).json({
+                success: false,
+                message: `An account with email "${cleanEmail}" is already registered. Please sign in or reset your password.`
             });
         }
 
