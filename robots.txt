@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /exam
+Disallow: /instructions
+Disallow: /result
+Disallow: /review
+
+Sitemap: https://slogonacademy.in/sitemap.xml
