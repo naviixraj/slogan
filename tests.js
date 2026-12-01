@@ -155,6 +155,13 @@ function renderTests() {
     if (heroUpcoming) heroUpcoming.textContent = upcomingTotal;
     if (heroTotal) heroTotal.textContent = allTotal;
 
+    const introActive = document.getElementById("introActiveCount");
+    const introUpcoming = document.getElementById("introUpcomingCount");
+    const introTotal = document.getElementById("introTotalCount");
+    if (introActive) introActive.textContent = activeTotal;
+    if (introUpcoming) introUpcoming.textContent = upcomingTotal;
+    if (introTotal) introTotal.textContent = allTotal;
+
     const chipAll = document.getElementById("chipAllCount");
     const chipAvail = document.getElementById("chipAvailCount");
     const chipUp = document.getElementById("chipUpCount");
@@ -2942,4 +2949,79 @@ function initPasswordSecurityModal() {
 }
 
 initPasswordSecurityModal();
+
+function initMobileSplitIntro() {
+    const introEl = document.getElementById("mobileSplitIntro");
+    const enterBtn = document.getElementById("mobileIntroEnterBtn");
+    if (!introEl) return;
+
+    let shouldShow = false;
+    try {
+        const isMobile = window.innerWidth <= 900;
+        const fromLogin = sessionStorage.getItem("slogonShowMobileIntro") === "1";
+        const fromOAuth = window.location.search.indexOf("auth_token=") !== -1 && sessionStorage.getItem("slogonMobileIntroDismissed") !== "1";
+        shouldShow = isMobile && (fromLogin || fromOAuth);
+    } catch (e) {
+        shouldShow = false;
+    }
+
+    if (!shouldShow) {
+        document.body.classList.remove("has-mobile-intro");
+        introEl.classList.remove("is-visible", "is-dismissing");
+        return;
+    }
+
+    document.body.classList.add("has-mobile-intro");
+    introEl.classList.add("is-visible");
+
+    let dismissed = false;
+    function dismissMobileIntro() {
+        if (dismissed) return;
+        dismissed = true;
+
+        try {
+            sessionStorage.removeItem("slogonShowMobileIntro");
+            sessionStorage.setItem("slogonMobileIntroDismissed", "1");
+        } catch (e) {}
+
+        introEl.classList.add("is-dismissing");
+        document.body.classList.remove("has-mobile-intro");
+
+        const finishHide = () => {
+            introEl.classList.remove("is-visible", "is-dismissing");
+            introEl.style.display = "none";
+        };
+        introEl.addEventListener("transitionend", function onEnd(ev) {
+            if (ev.target === introEl && ev.propertyName === "transform") {
+                introEl.removeEventListener("transitionend", onEnd);
+                finishHide();
+            }
+        });
+        setTimeout(finishHide, 620);
+    }
+
+    if (enterBtn) {
+        enterBtn.addEventListener("click", dismissMobileIntro);
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    introEl.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }
+    }, { passive: true });
+    introEl.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches[0]) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (dx < -55 && Math.abs(dy) < 65) {
+                dismissMobileIntro();
+            }
+        }
+    }, { passive: true });
+}
+
+initMobileSplitIntro();
 

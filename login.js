@@ -11,6 +11,16 @@ if (window.location.hostname === "127.0.0.1" || window.location.hostname === "lo
 // DOM ELEMENTS
 // -------------------------------------------------------------
 
+function redirectStudentToPortal(reqPage, allowed, fallbackPage) {
+    const cleanTarget = reqPage ? reqPage.replace(/\.html$/, "") : "";
+    const targetPage = cleanTarget && cleanTarget !== "admin" && (allowed.includes(cleanTarget) || allowed.includes(reqPage))
+        ? cleanTarget
+        : fallbackPage;
+    sessionStorage.setItem("slogonShowMobileIntro", "1");
+    sessionStorage.removeItem("slogonMobileIntroDismissed");
+    window.location.replace(targetPage);
+}
+
 // Slider Elements
 const authSwitchBg = document.getElementById("authSwitchBg");
 const tabLoginBtn = document.getElementById("tabLoginBtn");
@@ -395,11 +405,7 @@ async function handleGoogleCredentialResponse(response) {
         if (userRole === "Admin" || userRole === "Master Admin") {
             window.location.replace("admin");
         } else {
-            const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
-            const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
-                ? cleanTarget
-                : redirectPage;
-            window.location.replace(targetPage);
+            redirectStudentToPortal(requestedPage, allowedPages, redirectPage);
         }
 
     } catch (err) {
@@ -592,12 +598,7 @@ if (googleSetupForm) {
                 gSetupMessage.textContent = "✓ " + (data.message || "Account created! Entering test portal...");
             }
 
-            const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
-            const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
-                ? cleanTarget
-                : redirectPage;
-
-            window.location.replace(targetPage);
+            redirectStudentToPortal(requestedPage, allowedPages, redirectPage);
 
         } catch (err) {
             console.error("Complete registration error:", err);
@@ -715,11 +716,7 @@ if (loginForm) {
             if (userRole === "Admin" || userRole === "Master Admin") {
                 window.location.replace("admin");
             } else {
-                const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
-                const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
-                    ? cleanTarget
-                    : redirectPage;
-                window.location.replace(targetPage);
+                redirectStudentToPortal(requestedPage, allowedPages, redirectPage);
             }
 
         } catch (error) {
@@ -895,12 +892,7 @@ if (registerForm) {
                 examCombination: candidateObj.examCombination || examCombination || "Paper 1"
             }));
 
-            const cleanTarget = requestedPage ? requestedPage.replace(/\.html$/, "") : "";
-            const targetPage = cleanTarget && cleanTarget !== "admin" && (allowedPages.includes(cleanTarget) || allowedPages.includes(requestedPage))
-                ? cleanTarget
-                : redirectPage;
-
-            window.location.replace(targetPage);
+            redirectStudentToPortal(requestedPage, allowedPages, redirectPage);
 
         } catch (error) {
             console.error("Register error:", error);

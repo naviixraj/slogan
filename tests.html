@@ -5084,10 +5084,295 @@
             color: #FDF4EE !important;
             box-shadow: 0 6px 16px rgba(58, 1, 13, 0.25) !important;
         }
+        /* =========================================================
+           MOBILE FULL-SCREEN SPLIT INTRO (AFTER LOGIN / REGISTER)
+           ========================================================= */
+        .mobile-split-intro {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            body.has-mobile-intro {
+                overflow: hidden !important;
+            }
+
+            body.has-mobile-intro .main {
+                transform: translateX(28px);
+                opacity: 0.45;
+            }
+
+            .main {
+                transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            }
+
+            .mobile-split-intro {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                width: 100vw;
+                height: 100dvh;
+                overflow: hidden;
+                background: #3D0814;
+                color: #FDF4EE;
+                touch-action: pan-y;
+                will-change: transform;
+                transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            }
+
+            body.has-mobile-intro .mobile-split-intro,
+            .mobile-split-intro.is-visible {
+                display: block;
+            }
+
+            .mobile-split-intro.is-dismissing {
+                transform: translateX(-100%);
+                pointer-events: none;
+            }
+
+            .mobile-intro-art {
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 66%;
+                height: 100%;
+                object-fit: cover;
+                object-position: 62% center;
+                z-index: 0;
+                user-select: none;
+                -webkit-user-drag: none;
+            }
+
+            .mobile-intro-curve {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1;
+                pointer-events: none;
+            }
+
+            .mobile-intro-content {
+                position: relative;
+                z-index: 2;
+                width: 66%;
+                height: 100%;
+                padding: max(22px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 20px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 14px;
+            }
+
+            .mobile-intro-brand {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .mobile-intro-logo {
+                width: 44px;
+                height: 44px;
+                object-fit: contain;
+                filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+            }
+
+            .mobile-intro-brand-name {
+                font-size: 15px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                color: #FFFFFF;
+                line-height: 1.15;
+            }
+
+            .mobile-intro-tagline {
+                font-size: 11px;
+                color: rgba(253, 244, 238, 0.85);
+                font-weight: 500;
+            }
+
+            .mobile-intro-hero-text {
+                margin-top: 4px;
+            }
+
+            .mobile-intro-title {
+                margin: 0 0 8px;
+                font-family: "Mukta Malar", Georgia, serif;
+                font-size: clamp(27px, 7.5vw, 34px);
+                font-weight: 700;
+                line-height: 1.08;
+                color: #FFFFFF;
+            }
+
+            .mobile-intro-desc {
+                margin: 0;
+                font-size: 12.5px;
+                line-height: 1.48;
+                color: rgba(253, 244, 238, 0.92);
+                max-width: 210px;
+            }
+
+            .mobile-intro-stats-card {
+                background: #FFF5EB;
+                color: #24040B;
+                border-radius: 24px 24px 36px 20px;
+                padding: 15px 16px 16px;
+                box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36);
+                border: 1.5px solid rgba(232, 192, 136, 0.72);
+                max-width: 215px;
+            }
+
+            .mobile-intro-stats-title {
+                margin: 0 0 11px;
+                font-size: 16px;
+                font-weight: 700;
+                color: #24040B;
+            }
+
+            .mobile-intro-stat-row {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                margin-bottom: 9px;
+            }
+
+            .mobile-intro-stat-row:last-child {
+                margin-bottom: 0;
+            }
+
+            .mobile-intro-stat-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: #FCE5D0;
+                color: #3D0814;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            .mobile-intro-stat-icon svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .mobile-intro-stat-num {
+                font-size: 15px;
+                font-weight: 700;
+                color: #24040B;
+                min-width: 18px;
+            }
+
+            .mobile-intro-stat-lbl {
+                font-size: 13px;
+                font-weight: 600;
+                color: #4B1D27;
+            }
+
+            .mobile-intro-enter-btn {
+                position: absolute;
+                right: 20px;
+                bottom: max(26px, env(safe-area-inset-bottom));
+                z-index: 3;
+                width: 56px;
+                height: 56px;
+                border-radius: 50%;
+                background: rgba(45, 5, 14, 0.94);
+                border: 2px solid #E8C088;
+                color: #FFFFFF;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+                cursor: pointer;
+                transition: transform 0.18s ease, background 0.18s ease;
+            }
+
+            .mobile-intro-enter-btn:active {
+                transform: scale(0.93);
+                background: #5F1024;
+            }
+
+            .mobile-intro-enter-btn svg {
+                width: 24px;
+                height: 24px;
+            }
+        }
     </style>
 </head>
 
 <body class="in-home-tab">
+    <script>
+        (function () {
+            try {
+                if (window.innerWidth <= 900 && (sessionStorage.getItem("slogonShowMobileIntro") === "1" || (window.location.search.indexOf("auth_token=") !== -1 && sessionStorage.getItem("slogonMobileIntroDismissed") !== "1"))) {
+                    document.body.classList.add("has-mobile-intro");
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- MOBILE FULL-SCREEN SPLIT INTRO (AFTER LOGIN / REGISTER) -->
+    <section class="mobile-split-intro" id="mobileSplitIntro" aria-label="Examinations Welcome">
+        <img class="mobile-intro-art" src="mobile-intro-art.jpg" alt="" aria-hidden="true" fetchpriority="high">
+        <svg class="mobile-intro-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="introMaroonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4B0717"/>
+                    <stop offset="55%" stop-color="#380511"/>
+                    <stop offset="100%" stop-color="#28030B"/>
+                </linearGradient>
+            </defs>
+            <path d="M 0 0 L 53 0 C 46 28, 58 55, 72 100 L 0 100 Z" fill="url(#introMaroonGrad)"/>
+            <path d="M 53 0 C 46 28, 58 55, 72 100" fill="none" stroke="#E8C088" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+        </svg>
+
+        <div class="mobile-intro-content">
+            <div class="mobile-intro-brand">
+                <img src="Logoicon.png" alt="SLOGON Logo" class="mobile-intro-logo">
+                <div class="mobile-intro-brand-name">SLOGON ACADEMY</div>
+                <div class="mobile-intro-tagline">Prepare. Perform. Succeed.</div>
+            </div>
+
+            <div class="mobile-intro-hero-text">
+                <h1 class="mobile-intro-title">Examinations</h1>
+                <p class="mobile-intro-desc">
+                    Browse active mock tests, check upcoming question sets, and launch your exam session.
+                </p>
+            </div>
+
+            <div class="mobile-intro-stats-card">
+                <h2 class="mobile-intro-stats-title">Statistics</h2>
+                <div class="mobile-intro-stat-row">
+                    <span class="mobile-intro-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg>
+                    </span>
+                    <span class="mobile-intro-stat-num" id="introActiveCount">0</span>
+                    <span class="mobile-intro-stat-lbl">Active</span>
+                </div>
+                <div class="mobile-intro-stat-row">
+                    <span class="mobile-intro-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    </span>
+                    <span class="mobile-intro-stat-num" id="introUpcomingCount">0</span>
+                    <span class="mobile-intro-stat-lbl">Upcoming</span>
+                </div>
+                <div class="mobile-intro-stat-row">
+                    <span class="mobile-intro-stat-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>
+                    </span>
+                    <span class="mobile-intro-stat-num" id="introTotalCount">0</span>
+                    <span class="mobile-intro-stat-lbl">Total Sets</span>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="mobile-intro-enter-btn" id="mobileIntroEnterBtn" aria-label="Continue to Examinations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+    </section>
 
     <!-- MOBILE DRAWER BACKDROP (OPTION A) -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -6335,7 +6620,7 @@
         </button>
     </nav>
 
-    <script src="tests.js?v=20261201-sec-v1"></script>
+    <script src="tests.js?v=20261201-intro-v1"></script>
 
 </body>
 </html>
