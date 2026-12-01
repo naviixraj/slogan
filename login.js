@@ -365,6 +365,9 @@ async function handleGoogleCredentialResponse(response) {
         activeMsg.style.color = "#176B52";
         activeMsg.textContent = "Verifying your Google account...";
     }
+    if (window.SLOGONLoader) {
+        window.SLOGONLoader.show("Signing in...");
+    }
 
     try {
         const res = await fetch("/api/auth/google", {
@@ -381,6 +384,7 @@ async function handleGoogleCredentialResponse(response) {
 
         // If new student, transition to Create SLOGON Password screen
         if (data.isNew && data.needsPasswordSetup) {
+            if (window.SLOGONLoader) window.SLOGONLoader.hide();
             showGoogleSetupSlide({
                 token: data.token,
                 email: data.email,
@@ -409,6 +413,7 @@ async function handleGoogleCredentialResponse(response) {
         }
 
     } catch (err) {
+        if (window.SLOGONLoader) window.SLOGONLoader.hide();
         console.error("Google Auth verification error:", err);
         if (activeMsg) {
             activeMsg.style.color = "#DC2626";

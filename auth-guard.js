@@ -64,7 +64,10 @@
         }
     } else {
         if (document.documentElement) {
-            document.documentElement.style.visibility = "hidden";
+            document.documentElement.style.visibility = "visible";
+        }
+        if (window.SLOGONLoader) {
+            window.SLOGONLoader.show("Loading...");
         }
     }
 
@@ -122,6 +125,9 @@
             // Authentication & Authorization passed: Reveal UI
             if (document.documentElement) {
                 document.documentElement.style.visibility = "visible";
+            }
+            if (window.SLOGONLoader) {
+                window.SLOGONLoader.hide();
             }
         })
         .catch(function () {

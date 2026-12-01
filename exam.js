@@ -1470,6 +1470,10 @@ if (totalNumberEl) {
         isSubmittingExam = true;
         saveExamState();
 
+        if (window.SLOGONLoader) {
+            window.SLOGONLoader.show("Submitting exam...");
+        }
+
         if (modalSubmitEl) {
             modalSubmitEl.disabled = true;
             modalSubmitEl.textContent = "Submitting...";
@@ -1520,6 +1524,7 @@ if (totalNumberEl) {
                 RESULT_PAGE;
         } catch (error) {
             isSubmittingExam = false;
+            if (window.SLOGONLoader) window.SLOGONLoader.hide();
             console.error("Exam submission error:", error);
             if (modalSubmitEl) {
                 modalSubmitEl.disabled = false;
