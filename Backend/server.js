@@ -730,9 +730,14 @@ function verifyRegistrationToken(tokenStr) {
 
 function getAppBaseUrl(req) {
     if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
-    const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
-    const host = req.headers["x-forwarded-host"] || req.get("host") || `localhost:${PORT}`;
-    return `${proto}://${host}`;
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+        return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+    }
+    const rawProto = String(req.headers["x-forwarded-proto"] || req.protocol || "http").split(",")[0].trim().toLowerCase();
+    const proto = rawProto === "https" ? "https" : "http";
+    const rawHost = String(req.headers["x-forwarded-host"] || req.get("host") || "").split(",")[0].trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost) ? rawHost : `localhost:${PORT}`;
+    return `${proto}://${safeHost}`;
 }
 
 // Google Auth Configuration
