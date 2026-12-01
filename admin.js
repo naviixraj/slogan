@@ -772,7 +772,9 @@ async function inspectSet(setId) {
         if (pageTitle) pageTitle.textContent = (set && set.title) || "Examination Questions";
         if (pageSubtitle) pageSubtitle.textContent = "Loading single split questions from database...";
         if (inspectorQuestionsContainer) {
-            inspectorQuestionsContainer.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--muted); font-size: 13px;">⏳ Loading all single split questions from database...</div>';
+            inspectorQuestionsContainer.innerHTML = window.SLOGONLoader
+                ? window.SLOGONLoader.skeletons("question", 3)
+                : '<div style="padding: 40px; text-align: center; color: var(--muted); font-size: 13px;">Loading questions...</div>';
         }
 
         try {
@@ -1539,6 +1541,11 @@ async function fetchSets() {
                 renderSets();
             }
         } catch (e) {}
+    }
+
+    if ((!activeSets || activeSets.length === 0) && window.SLOGONLoader && typeof testGrid !== "undefined" && testGrid) {
+        testGrid.style.display = "grid";
+        testGrid.innerHTML = window.SLOGONLoader.skeletons("card", 3);
     }
 
     try {
