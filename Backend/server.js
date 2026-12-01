@@ -3270,7 +3270,7 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
         let attempted = 0;
         const normalizedAnswers = {};
 
-        const gradedQuestions = questions.map((q, idx) => {
+        questions.forEach((q, idx) => {
             const qNum = idx + 1;
             const qKey = String(qNum);
             const rawChoice = submittedAnswers[qKey] ?? submittedAnswers[String(q.id)] ?? "";
@@ -3284,20 +3284,12 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
                     correct++;
                 }
             }
-
-            return {
-                ...q,
-                id: qNum,
-                number: qNum,
-                correctAnswer: correctAnswer,
-                answer: correctAnswer
-            };
         });
 
-        const total = gradedQuestions.length;
+        const total = questions.length;
         const unanswered = total - attempted;
         const wrong = attempted - correct;
-        const firstMarks = Number(gradedQuestions[0] && gradedQuestions[0].marks);
+        const firstMarks = Number(questions[0] && questions[0].marks);
         const marksPerQuestion = (Number.isFinite(firstMarks) && firstMarks > 0) ? firstMarks : 1;
         const totalMarks = total * marksPerQuestion;
         const obtainedMarks = correct * marksPerQuestion;
@@ -3327,7 +3319,6 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
             timeTakenSeconds: timeTakenSeconds,
             answers: normalizedAnswers,
             questionStatus: submittedStatus,
-            questions: gradedQuestions,
             submittedAt: submittedAt
         };
 
