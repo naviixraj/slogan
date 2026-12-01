@@ -129,10 +129,11 @@ app.use((err, req, res, next) => {
     next(err);
 });
 
-// Login attempt protection
+// Login attempt protection (only failed attempts count so shared campus Wi-Fi users aren't blocked)
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
+    skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
