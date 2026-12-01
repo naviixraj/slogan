@@ -770,7 +770,7 @@ async function inspectSet(setId) {
         let set = activeSets.find(s => s.id === setId);
 
         if (pageTitle) pageTitle.textContent = (set && set.title) || "Examination Questions";
-        if (pageSubtitle) pageSubtitle.textContent = "Loading single split questions from database...";
+        if (pageSubtitle) pageSubtitle.textContent = "";
         if (inspectorQuestionsContainer) {
             inspectorQuestionsContainer.innerHTML = window.SLOGONLoader
                 ? window.SLOGONLoader.skeletons("question", 3)
