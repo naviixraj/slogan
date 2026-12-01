@@ -93,14 +93,20 @@ function applyStudentTestsData(testsArray) {
 
 async function loadStudentTests() {
     // Fast path: instant render from session cache
+    let hasCached = false;
     const cached = sessionStorage.getItem("slogon_student_tests_cache");
     if (cached) {
         try {
             const parsed = JSON.parse(cached);
             if (Array.isArray(parsed) && parsed.length > 0) {
+                hasCached = true;
                 applyStudentTestsData(parsed);
             }
         } catch (e) {}
+    }
+
+    if (!hasCached && window.SLOGONLoader && typeof paperSearchResults !== "undefined" && paperSearchResults) {
+        paperSearchResults.innerHTML = window.SLOGONLoader.skeletons("card", 3);
     }
 
     try {
@@ -2153,6 +2159,10 @@ function renderLeaderboard(entries) {
 }
 
 async function loadLeaderboard() {
+    const lbContainer = document.getElementById("leaderboardItemsContainer");
+    if (lbContainer && lbContainer.children.length === 0 && window.SLOGONLoader) {
+        lbContainer.innerHTML = window.SLOGONLoader.skeletons("row", 5);
+    }
     try {
         const res = await fetch("/api/student/leaderboard", {
             credentials: "same-origin"
