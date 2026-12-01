@@ -19,10 +19,29 @@
             ".slogon-loader-logo{width:40px;height:40px;object-fit:contain;border-radius:50%;}",
             ".slogon-loader-text{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.01em;color:#5B0F23;}",
             "@keyframes slogonSpin{to{transform:rotate(360deg);}}",
-            "@media (prefers-reduced-motion:reduce){.slogon-loader-ring{animation:none;border-top-color:#781931;}}"
+            ".slogon-skeleton{position:relative;overflow:hidden;background:#EFE3D5;border-radius:8px;display:block;}",
+            ".slogon-skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent);animation:slogonShimmer 1.45s ease-in-out infinite;}",
+            "@keyframes slogonShimmer{100%{transform:translateX(100%);}}",
+            ".slogon-skeleton-card{background:rgba(255,252,248,0.92);border:1px solid rgba(120,25,49,0.1);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;}",
+            ".slogon-skeleton-row{background:rgba(255,252,248,0.92);border:1px solid rgba(120,25,49,0.1);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;}",
+            ".slogon-skeleton-question{display:flex;flex-direction:column;gap:14px;padding:8px 0;}",
+            ".slogon-sk-col{flex:1;display:flex;flex-direction:column;gap:8px;}",
+            ".slogon-sk-avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;}",
+            ".slogon-sk-title{width:68%;height:20px;}",
+            ".slogon-sk-sub{width:44%;height:14px;}",
+            ".slogon-sk-meta{width:56%;height:14px;}",
+            ".slogon-sk-btn{width:100%;height:40px;border-radius:10px;margin-top:6px;}",
+            ".slogon-sk-line-lg{width:82%;height:16px;}",
+            ".slogon-sk-line-md{width:60%;height:14px;}",
+            ".slogon-sk-line-sm{width:42%;height:12px;}",
+            ".slogon-sk-pill{width:72px;height:28px;border-radius:999px;flex-shrink:0;}",
+            ".slogon-sk-option{width:100%;height:46px;border-radius:10px;}",
+            "@media (prefers-reduced-motion:reduce){.slogon-loader-ring{animation:none;border-top-color:#781931;}.slogon-skeleton::after{animation:none;}}"
         ].join("");
         (document.head || document.documentElement).appendChild(style);
     }
+
+    ensureBaseStyles();
 
     function show(message) {
         ensureBaseStyles();
