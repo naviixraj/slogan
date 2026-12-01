@@ -5366,6 +5366,104 @@
                 }
             }
         }
+        /* =========================================================
+           DESKTOP COLLAPSIBLE HOVER/FOCUS SIDEBAR (INSTAGRAM STYLE)
+           ========================================================= */
+        @media (min-width: 901px) {
+            .sidebar {
+                width: 78px;
+                padding: 20px 12px;
+                z-index: 90;
+                overflow-x: hidden;
+                overflow-y: auto;
+                transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease, box-shadow 0.26s ease;
+            }
+
+            .sidebar:hover,
+            .sidebar:focus-within {
+                width: 248px;
+                padding: 22px 15px;
+                box-shadow: 14px 0 38px rgba(20, 0, 5, 0.45);
+            }
+
+            .main {
+                margin-left: 78px !important;
+                transition: margin-left 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .sidebar .brand {
+                padding: 0 2px 22px;
+                justify-content: flex-start;
+                white-space: nowrap;
+            }
+
+            .sidebar .brand-logo {
+                width: 46px;
+                height: 46px;
+                flex-shrink: 0;
+                transition: width 0.24s ease, height 0.24s ease;
+            }
+
+            .sidebar:hover .brand-logo,
+            .sidebar:focus-within .brand-logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .sidebar .profile {
+                padding: 12px 6px;
+                white-space: nowrap;
+            }
+
+            .sidebar .avatar {
+                flex-shrink: 0;
+            }
+
+            .sidebar .nav-link {
+                justify-content: flex-start;
+                padding: 11px 14px;
+                gap: 13px;
+                white-space: nowrap;
+            }
+
+            .sidebar .nav-link svg {
+                width: 22px;
+                height: 22px;
+                flex-shrink: 0;
+            }
+
+            .sidebar .brand-name,
+            .sidebar .profile-text,
+            .sidebar .nav-label,
+            .sidebar .nav-text,
+            .sidebar .academy-note {
+                opacity: 0;
+                max-width: 0;
+                overflow: hidden;
+                white-space: nowrap;
+                transition: opacity 0.18s ease, max-width 0.24s ease;
+            }
+
+            .sidebar:hover .brand-name,
+            .sidebar:hover .profile-text,
+            .sidebar:hover .nav-label,
+            .sidebar:hover .nav-text,
+            .sidebar:hover .academy-note,
+            .sidebar:focus-within .brand-name,
+            .sidebar:focus-within .profile-text,
+            .sidebar:focus-within .nav-label,
+            .sidebar:focus-within .nav-text,
+            .sidebar:focus-within .academy-note {
+                opacity: 1;
+                max-width: 200px;
+                transition: opacity 0.22s ease 0.06s, max-width 0.26s ease;
+            }
+
+            .mobile-view-section {
+                max-width: 1080px;
+                margin: 0 auto;
+            }
+        }
     </style>
 </head>
 
@@ -5507,7 +5605,7 @@
 
         <div class="nav-label">Workspace</div>
 
-        <button class="nav-link active" id="examinationsNav" type="button">
+        <button class="nav-link active" id="examinationsNav" type="button" title="Examinations">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="4" y="5" width="16" height="12" rx="1"/>
                 <path d="M8 20h8M12 17v3M8 9h8M8 12h5"/>
@@ -5515,7 +5613,41 @@
             <span class="nav-text">Examinations</span>
         </button>
 
-        <button class="nav-link" id="helpNav" type="button">
+        <button class="nav-link" id="desktopSearchNav" type="button" title="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span class="nav-text">Search</span>
+        </button>
+
+        <button class="nav-link" id="desktopNotesNav" type="button" title="Study Notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <line x1="9" y1="7" x2="15" y2="7"/>
+                <line x1="9" y1="11" x2="15" y2="11"/>
+            </svg>
+            <span class="nav-text">Study Notes</span>
+        </button>
+
+        <button class="nav-link" id="desktopRankNav" type="button" title="Rank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+                <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>
+            </svg>
+            <span class="nav-text">Rank</span>
+        </button>
+
+        <button class="nav-link" id="desktopProfileNav" type="button" title="Profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="nav-text">Profile</span>
+        </button>
+
+        <button class="nav-link" id="helpNav" type="button" title="Help">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9"/>
                 <path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/>
@@ -6733,7 +6865,7 @@
         </button>
     </nav>
 
-    <script src="tests.js?v=20261201-loader7"></script>
+    <script src="tests.js?v=20261202-sidebar-v1"></script>
 
 </body>
 </html>

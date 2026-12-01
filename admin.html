@@ -5238,6 +5238,99 @@
                 flex: 0 0 calc(100% - 26px);
             }
         }
+        /* =========================================================
+           DESKTOP COLLAPSIBLE HOVER/FOCUS SIDEBAR (INSTAGRAM STYLE)
+           ========================================================= */
+        @media (min-width: 901px) {
+            .sidebar {
+                width: 78px;
+                padding: 20px 12px;
+                z-index: 90;
+                overflow-x: hidden;
+                overflow-y: auto;
+                transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease, box-shadow 0.26s ease;
+            }
+
+            .sidebar:hover,
+            .sidebar:focus-within {
+                width: 248px;
+                padding: 22px 15px;
+                box-shadow: 12px 0 34px rgba(15, 23, 42, 0.14);
+            }
+
+            .main {
+                margin-left: 78px !important;
+                transition: margin-left 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            .sidebar .brand {
+                padding: 0 2px 22px;
+                justify-content: flex-start;
+                white-space: nowrap;
+            }
+
+            .sidebar .brand-logo {
+                width: 46px;
+                height: 46px;
+                flex-shrink: 0;
+                transition: width 0.24s ease, height 0.24s ease;
+            }
+
+            .sidebar:hover .brand-logo,
+            .sidebar:focus-within .brand-logo {
+                width: 50px;
+                height: 50px;
+            }
+
+            .sidebar .profile {
+                padding: 12px 6px;
+                white-space: nowrap;
+            }
+
+            .sidebar .avatar {
+                flex-shrink: 0;
+            }
+
+            .sidebar .nav-link {
+                justify-content: flex-start;
+                padding: 11px 14px;
+                gap: 13px;
+                white-space: nowrap;
+            }
+
+            .sidebar .nav-link svg {
+                width: 22px;
+                height: 22px;
+                flex-shrink: 0;
+            }
+
+            .sidebar .brand-name,
+            .sidebar .profile-text,
+            .sidebar .nav-label,
+            .sidebar .nav-text,
+            .sidebar .academy-note {
+                opacity: 0;
+                max-width: 0;
+                overflow: hidden;
+                white-space: nowrap;
+                transition: opacity 0.18s ease, max-width 0.24s ease;
+            }
+
+            .sidebar:hover .brand-name,
+            .sidebar:hover .profile-text,
+            .sidebar:hover .nav-label,
+            .sidebar:hover .nav-text,
+            .sidebar:hover .academy-note,
+            .sidebar:focus-within .brand-name,
+            .sidebar:focus-within .profile-text,
+            .sidebar:focus-within .nav-label,
+            .sidebar:focus-within .nav-text,
+            .sidebar:focus-within .academy-note {
+                opacity: 1;
+                max-width: 200px;
+                transition: opacity 0.22s ease 0.06s, max-width 0.26s ease;
+            }
+        }
     </style>
 </head>
 

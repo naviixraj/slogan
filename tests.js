@@ -1225,16 +1225,7 @@ homeFilterChips.forEach(chip => {
    ----------------------------------------------------- */
 
 function showExaminations() {
-
-    examSection.style.display = "block";
-    helpSection.style.display = "none";
-
-    examinationsNav.classList.add("active");
-    helpNav.classList.remove("active");
-
-    pageTitle.textContent = "Examinations";
-    pageSubtitle.textContent =
-        "Browse your available examinations and choose a test to begin.";
+    switchStudentTab("home");
 }
 
 function showHelp() {
@@ -1246,14 +1237,14 @@ function showHelp() {
     if (mobProf) mobProf.style.display = "none";
     if (mobSearch) mobSearch.style.display = "none";
     if (mobLeader) mobLeader.style.display = "none";
+    if (studyNotesSection) studyNotesSection.style.display = "none";
 
     const tabBtns = document.querySelectorAll(".mobile-tab-bar .tab-btn");
     tabBtns.forEach(btn => btn.classList.remove("active"));
 
     helpSection.style.display = "block";
 
-    helpNav.classList.add("active");
-    examinationsNav.classList.remove("active");
+    setActiveStudentDesktopNav(helpNav);
 
     pageTitle.textContent = "Help";
     pageSubtitle.textContent =
@@ -1662,9 +1653,22 @@ const tabNotesBtn = document.getElementById("tabNotesBtn");
 const tabProfileBtn = document.getElementById("tabProfileBtn");
 const tabLeaderboardBtn = document.getElementById("tabLeaderboardBtn");
 
+const desktopSearchNav = document.getElementById("desktopSearchNav");
+const desktopNotesNav = document.getElementById("desktopNotesNav");
+const desktopRankNav = document.getElementById("desktopRankNav");
+const desktopProfileNav = document.getElementById("desktopProfileNav");
+
 const mobileSearchSection = document.getElementById("searchSection");
 const mobileProfileSection = document.getElementById("profileSection");
 const mobileLeaderboardSection = document.getElementById("leaderboardSection");
+
+function setActiveStudentDesktopNav(activeBtn) {
+    [examinationsNav, desktopSearchNav, desktopNotesNav, desktopRankNav, desktopProfileNav, helpNav].forEach(btn => {
+        if (!btn) return;
+        if (btn === activeBtn) btn.classList.add("active");
+        else btn.classList.remove("active");
+    });
+}
 
 function switchStudentTab(tabName) {
     const tabMap = {
@@ -1690,10 +1694,14 @@ function switchStudentTab(tabName) {
     });
 
     if (helpSection) helpSection.style.display = "none";
-    if (examinationsNav) {
-        if (tabName === "home") examinationsNav.classList.add("active");
-        else examinationsNav.classList.remove("active");
-    }
+    const desktopTabMap = {
+        home: examinationsNav,
+        search: desktopSearchNav,
+        notes: desktopNotesNav,
+        leaderboard: desktopRankNav,
+        profile: desktopProfileNav
+    };
+    setActiveStudentDesktopNav(desktopTabMap[tabName] || null);
 
     // Automatically clear search input and reset filter when switching to other tabs
     if (tabName !== "search") {
@@ -1717,6 +1725,10 @@ function switchStudentTab(tabName) {
         pageSubtitle.textContent = "Search and launch full examination question papers.";
         if (typeof performQuestionPaperSearch === "function") {
             performQuestionPaperSearch();
+        }
+        const searchInput = document.getElementById("mobileQuestionSearchInput");
+        if (searchInput && window.innerWidth > 900) {
+            setTimeout(() => searchInput.focus(), 60);
         }
     } else if (tabName === "notes") {
         if (studyPaperSelectorView) studyPaperSelectorView.style.display = "block";
@@ -1759,6 +1771,11 @@ if (tabSearchBtn) tabSearchBtn.addEventListener("click", () => switchStudentTab(
 if (tabNotesBtn) tabNotesBtn.addEventListener("click", () => switchStudentTab("notes"));
 if (tabProfileBtn) tabProfileBtn.addEventListener("click", () => switchStudentTab("profile"));
 if (tabLeaderboardBtn) tabLeaderboardBtn.addEventListener("click", () => switchStudentTab("leaderboard"));
+
+if (desktopSearchNav) desktopSearchNav.addEventListener("click", () => switchStudentTab("search"));
+if (desktopNotesNav) desktopNotesNav.addEventListener("click", () => switchStudentTab("notes"));
+if (desktopRankNav) desktopRankNav.addEventListener("click", () => switchStudentTab("leaderboard"));
+if (desktopProfileNav) desktopProfileNav.addEventListener("click", () => switchStudentTab("profile"));
 
 const mobileProfileLogoutBtn = document.getElementById("mobileProfileLogoutBtn");
 if (mobileProfileLogoutBtn) {
