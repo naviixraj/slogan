@@ -1077,6 +1077,15 @@ function renderUnitSelectorForPaper(paperKey) {
     });
 }
 
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
 function renderStudyNotesForUnit(paperKey, unitNum) {
     if (!studyNotesList || !studyUnitSelectorView || !studyNotesListView) return;
     const isTamilPaper = String(paperKey).toLowerCase() === "paper 2";
@@ -1091,7 +1100,7 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
     studyNotesList.innerHTML = "";
 
     if (!filteredUploaded.length) {
-        studyNotesList.innerHTML = `<div style="background:rgba(255,255,255,0.88); border:1.5px dashed #E2B887; border-radius:18px; padding:28px 18px; text-align:center; color:#6E4A4E; font-size:13px; font-weight:600;">No notes uploaded yet for ${paperKey} &bull; ${unitLabel}.</div>`;
+        studyNotesList.innerHTML = `<div style="background:rgba(255,255,255,0.88); border:1.5px dashed #E2B887; border-radius:18px; padding:28px 18px; text-align:center; color:#6E4A4E; font-size:13px; font-weight:600;">No notes uploaded yet for ${escapeHtml(paperKey)} &bull; ${escapeHtml(unitLabel)}.</div>`;
     } else {
         filteredUploaded.forEach(note => {
             const card = document.createElement("article");
@@ -1101,14 +1110,14 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
             card.setAttribute("title", `Tap to open ${note.title}`);
             card.style.cssText = "position: relative; overflow: hidden; cursor: pointer; min-height: 240px; justify-content: space-between; padding: 16px;";
 
-            const extLabel = String(note.fileType || "FILE").toUpperCase();
+            const extLabel = escapeHtml(String(note.fileType || "FILE").toUpperCase());
             const kb = Math.max(1, Math.round((Number(note.fileSize) || 0) / 1024));
             const sizeLabel = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
-            const noteUnitLabel = `${String(note.paper || "").toLowerCase() === "paper 2" ? "அலகு" : "Unit"} ${note.unit}`;
+            const noteUnitLabel = escapeHtml(`${String(note.paper || "").toLowerCase() === "paper 2" ? "அலகு" : "Unit"} ${note.unit}`);
             const hasCustom = note.hasCustomCover && note.coverUrl;
 
             const bgLayerHtml = hasCustom
-                ? `<img src="${note.coverUrl}" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.95; pointer-events:none; z-index:0;">
+                ? `<img src="${escapeHtml(note.coverUrl)}" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.95; pointer-events:none; z-index:0;">
                    <div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(24,2,8,0.18) 0%, rgba(24,2,8,0.06) 45%, rgba(24,2,8,0.82) 100%); pointer-events:none; z-index:0;"></div>`
                 : `<div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(145deg, rgba(130,29,54,0.16) 0%, rgba(232,192,136,0.28) 100%); pointer-events:none; z-index:0;"></div>`;
 
@@ -1123,14 +1132,14 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
                 ${bgLayerHtml}
                 <div class="notes-list-top" style="position:relative; z-index:1;">
                     <div class="notes-list-badges">
-                        <span class="notes-list-code">${note.paper.toUpperCase()}</span>
+                        <span class="notes-list-code">${escapeHtml(String(note.paper || "").toUpperCase())}</span>
                         <span class="notes-list-format">${extLabel}</span>
                     </div>
                     <span class="notes-list-unit" style="${hasCustom ? "background:rgba(255,255,255,0.92); padding:3px 10px; border-radius:999px;" : ""}">${noteUnitLabel}</span>
                 </div>
                 <div style="position:relative; z-index:1; margin-top:auto;">
-                    <h3 class="notes-list-title" style="${titleStyle}">${note.title}</h3>
-                    <p class="notes-list-desc" style="${descStyle}">${note.fileName} &bull; ${sizeLabel}</p>
+                    <h3 class="notes-list-title" style="${titleStyle}">${escapeHtml(note.title)}</h3>
+                    <p class="notes-list-desc" style="${descStyle}">${escapeHtml(note.fileName)} &bull; ${sizeLabel}</p>
                 </div>
             `;
 
