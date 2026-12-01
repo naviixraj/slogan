@@ -2397,7 +2397,7 @@ function initHeroCardCarousel() {
             if (isPaused || document.hidden) return;
             // Always advance forward to the right (circular)
             goToTrackIndex(trackIdx + 1);
-        }, 7000);
+        }, 9000);
     }
 
     function restartAutoPlay() {
