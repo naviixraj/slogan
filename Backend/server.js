@@ -12,14 +12,20 @@ const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
-const webpush = require("web-push");
-
-if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-    webpush.setVapidDetails(
-        process.env.VAPID_SUBJECT || "mailto:contactslogoneducation@gmail.com",
-        process.env.VAPID_PUBLIC_KEY.trim(),
-        process.env.VAPID_PRIVATE_KEY.trim()
-    );
+let webpush = null;
+let webpushConfigured = false;
+try {
+    webpush = require("web-push");
+    if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+        webpush.setVapidDetails(
+            process.env.VAPID_SUBJECT || "mailto:contactslogoneducation@gmail.com",
+            process.env.VAPID_PUBLIC_KEY.trim(),
+            process.env.VAPID_PRIVATE_KEY.trim()
+        );
+        webpushConfigured = true;
+    }
+} catch (pushInitErr) {
+    console.warn("WebPush initialization skipped:", pushInitErr && pushInitErr.message);
 }
 
 const unifiedDb = require("./db");
@@ -2315,7 +2321,7 @@ const activePushDispatches = new Set();
 
 async function dispatchExamUnlockPushNotifications(setRow) {
     if (!setRow || !setRow.id) return;
-    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return;
+    if (!webpush || !webpushConfigured) return;
     const setId = String(setRow.id).trim();
     if (activePushDispatches.has(setId)) return;
     activePushDispatches.add(setId);
@@ -2356,7 +2362,7 @@ app.get("/api/push/vapid-public-key", (req, res) => {
     const publicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
     return res.json({
         success: true,
-        configured: Boolean(publicKey && process.env.VAPID_PRIVATE_KEY),
+        configured: Boolean(webpushConfigured && publicKey),
         publicKey
     });
 });
