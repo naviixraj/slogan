@@ -6162,18 +6162,18 @@
                  REGISTERED STUDENTS ONLINE EXCEL SHEET
             =============================================== -->
             <section id="adminStudentsSection" style="display: none;">
-                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 14px 16px; color: #FDF4EE; margin-bottom: 12px; border: 1px solid rgba(232, 192, 136, 0.35);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                            <button type="button" id="adminStudentsBackBtn" aria-label="Back" title="Back" style="width: 34px; height: 34px; padding: 0; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(232,192,136,0.45); background: rgba(255,255,255,0.12); color: #FDF4EE; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                            </button>
-                            <div style="min-width: 0;">
-                                <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: #FBDEC7; line-height: 1.2;">Registered Students</h2>
-                                <span id="adminStudentsCountBadge" style="display: inline-block; margin-top: 4px; background: rgba(255,255,255,0.12); border: 1px solid rgba(232,192,136,0.35); color: #FBDEC7; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; line-height: 1.3;">0 Students</span>
-                            </div>
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 16px 18px; color: #FDF4EE; margin-bottom: 12px; border: 1px solid rgba(232, 192, 136, 0.35); display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button type="button" id="adminStudentsBackBtn" aria-label="Back" title="Back" style="width: 30px; height: 30px; padding: 0; flex-shrink: 0; border: none; background: transparent; color: #FBDEC7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        </button>
+                        <div style="min-width: 0;">
+                            <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #FBDEC7; line-height: 1.2;">Registered Students</h2>
+                            <span id="adminStudentsCountBadge" style="display: block; margin-top: 3px; background: transparent; border: none; padding: 0; color: #E8C088; font-size: 12px; font-weight: 600; line-height: 1.3;">0 Students</span>
                         </div>
-                        <a href="/api/admin/students/export" style="margin-left: auto; flex-shrink: 0; background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; padding: 7px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 800; text-decoration: none; white-space: nowrap;">Download .xlsx</a>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; align-items: center;">
+                        <a href="/api/admin/students/export" style="background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.18);">Download .xlsx</a>
                     </div>
                 </div>
 
