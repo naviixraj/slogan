@@ -23,6 +23,8 @@
     var urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has("auth_token")) {
         sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+        sessionStorage.setItem("slogonShowMobileIntro", "1");
+        sessionStorage.removeItem("slogonMobileIntroDismissed");
         urlParams.delete("auth_token");
         var cleanSearch = urlParams.toString() ? ("?" + urlParams.toString()) : "";
         window.history.replaceState({}, document.title, window.location.pathname + cleanSearch);

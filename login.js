@@ -428,6 +428,8 @@ function triggerGoogleAuth() {
     if (googleClientId) {
         // Direct to Google's official Account Chooser screen
         // Opens the standard Google account selection UI on both mobile and desktop
+        sessionStorage.setItem("slogonShowMobileIntro", "1");
+        sessionStorage.removeItem("slogonMobileIntroDismissed");
         window.location.href = "/api/auth/google/start";
     } else {
         // Graceful inline notice if Google credentials are being configured in .env / Vercel
