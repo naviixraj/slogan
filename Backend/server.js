@@ -6,6 +6,7 @@ const path = require("path");
 const fs = require("fs");
 const https = require("https");
 const crypto = require("crypto");
+const dns = require("dns");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const helmet = require("helmet");
@@ -571,10 +572,170 @@ async function sendWhatsAppWelcomeMessage({ phone, candidateName, userId }) {
     return { success: false, reason: "credentials_not_configured" };
 }
 
+async function hasValidEmailMx(email) {
+    const clean = String(email || "").trim().toLowerCase();
+    const parts = clean.split("@");
+    if (parts.length !== 2 || !parts[1]) return false;
+    const domain = parts[1];
+    try {
+        const records = await Promise.race([
+            dns.promises.resolveMx(domain),
+            new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error("DNS timeout"), { code: "ETIMEOUT" })), 2500))
+        ]);
+        return Array.isArray(records) && records.length > 0;
+    } catch (err) {
+        if (err && (err.code === "ENOTFOUND" || err.code === "ENODATA" || err.code === "ENOTIMP")) {
+            return false;
+        }
+        return true;
+    }
+}
+
+function generateRegisterOtpToken({ email, otp }) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const otpHash = crypto.createHmac("sha256", SESSION_SECRET).update(`${cleanEmail}:${String(otp).trim()}`).digest("hex");
+    const payload = Buffer.from(JSON.stringify({
+        purpose: "reg_otp",
+        email: cleanEmail,
+        otpHash,
+        exp: Date.now() + 10 * 60 * 1000
+    })).toString("base64url");
+    const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+    return `${payload}.${sig}`;
+}
+
+function verifyRegisterOtpToken({ tokenStr, email, otp }) {
+    if (!tokenStr || typeof tokenStr !== "string") return false;
+    const parts = tokenStr.split(".");
+    if (parts.length !== 2) return false;
+    const [payload, sig] = parts;
+    const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+        return false;
+    }
+    try {
+        const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        if (!data || data.purpose !== "reg_otp" || data.email !== cleanEmail || !data.exp || Date.now() > data.exp) {
+            return false;
+        }
+        const expectedHash = crypto.createHmac("sha256", SESSION_SECRET).update(`${cleanEmail}:${String(otp || "").trim()}`).digest("hex");
+        const h1 = Buffer.from(String(data.otpHash || ""));
+        const h2 = Buffer.from(expectedHash);
+        return h1.length === h2.length && crypto.timingSafeEqual(h1, h2);
+    } catch {
+        return false;
+    }
+}
+
+function createMailTransporter() {
+    const smtpHost = process.env.SMTP_HOST;
+    const smtpPort = parseInt(process.env.SMTP_PORT || "587", 10);
+    const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;
+    const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
+    const smtpFrom = process.env.SMTP_FROM || (smtpUser ? `"SLOGON ACADEMY" <${smtpUser}>` : '"SLOGON ACADEMY" <noreply@slogon.edu>');
+    if (!smtpUser || !smtpPass) {
+        return { configured: false, smtpFrom, transporter: null };
+    }
+    const transporter = smtpHost
+        ? nodemailer.createTransport({
+            host: smtpHost,
+            port: smtpPort,
+            secure: smtpPort === 465,
+            auth: { user: smtpUser, pass: smtpPass }
+        })
+        : nodemailer.createTransport({
+            service: "gmail",
+            auth: { user: smtpUser, pass: smtpPass }
+        });
+    return { configured: true, smtpFrom, transporter };
+}
+
+async function sendRegisterOtpEmail({ toEmail, candidateName, otp }) {
+    const { configured, smtpFrom, transporter } = createMailTransporter();
+    if (!configured || !transporter) {
+        console.log(`[REGISTER OTP READY - SMTP NOT CONFIGURED] Email: ${toEmail} | OTP: ${otp}`);
+        return { sent: false, reason: "smtp_not_configured" };
+    }
+    const safeEsc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const safeName = safeEsc(candidateName || "Scholar");
+    const safeOtp = safeEsc(String(otp));
+    await transporter.sendMail({
+        from: smtpFrom,
+        to: toEmail,
+        subject: `${safeOtp} is your SLOGON ACADEMY verification code`,
+        text: `Hello ${candidateName || "Scholar"},\n\nYour SLOGON ACADEMY email verification code is: ${otp}\n\nThis code is valid for 10 minutes. If you did not try to register, please ignore this email.`,
+        html: `
+            <div style="font-family: 'Inter', Arial, sans-serif; max-width: 500px; margin: 0 auto; background: #FDF7F1; border: 1px solid #E2B887; border-radius: 16px; overflow: hidden;">
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); padding: 20px 24px; text-align: center; color: #FDF4EE;">
+                    <h2 style="margin: 0; font-size: 20px; letter-spacing: 0.6px; color: #FBDEC7;">SLOGON ACADEMY</h2>
+                    <p style="margin: 4px 0 0; font-size: 12px; color: #E8C088;">Email Verification Code</p>
+                </div>
+                <div style="padding: 24px; color: #2E1416; line-height: 1.6; text-align: center;">
+                    <p style="margin: 0 0 12px;">Hello <strong>${safeName}</strong>,</p>
+                    <p style="margin: 0 0 18px; font-size: 14px;">Enter this 6-digit verification code to verify your email and complete registration:</p>
+                    <div style="display: inline-block; background: #FFFFFF; border: 2px solid #781931; border-radius: 12px; padding: 12px 28px; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #5B1024;">${safeOtp}</div>
+                    <p style="font-size: 12px; color: #8A6A6E; margin-top: 18px;">This code expires in <strong>10 minutes</strong>.</p>
+                </div>
+            </div>
+        `
+    });
+    return { sent: true };
+}
+
+// Send 6-digit Email OTP for Registration
+app.post("/api/register/send-otp", loginLimiter, async (req, res) => {
+    try {
+        const cleanEmail = String((req.body && req.body.email) || "").trim().toLowerCase();
+        const candidateName = String((req.body && req.body.candidateName) || "").trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!cleanEmail || !emailRegex.test(cleanEmail)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+
+        const mxOk = await hasValidEmailMx(cleanEmail);
+        if (!mxOk) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+
+        const existingEmail = await unifiedDb.findCandidateByEmail(cleanEmail);
+        if (existingEmail) {
+            return res.status(400).json({
+                success: false,
+                message: `An account with email "${cleanEmail}" is already registered. Please sign in instead.`
+            });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        const otpToken = generateRegisterOtpToken({ email: cleanEmail, otp });
+        const mailRes = await sendRegisterOtpEmail({ toEmail: cleanEmail, candidateName, otp });
+
+        if (!mailRes.sent) {
+            return res.status(503).json({
+                success: false,
+                smtpNotConfigured: true,
+                message: "Email OTP is not configured on the server yet. Please use Continue with Google or contact administrator."
+            });
+        }
+
+        return res.json({
+            success: true,
+            otpToken,
+            maskedEmail: maskEmailAddress(cleanEmail),
+            message: `Verification code sent to ${maskEmailAddress(cleanEmail)}. Check your inbox.`
+        });
+    } catch (error) {
+        console.error("Send registration OTP error:", error);
+        return res.status(500).json({ success: false, message: "Unable to send verification code right now." });
+    }
+});
+
 // Candidate Self-Registration API
 app.post("/api/register", loginLimiter, async (req, res) => {
     try {
-        const { candidateName, email, phone, examCombination, userId, password, confirmPassword } = req.body;
+        const { candidateName, email, phone, examCombination, userId, password, confirmPassword, otp, otpToken } = req.body;
 
         const cleanName = String(candidateName || "").trim();
         const cleanEmail = String(email || "").trim().toLowerCase();
@@ -598,6 +759,26 @@ app.post("/api/register", loginLimiter, async (req, res) => {
                 success: false,
                 message: "Please enter a valid email address."
             });
+        }
+
+        const mxOk = await hasValidEmailMx(cleanEmail);
+        if (!mxOk) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address."
+            });
+        }
+
+        const mailSetup = createMailTransporter();
+        if (mailSetup.configured || otpToken) {
+            const cleanOtp = String(otp || "").trim();
+            if (!cleanOtp || !otpToken || !verifyRegisterOtpToken({ tokenStr: otpToken, email: cleanEmail, otp: cleanOtp })) {
+                return res.status(400).json({
+                    success: false,
+                    otpRequired: true,
+                    message: "Please enter the valid 6-digit verification code sent to your email."
+                });
+            }
         }
 
         if (!cleanPhone || cleanPhone.length < 10 || !/^\+?[0-9]{10,15}$/.test(phoneDigits)) {
