@@ -12,24 +12,37 @@ const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
-let webpush = null;
 let webpushConfigured = false;
 let webpushInitError = "";
-try {
-    webpush = require("web-push");
-    if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-        webpush.setVapidDetails(
-            process.env.VAPID_SUBJECT || "mailto:contactslogoneducation@gmail.com",
-            process.env.VAPID_PUBLIC_KEY.trim(),
-            process.env.VAPID_PRIVATE_KEY.trim()
-        );
-        webpushConfigured = true;
-    } else {
+let webpushClientPromise = null;
+
+async function getWebPushClient() {
+    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
         webpushInitError = `missing_env(pub=${Boolean(process.env.VAPID_PUBLIC_KEY)},priv=${Boolean(process.env.VAPID_PRIVATE_KEY)})`;
+        return null;
     }
-} catch (pushInitErr) {
-    webpushInitError = (pushInitErr && pushInitErr.message) || "init_error";
-    console.warn("WebPush initialization skipped:", webpushInitError);
+    if (!webpushClientPromise) {
+        webpushClientPromise = import("web-push")
+            .then((mod) => {
+                const wp = mod.default || mod;
+                wp.setVapidDetails(
+                    process.env.VAPID_SUBJECT || "mailto:contactslogoneducation@gmail.com",
+                    process.env.VAPID_PUBLIC_KEY.trim(),
+                    process.env.VAPID_PRIVATE_KEY.trim()
+                );
+                webpushConfigured = true;
+                webpushInitError = "";
+                return wp;
+            })
+            .catch((err) => {
+                webpushClientPromise = null;
+                webpushConfigured = false;
+                webpushInitError = (err && err.message) || "import_error";
+                console.warn("WebPush initialization skipped:", webpushInitError);
+                return null;
+            });
+    }
+    return webpushClientPromise;
 }
 
 const unifiedDb = require("./db");
@@ -2325,7 +2338,8 @@ const activePushDispatches = new Set();
 
 async function dispatchExamUnlockPushNotifications(setRow) {
     if (!setRow || !setRow.id) return;
-    if (!webpush || !webpushConfigured) return;
+    const wp = await getWebPushClient();
+    if (!wp) return;
     const setId = String(setRow.id).trim();
     if (activePushDispatches.has(setId)) return;
     activePushDispatches.add(setId);
@@ -2343,7 +2357,7 @@ async function dispatchExamUnlockPushNotifications(setRow) {
 
         await Promise.allSettled(
             subscribers.map((sub) =>
-                webpush.sendNotification(
+                wp.sendNotification(
                     { endpoint: sub.endpoint, keys: sub.keys },
                     payload
                 ).catch((err) => {
@@ -2362,13 +2376,14 @@ async function dispatchExamUnlockPushNotifications(setRow) {
     }
 }
 
-app.get("/api/push/vapid-public-key", (req, res) => {
+app.get("/api/push/vapid-public-key", async (req, res) => {
+    const wp = await getWebPushClient();
     const publicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
     return res.json({
         success: true,
-        configured: Boolean(webpushConfigured && publicKey),
+        configured: Boolean(wp && webpushConfigured && publicKey),
         publicKey,
-        ...(webpushConfigured ? {} : { reason: webpushInitError || "unknown" })
+        ...(wp && webpushConfigured ? {} : { reason: webpushInitError || "unknown" })
     });
 });
 
