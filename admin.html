@@ -5393,6 +5393,16 @@
                 <span class="nav-text">Study Notes Studio</span>
             </button>
 
+            <button class="nav-link" id="desktopStudentsNav" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="nav-text">Students</span>
+            </button>
+
             <button class="nav-link" id="helpNav" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="9"/>
@@ -5522,7 +5532,26 @@
                         <span class="hero-brand-divider" aria-hidden="true"></span>
                         <span class="hero-brand-name">SLOGON ACADEMY</span>
                     </div>
-                    <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
+                    <div style="position: relative;">
+                        <button type="button" class="admin-guide-info-btn admin-header-menu-btn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" title="Menu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="5" r="2"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <circle cx="12" cy="19" r="2"/>
+                            </svg>
+                        </button>
+                        <div class="admin-header-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 175px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 14px; box-shadow: 0 14px 32px rgba(58, 1, 13, 0.22); padding: 6px; z-index: 2000;">
+                            <button type="button" class="admin-menu-students-btn" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: transparent; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Students</span>
+                            </button>
+                            <div style="height: 1px; background: rgba(120, 25, 49, 0.1); margin: 3px 6px;"></div>
+                            <a href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; text-decoration: none; box-sizing: border-box;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></svg>
+                                <span>Help</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- MOBILE ADMIN OVERVIEW HERO CARD -->
@@ -5694,7 +5723,26 @@
                         <span class="hero-brand-divider" aria-hidden="true"></span>
                         <span class="hero-brand-name">SLOGON ACADEMY</span>
                     </div>
-                    <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
+                    <div style="position: relative;">
+                        <button type="button" class="admin-guide-info-btn admin-header-menu-btn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" title="Menu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="5" r="2"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <circle cx="12" cy="19" r="2"/>
+                            </svg>
+                        </button>
+                        <div class="admin-header-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 175px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 14px; box-shadow: 0 14px 32px rgba(58, 1, 13, 0.22); padding: 6px; z-index: 2000;">
+                            <button type="button" class="admin-menu-students-btn" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: transparent; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Students</span>
+                            </button>
+                            <div style="height: 1px; background: rgba(120, 25, 49, 0.1); margin: 3px 6px;"></div>
+                            <a href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; text-decoration: none; box-sizing: border-box;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></svg>
+                                <span>Help</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="button" class="notes-back-btn" id="notesBackToExamsBtn" style="display: inline-flex; margin-bottom: 14px;">
@@ -5897,7 +5945,26 @@
                         <span class="hero-brand-divider" aria-hidden="true"></span>
                         <span class="hero-brand-name">SLOGON ACADEMY</span>
                     </div>
-                    <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
+                    <div style="position: relative;">
+                        <button type="button" class="admin-guide-info-btn admin-header-menu-btn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" title="Menu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="5" r="2"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <circle cx="12" cy="19" r="2"/>
+                            </svg>
+                        </button>
+                        <div class="admin-header-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 175px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 14px; box-shadow: 0 14px 32px rgba(58, 1, 13, 0.22); padding: 6px; z-index: 2000;">
+                            <button type="button" class="admin-menu-students-btn" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: transparent; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Students</span>
+                            </button>
+                            <div style="height: 1px; background: rgba(120, 25, 49, 0.1); margin: 3px 6px;"></div>
+                            <a href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; text-decoration: none; box-sizing: border-box;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></svg>
+                                <span>Help</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <button type="button" class="notes-back-btn" id="questionBackToExamsBtn" style="display: inline-flex; margin-bottom: 14px;">
@@ -6100,6 +6167,59 @@
             </section>
 
             <!-- ==============================================
+                 REGISTERED STUDENTS ONLINE EXCEL SHEET
+            =============================================== -->
+            <section id="adminStudentsSection" style="display: none;">
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 18px 18px 16px; color: #FDF4EE; margin-bottom: 14px; border: 1px solid rgba(232, 192, 136, 0.35);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button type="button" id="adminStudentsBackBtn" style="border: 1px solid rgba(232,192,136,0.45); background: rgba(255,255,255,0.12); color: #FDF4EE; border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;">&larr; Back</button>
+                            <div>
+                                <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #FBDEC7;">Registered Students</h2>
+                                <p style="margin: 2px 0 0; font-size: 12px; color: #E8C088;">Live spreadsheet view (passwords hidden)</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span id="adminStudentsCountBadge" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(232,192,136,0.4); color: #FBDEC7; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">0 Students</span>
+                            <a href="/api/admin/students/export" style="background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap;">Download .xlsx</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <input type="search" id="adminStudentsSearchInput" placeholder="Search name, email, phone, or User ID..." style="flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13px; outline: none;">
+                    <select id="adminStudentsComboFilter" style="padding: 10px 12px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13px; font-weight: 600; outline: none;">
+                        <option value="all">All Combinations</option>
+                        <option value="Paper 1 - General Paper">Paper 1 - General Paper</option>
+                        <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + Paper 2 - Tamil</option>
+                    </select>
+                </div>
+
+                <div style="background: #FFFFFF; border: 1.5px solid #D9C3B0; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(58, 1, 13, 0.08);">
+                    <div style="overflow-x: auto; max-height: 68vh;">
+                        <table id="adminStudentsTable" style="width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; min-width: 780px;">
+                            <thead style="position: sticky; top: 0; z-index: 2; background: #F4EAE0; color: #3A010D;">
+                                <tr>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800; width: 52px; text-align: center;">#</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">User ID</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Full Name</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Email</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Mobile</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Exam Combination</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800; text-align: center;">Status</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Registered On</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminStudentsTableBody">
+                                <tr><td colspan="8" style="padding: 14px;"><div class="slogon-skeleton slogon-sk-line-lg"></div></td></tr>
+                                <tr><td colspan="8" style="padding: 14px;"><div class="slogon-skeleton slogon-sk-line-lg"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================
                  MOBILE SECTION 5: ADMIN PROFILE
             =============================================== -->
             <section id="adminProfileSection" class="admin-sub-section">
@@ -6109,7 +6229,26 @@
                         <span class="hero-brand-divider" aria-hidden="true"></span>
                         <span class="hero-brand-name">SLOGON ACADEMY</span>
                     </div>
-                    <a class="admin-guide-info-btn" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" title="Authoring Guide" aria-label="Open Authoring Guide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></a>
+                    <div style="position: relative;">
+                        <button type="button" class="admin-guide-info-btn admin-header-menu-btn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" title="Menu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="5" r="2"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <circle cx="12" cy="19" r="2"/>
+                            </svg>
+                        </button>
+                        <div class="admin-header-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 175px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 14px; box-shadow: 0 14px 32px rgba(58, 1, 13, 0.22); padding: 6px; z-index: 2000;">
+                            <button type="button" class="admin-menu-students-btn" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: none; background: transparent; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Students</span>
+                            </button>
+                            <div style="height: 1px; background: rgba(120, 25, 49, 0.1); margin: 3px 6px;"></div>
+                            <a href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #3A010D; font-size: 13px; font-weight: 700; text-decoration: none; box-sizing: border-box;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#781931" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></svg>
+                                <span>Help</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="mobile-profile-hero">
@@ -6755,6 +6894,6 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261202-v2"></script>
+    <script src="admin.js?v=20261202-v3"></script>
 </body>
 </html>

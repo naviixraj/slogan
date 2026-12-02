@@ -2451,6 +2451,7 @@ function initAdminMobileTabs() {
     const addQuestionSection = document.getElementById("adminAddQuestionSection");
     const ranksSection = document.getElementById("adminRanksSection");
     const profileSection = document.getElementById("adminProfileSection");
+    const studentsSection = document.getElementById("adminStudentsSection");
 
     const notesPaperView = document.getElementById("adminNotesPaperView");
     const notesListView = document.getElementById("adminNotesListView");
@@ -2474,7 +2475,146 @@ function initAdminMobileTabs() {
         if (addQuestionSection) addQuestionSection.style.display = "none";
         if (ranksSection) ranksSection.style.display = "none";
         if (profileSection) profileSection.style.display = "none";
+        if (studentsSection) studentsSection.style.display = "none";
     }
+
+    // -----------------------------------------------------
+    // 3-DOTS MENU (STUDENTS + HELP) & ONLINE EXCEL SHEET
+    // -----------------------------------------------------
+    let cachedRegisteredStudents = [];
+
+    function escStudentHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function renderAdminStudentsTable() {
+        const tbody = document.getElementById("adminStudentsTableBody");
+        const countBadge = document.getElementById("adminStudentsCountBadge");
+        const searchEl = document.getElementById("adminStudentsSearchInput");
+        const comboEl = document.getElementById("adminStudentsComboFilter");
+        if (!tbody) return;
+
+        const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
+        const combo = comboEl ? comboEl.value : "all";
+
+        const filtered = cachedRegisteredStudents.filter(s => {
+            if (combo !== "all" && String(s.examCombination || "").toLowerCase() !== combo.toLowerCase()) {
+                return false;
+            }
+            if (!q) return true;
+            return (
+                String(s.userId || "").toLowerCase().includes(q) ||
+                String(s.name || "").toLowerCase().includes(q) ||
+                String(s.email || "").toLowerCase().includes(q) ||
+                String(s.phone || "").toLowerCase().includes(q)
+            );
+        });
+
+        if (countBadge) {
+            countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? "Student" : "Students"}`;
+        }
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="padding: 24px; text-align: center; color: #6E4A4E; font-weight: 600;">No registered students found.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtered.map((s, idx) => {
+            const bg = idx % 2 === 0 ? "#FFFFFF" : "#FCF8F4";
+            const statusPill = s.active
+                ? '<span style="background:#DCFCE7;color:#166534;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">Active</span>'
+                : '<span style="background:#FEE2E2;color:#991B1B;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;">Inactive</span>';
+            const dateStr = s.createdAt ? new Date(s.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+            return `<tr style="background:${bg};">
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;text-align:center;font-weight:700;color:#6E4A4E;">${idx + 1}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;font-weight:700;color:#3A010D;white-space:nowrap;">${escStudentHtml(s.userId)}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;font-weight:600;color:#2E1416;white-space:nowrap;">${escStudentHtml(s.name)}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#2E1416;">${escStudentHtml(s.email || "—")}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#2E1416;white-space:nowrap;">${escStudentHtml(s.phone || "—")}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#5B1024;font-weight:600;white-space:nowrap;">${escStudentHtml(s.examCombination || "—")}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;text-align:center;">${statusPill}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#6E4A4E;white-space:nowrap;">${escStudentHtml(dateStr)}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    async function openAdminStudentsSection() {
+        document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+        document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        setActiveAdminTab(null);
+        hideAllAdminSections();
+        if (studentsSection) studentsSection.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        const tbody = document.getElementById("adminStudentsTableBody");
+        if (tbody && cachedRegisteredStudents.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="padding:12px;"><div class="slogon-skeleton slogon-sk-line-lg"></div></td></tr><tr><td colspan="8" style="padding:12px;"><div class="slogon-skeleton slogon-sk-line-lg"></div></td></tr>';
+        }
+        try {
+            const res = await fetch("/api/admin/students", { credentials: "same-origin" });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error((data && data.message) || "Failed to load students.");
+            }
+            cachedRegisteredStudents = Array.isArray(data.students) ? data.students : [];
+            renderAdminStudentsTable();
+        } catch (err) {
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="8" style="padding:20px;text-align:center;color:#B91C1C;font-weight:600;">${escStudentHtml(err.message || "Unable to load students.")}</td></tr>`;
+            }
+        }
+    }
+
+    document.querySelectorAll(".admin-header-menu-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const wrap = btn.parentElement;
+            const dropdown = wrap ? wrap.querySelector(".admin-header-dropdown") : null;
+            if (!dropdown) return;
+            const willOpen = dropdown.style.display !== "block";
+            document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+            document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+            dropdown.style.display = willOpen ? "block" : "none";
+            btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest(".admin-header-dropdown") && !e.target.closest(".admin-header-menu-btn")) {
+            document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+            document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+        }
+    });
+
+    document.querySelectorAll(".admin-menu-students-btn").forEach(btn => {
+        btn.addEventListener("click", openAdminStudentsSection);
+    });
+
+    const desktopStudentsNav = document.getElementById("desktopStudentsNav");
+    if (desktopStudentsNav) {
+        desktopStudentsNav.addEventListener("click", openAdminStudentsSection);
+    }
+
+    const adminStudentsBackBtn = document.getElementById("adminStudentsBackBtn");
+    if (adminStudentsBackBtn) {
+        adminStudentsBackBtn.addEventListener("click", () => {
+            if (tabHomeBtn) tabHomeBtn.click();
+            else {
+                hideAllAdminSections();
+                if (examSection) examSection.style.display = "block";
+            }
+        });
+    }
+
+    const adminStudentsSearchInput = document.getElementById("adminStudentsSearchInput");
+    const adminStudentsComboFilter = document.getElementById("adminStudentsComboFilter");
+    if (adminStudentsSearchInput) adminStudentsSearchInput.addEventListener("input", renderAdminStudentsTable);
+    if (adminStudentsComboFilter) adminStudentsComboFilter.addEventListener("change", renderAdminStudentsTable);
 
     if (tabHomeBtn) {
         tabHomeBtn.addEventListener("click", () => {
