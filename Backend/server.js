@@ -2334,6 +2334,44 @@ function invalidateQuestionSetsCache() {
     cachedQuestionSetsAt = 0;
 }
 
+// List all registered students (Admin only, never exposes password hashes)
+app.get("/api/admin/students", requireAdmin, async (req, res) => {
+    try {
+        const students = await unifiedDb.listRegisteredStudents();
+        return res.json({ success: true, total: students.length, students });
+    } catch (error) {
+        console.error("Admin fetch students error:", error);
+        return res.status(500).json({ success: false, message: "Failed to load registered students." });
+    }
+});
+
+// Export registered students as an Excel (.xlsx) spreadsheet
+app.get("/api/admin/students/export", requireAdmin, async (req, res) => {
+    try {
+        const students = await unifiedDb.listRegisteredStudents();
+        const sheetRows = students.map((s, idx) => ({
+            "S.No": idx + 1,
+            "User ID": s.userId || "",
+            "Full Name": s.name || "",
+            "Email": s.email || "",
+            "Mobile Number": s.phone || "",
+            "Exam Combination": s.examCombination || "",
+            "Status": s.active ? "Active" : "Inactive",
+            "Registered On": s.createdAt ? new Date(s.createdAt).toLocaleString("en-IN") : ""
+        }));
+        const wb = xlsx.utils.book_new();
+        const ws = xlsx.utils.json_to_sheet(sheetRows);
+        xlsx.utils.book_append_sheet(wb, ws, "Students");
+        const buf = xlsx.write(wb, { type: "buffer", bookType: "xlsx" });
+        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        res.setHeader("Content-Disposition", 'attachment; filename="slogon-registered-students.xlsx"');
+        return res.send(buf);
+    } catch (error) {
+        console.error("Admin export students error:", error);
+        return res.status(500).json({ success: false, message: "Failed to export students spreadsheet." });
+    }
+});
+
 // Get all Question Sets
 app.get("/api/admin/sets", requireAdmin, async (req, res) => {
     try {

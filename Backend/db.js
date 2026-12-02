@@ -710,6 +710,42 @@ async function updateCandidatePassword(userId, passwordHash) {
     }
 }
 
+async function listRegisteredStudents() {
+    let rows = [];
+    if (isSupabase) {
+        const hasPhone = await checkSupabaseHasPhone();
+        const hasCombo = await checkSupabaseHasExamCombo();
+        const cols = ["id", "user_id", "candidate_name", "email", "role", "active", "created_at"];
+        if (hasPhone) cols.push("phone");
+        if (hasCombo) cols.push("exam_combination");
+        const { data, error } = await supabase
+            .from("candidates")
+            .select(cols.join(", "))
+            .order("id", { ascending: false });
+        if (error) throw new Error(error.message);
+        rows = data || [];
+    } else {
+        rows = sqliteDb.prepare(`
+            SELECT id, user_id, candidate_name, email, phone, exam_combination, role, active, created_at
+            FROM candidates
+            ORDER BY id DESC
+        `).all() || [];
+    }
+    return rows
+        .map(normalizeCandidate)
+        .filter(r => r && String(r.role || "Student").toLowerCase() !== "admin")
+        .map((r, idx) => ({
+            sno: idx + 1,
+            userId: r.user_id,
+            name: r.candidate_name,
+            email: r.email || "",
+            phone: r.phone || "",
+            examCombination: r.examCombination || "Paper 1 - General Paper",
+            active: Number(r.active) === 1,
+            createdAt: r.created_at || null
+        }));
+}
+
 module.exports = {
     isSupabase,
     supabase,
@@ -717,6 +753,7 @@ module.exports = {
     findCandidateByEmail,
     createCandidate,
     updateCandidatePassword,
+    listRegisteredStudents,
     listQuestionSets,
     getQuestionSetById,
     createQuestionSet,
