@@ -19,6 +19,15 @@ const xlsx = require("xlsx");
 const mammoth = require("mammoth");
 const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 
+function escapeHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
 const s3Configured = Boolean(
     process.env.S3_BUCKET &&
     process.env.S3_ACCESS_KEY_ID &&
@@ -2763,11 +2772,6 @@ app.get("/api/notes/:id/view", async (req, res) => {
 
         const ext = String(payload.fileType || "").toLowerCase();
         const mime = String(payload.fileMime || "").toLowerCase();
-        const escapeHtml = (str) => String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
 
         const wrapViewOnlyHtml = (bodyHtml, extraStyles = "", extraHead = "") => `<!DOCTYPE html>
 <html lang="en">
