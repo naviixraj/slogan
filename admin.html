@@ -5139,28 +5139,29 @@
         }
 
         .admin-card-icon-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            border: 1px solid rgba(226, 184, 135, 0.65);
-            background: #FAF2EA;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
             color: #5B1024;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.15s ease, transform 0.15s ease;
+            transition: opacity 0.15s ease, transform 0.15s ease;
         }
 
         .admin-card-icon-btn:hover {
-            background: #F3E2CE;
+            opacity: 0.8;
             transform: translateY(-1px);
         }
 
         .admin-card-icon-btn.is-delete {
             color: #991B1B;
-            border-color: rgba(220, 38, 38, 0.28);
-            background: #FEF2F2;
+            border: none;
+            background: transparent;
         }
 
         .carousel-controls-row {
