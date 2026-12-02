@@ -5590,7 +5590,9 @@
                             <span class="carousel-count-pill" id="availableCountBadge">0 EXAMS</span>
                         </div>
 
-                        <div class="exam-carousel-track" id="availableCarouselTrack"></div>
+                        <div class="exam-carousel-track" id="availableCarouselTrack">
+                            <div class="slogon-skeleton-card" style="min-width:100%;"><div class="slogon-skeleton slogon-sk-title"></div><div class="slogon-skeleton slogon-sk-sub"></div><div class="slogon-skeleton slogon-sk-meta"></div><div class="slogon-skeleton slogon-sk-btn"></div></div>
+                        </div>
 
                         <div class="carousel-controls-row" id="availableCarouselControls">
                             <button type="button" class="carousel-arrow-btn" id="availablePrevBtn" aria-label="Previous available exam">
@@ -5636,11 +5638,7 @@
 
                     <div id="emptySetsState" style="display: none; background: rgba(255,255,255,0.88); border: 1.5px dashed #E2B887; border-radius: 18px; padding: 32px 18px; text-align: center; color: #6E4A4E; font-size: 13px; font-weight: 600;">No question sets match your search. Tap Add Q below to upload one.</div>
 
-                    <div class="test-grid" id="testGrid">
-                        <div class="slogon-skeleton-card"><div class="slogon-skeleton slogon-sk-title"></div><div class="slogon-skeleton slogon-sk-sub"></div><div class="slogon-skeleton slogon-sk-meta"></div><div class="slogon-skeleton slogon-sk-btn"></div></div>
-                        <div class="slogon-skeleton-card"><div class="slogon-skeleton slogon-sk-title"></div><div class="slogon-skeleton slogon-sk-sub"></div><div class="slogon-skeleton slogon-sk-meta"></div><div class="slogon-skeleton slogon-sk-btn"></div></div>
-                        <div class="slogon-skeleton-card"><div class="slogon-skeleton slogon-sk-title"></div><div class="slogon-skeleton slogon-sk-sub"></div><div class="slogon-skeleton slogon-sk-meta"></div><div class="slogon-skeleton slogon-sk-btn"></div></div>
-                    </div>
+                    <div class="test-grid" id="testGrid" style="display: none;"></div>
                 </div>
 
                     <!-- VIEW 2: SPLIT QUESTIONS INSPECTOR (CLICKED SET) -->
@@ -6757,6 +6755,6 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261201-loader7"></script>
+    <script src="admin.js?v=20261202-v2"></script>
 </body>
 </html>

@@ -1543,9 +1543,11 @@ async function fetchSets() {
         } catch (e) {}
     }
 
-    if ((!activeSets || activeSets.length === 0) && window.SLOGONLoader && typeof testGrid !== "undefined" && testGrid) {
-        testGrid.style.display = "grid";
-        testGrid.innerHTML = window.SLOGONLoader.skeletons("card", 3);
+    if ((!activeSets || activeSets.length === 0) && window.SLOGONLoader) {
+        const trackEl = document.getElementById("availableCarouselTrack");
+        if (trackEl && trackEl.children.length === 0) {
+            trackEl.innerHTML = window.SLOGONLoader.skeletons("card", 1);
+        }
     }
 
     try {
