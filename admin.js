@@ -2613,8 +2613,38 @@ function initAdminMobileTabs() {
 
     const adminStudentsSearchInput = document.getElementById("adminStudentsSearchInput");
     const adminStudentsComboFilter = document.getElementById("adminStudentsComboFilter");
+    const adminStudentsFilterBtn = document.getElementById("adminStudentsFilterBtn");
+    const adminStudentsComboMenu = document.getElementById("adminStudentsComboMenu");
     if (adminStudentsSearchInput) adminStudentsSearchInput.addEventListener("input", renderAdminStudentsTable);
     if (adminStudentsComboFilter) adminStudentsComboFilter.addEventListener("change", renderAdminStudentsTable);
+    if (adminStudentsFilterBtn && adminStudentsComboMenu) {
+        adminStudentsFilterBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = adminStudentsComboMenu.style.display !== "block";
+            adminStudentsComboMenu.style.display = open ? "block" : "none";
+            adminStudentsFilterBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        adminStudentsComboMenu.querySelectorAll(".student-combo-opt").forEach(optBtn => {
+            optBtn.addEventListener("click", () => {
+                const val = optBtn.getAttribute("data-combo") || "all";
+                if (adminStudentsComboFilter) adminStudentsComboFilter.value = val;
+                adminStudentsComboMenu.querySelectorAll(".student-combo-opt").forEach(b => {
+                    const active = b === optBtn;
+                    b.style.background = active ? "#FAF0E6" : "transparent";
+                    b.style.fontWeight = active ? "700" : "600";
+                });
+                adminStudentsComboMenu.style.display = "none";
+                adminStudentsFilterBtn.setAttribute("aria-expanded", "false");
+                renderAdminStudentsTable();
+            });
+        });
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("#adminStudentsComboMenu") && !e.target.closest("#adminStudentsFilterBtn")) {
+                adminStudentsComboMenu.style.display = "none";
+                adminStudentsFilterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+    }
 
     if (tabHomeBtn) {
         tabHomeBtn.addEventListener("click", () => {

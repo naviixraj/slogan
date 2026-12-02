@@ -6170,29 +6170,32 @@
                  REGISTERED STUDENTS ONLINE EXCEL SHEET
             =============================================== -->
             <section id="adminStudentsSection" style="display: none;">
-                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 18px 18px 16px; color: #FDF4EE; margin-bottom: 14px; border: 1px solid rgba(232, 192, 136, 0.35);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <button type="button" id="adminStudentsBackBtn" style="border: 1px solid rgba(232,192,136,0.45); background: rgba(255,255,255,0.12); color: #FDF4EE; border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;">&larr; Back</button>
-                            <div>
-                                <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #FBDEC7;">Registered Students</h2>
-                                <p style="margin: 2px 0 0; font-size: 12px; color: #E8C088;">Live spreadsheet view (passwords hidden)</p>
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 14px 16px; color: #FDF4EE; margin-bottom: 12px; border: 1px solid rgba(232, 192, 136, 0.35);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                            <button type="button" id="adminStudentsBackBtn" aria-label="Back" title="Back" style="width: 34px; height: 34px; padding: 0; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(232,192,136,0.45); background: rgba(255,255,255,0.12); color: #FDF4EE; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                            </button>
+                            <div style="min-width: 0;">
+                                <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 18px; color: #FBDEC7; line-height: 1.2;">Registered Students</h2>
+                                <span id="adminStudentsCountBadge" style="display: inline-block; margin-top: 4px; background: rgba(255,255,255,0.12); border: 1px solid rgba(232,192,136,0.35); color: #FBDEC7; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; line-height: 1.3;">0 Students</span>
                             </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span id="adminStudentsCountBadge" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(232,192,136,0.4); color: #FBDEC7; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">0 Students</span>
-                            <a href="/api/admin/students/export" style="background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap;">Download .xlsx</a>
-                        </div>
+                        <a href="/api/admin/students/export" style="margin-left: auto; flex-shrink: 0; background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; padding: 7px 11px; border-radius: 10px; font-size: 11.5px; font-weight: 800; text-decoration: none; white-space: nowrap;">Download .xlsx</a>
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-                    <input type="search" id="adminStudentsSearchInput" placeholder="Search name, email, phone, or User ID..." style="flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13px; outline: none;">
-                    <select id="adminStudentsComboFilter" style="padding: 10px 12px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13px; font-weight: 600; outline: none;">
-                        <option value="all">All Combinations</option>
-                        <option value="Paper 1 - General Paper">Paper 1 - General Paper</option>
-                        <option value="Paper 1 + Paper 2 - Tamil">Paper 1 + Paper 2 - Tamil</option>
-                    </select>
+                <div style="position: relative; margin-bottom: 12px;">
+                    <input type="search" id="adminStudentsSearchInput" placeholder="Search name, email, phone, or User ID..." style="width: 100%; box-sizing: border-box; padding: 10px 42px 10px 14px; border-radius: 12px; border: 1.5px solid #E2B887; background: #FFFFFF; color: #2E1416; font-size: 13px; outline: none;">
+                    <button type="button" id="adminStudentsFilterBtn" aria-label="Filter exam combination" aria-expanded="false" title="Filter combination" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: none; background: transparent; color: #5B1024; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <input type="hidden" id="adminStudentsComboFilter" value="all">
+                    <div id="adminStudentsComboMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 12px; box-shadow: 0 12px 28px rgba(58, 1, 13, 0.16); padding: 6px; z-index: 50;">
+                        <button type="button" class="student-combo-opt" data-combo="all" style="width: 100%; text-align: left; padding: 9px 12px; border: none; background: #FAF0E6; color: #3A010D; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;">All Combinations</button>
+                        <button type="button" class="student-combo-opt" data-combo="Paper 1 - General Paper" style="width: 100%; text-align: left; padding: 9px 12px; border: none; background: transparent; color: #3A010D; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Paper 1 - General Paper</button>
+                        <button type="button" class="student-combo-opt" data-combo="Paper 1 + Paper 2 - Tamil" style="width: 100%; text-align: left; padding: 9px 12px; border: none; background: transparent; color: #3A010D; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;">Paper 1 + Paper 2 - Tamil</button>
+                    </div>
                 </div>
 
                 <div style="background: #FFFFFF; border: 1.5px solid #D9C3B0; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(58, 1, 13, 0.08);">
@@ -6894,6 +6897,6 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261202-v3"></script>
+    <script src="admin.js?v=20261202-v4"></script>
 </body>
 </html>
