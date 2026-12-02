@@ -12,6 +12,15 @@ const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
+const webpush = require("web-push");
+
+if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+    webpush.setVapidDetails(
+        process.env.VAPID_SUBJECT || "mailto:contactslogoneducation@gmail.com",
+        process.env.VAPID_PUBLIC_KEY.trim(),
+        process.env.VAPID_PRIVATE_KEY.trim()
+    );
+}
 
 const unifiedDb = require("./db");
 const multer = require("multer");
@@ -2302,6 +2311,84 @@ async function getNextUniqueSetId() {
     }
 }
 
+const activePushDispatches = new Set();
+
+async function dispatchExamUnlockPushNotifications(setRow) {
+    if (!setRow || !setRow.id) return;
+    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return;
+    const setId = String(setRow.id).trim();
+    if (activePushDispatches.has(setId)) return;
+    activePushDispatches.add(setId);
+
+    try {
+        const subscribers = await unifiedDb.getPushAlertSubscribers(setId);
+        if (!subscribers || subscribers.length === 0) return;
+
+        const payload = JSON.stringify({
+            title: "Exam Unlocked — SLOGON ACADEMY",
+            body: `${setRow.title || setId} is now live! Tap to start your examination.`,
+            url: "/tests",
+            tag: `slogon-unlock-${setId}`
+        });
+
+        await Promise.allSettled(
+            subscribers.map((sub) =>
+                webpush.sendNotification(
+                    { endpoint: sub.endpoint, keys: sub.keys },
+                    payload
+                ).catch((err) => {
+                    if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+                        return unifiedDb.removePushAlertSubscriber(setId, sub.endpoint);
+                    }
+                    console.warn("Push notification send failed:", err && err.message);
+                })
+            )
+        );
+        await unifiedDb.clearPushAlertSubscribers(setId);
+    } catch (err) {
+        console.warn("Dispatch push alerts error:", err && err.message);
+    } finally {
+        activePushDispatches.delete(setId);
+    }
+}
+
+app.get("/api/push/vapid-public-key", (req, res) => {
+    const publicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
+    return res.json({
+        success: true,
+        configured: Boolean(publicKey && process.env.VAPID_PRIVATE_KEY),
+        publicKey
+    });
+});
+
+app.post("/api/push/subscribe", async (req, res) => {
+    try {
+        const { setId, subscription } = req.body || {};
+        if (!setId || !subscription || !subscription.endpoint) {
+            return res.status(400).json({ success: false, message: "Missing setId or push subscription." });
+        }
+        const userId = (req.session && req.session.candidate && req.session.candidate.userId) || "";
+        await unifiedDb.savePushAlertSubscriber(setId, subscription, userId);
+        return res.json({ success: true, message: "Mobile push alert enabled." });
+    } catch (error) {
+        console.error("Push subscribe error:", error);
+        return res.status(500).json({ success: false, message: "Failed to save mobile push alert." });
+    }
+});
+
+app.post("/api/push/unsubscribe", async (req, res) => {
+    try {
+        const { setId, endpoint } = req.body || {};
+        if (!setId || !endpoint) {
+            return res.status(400).json({ success: false, message: "Missing setId or endpoint." });
+        }
+        await unifiedDb.removePushAlertSubscriber(setId, endpoint);
+        return res.json({ success: true, message: "Mobile push alert removed." });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: "Failed to remove mobile push alert." });
+    }
+});
+
 function resolveScheduledSetStatus(setRow) {
     if (!setRow) return setRow;
     const rawStatus = String(setRow.status || "available");
@@ -2311,6 +2398,7 @@ function resolveScheduledSetStatus(setRow) {
     const releaseAt = rawStatus.slice("scheduled:".length).trim();
     const releaseMs = Date.parse(releaseAt);
     if (!Number.isNaN(releaseMs) && Date.now() >= releaseMs) {
+        dispatchExamUnlockPushNotifications(setRow).catch(() => {});
         return { ...setRow, status: "available", releaseAt };
     }
     return { ...setRow, status: "coming", releaseAt };
@@ -2468,6 +2556,10 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
             questionsJson: questions
         });
         invalidateQuestionSetsCache();
+
+        if (initialStatus === "available") {
+            dispatchExamUnlockPushNotifications({ id: setId, title: title.trim() }).catch(() => {});
+        }
 
         return res.json({
             success: true,

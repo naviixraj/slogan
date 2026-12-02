@@ -499,18 +499,24 @@ function renderTests() {
         };
         updateAlertLabel();
 
-        alertBtn.addEventListener("click", () => {
+        alertBtn.addEventListener("click", async () => {
             const current = getStoredAlerts();
             const idStr = String(test.id);
             if (current.includes(idStr)) {
                 localStorage.setItem("slogonUpcomingAlerts", JSON.stringify(current.filter(x => x !== idStr)));
                 isAlerted = false;
+                updateAlertLabel();
+                unsubscribePushAlert(idStr).catch(() => {});
             } else {
                 current.push(idStr);
                 localStorage.setItem("slogonUpcomingAlerts", JSON.stringify(current));
                 isAlerted = true;
+                updateAlertLabel();
+                const pushResult = await registerAndSubscribePushAlert(idStr);
+                if (pushResult && pushResult.reason === "denied") {
+                    alert("Browser notifications are blocked on this device. Please allow Notifications in browser settings to receive phone alerts.");
+                }
             }
-            updateAlertLabel();
         });
 
         footer.appendChild(alertBtn);
@@ -3072,4 +3078,73 @@ function initMobileSplitIntro() {
 }
 
 initMobileSplitIntro();
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+async function registerAndSubscribePushAlert(setId) {
+    try {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+            return { ok: false, reason: "unsupported" };
+        }
+        const permission = Notification.permission === "granted"
+            ? "granted"
+            : await Notification.requestPermission();
+        if (permission !== "granted") {
+            return { ok: false, reason: "denied" };
+        }
+
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+
+        const keyRes = await fetch("/api/push/vapid-public-key", { credentials: "same-origin" });
+        const keyData = await keyRes.json();
+        if (!keyData || !keyData.configured || !keyData.publicKey) {
+            return { ok: false, reason: "unconfigured" };
+        }
+
+        let subscription = await reg.pushManager.getSubscription();
+        if (!subscription) {
+            subscription = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+            });
+        }
+
+        await fetch("/api/push/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ setId, subscription: subscription.toJSON() })
+        });
+        return { ok: true };
+    } catch (err) {
+        console.warn("Web Push subscribe skipped:", err && err.message);
+        return { ok: false, reason: "error" };
+    }
+}
+
+async function unsubscribePushAlert(setId) {
+    try {
+        if (!("serviceWorker" in navigator)) return;
+        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        if (!reg) return;
+        const sub = await reg.pushManager.getSubscription();
+        if (!sub) return;
+        await fetch("/api/push/unsubscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ setId, endpoint: sub.endpoint })
+        });
+    } catch (_) {}
+}
 

@@ -270,12 +270,15 @@ async function listQuestionSets() {
             .select("id, title, subject, file_name, file_type, questions_count, duration, status, created_at")
             .order("id", { ascending: true });
         if (error) console.error("Supabase listQuestionSets error:", error.message);
-        return (data || []).filter(row => !String(row.id || "").toUpperCase().startsWith("NOTE_"));
+        return (data || []).filter(row => {
+            const upperId = String(row.id || "").toUpperCase();
+            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_");
+        });
     } else {
         return sqliteDb.prepare(`
             SELECT id, title, subject, file_name, file_type, questions_count, duration, status, created_at
             FROM question_sets
-            WHERE UPPER(id) NOT LIKE 'NOTE_%'
+            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%'
             ORDER BY id ASC
         `).all() || [];
     }
@@ -746,6 +749,69 @@ async function listRegisteredStudents() {
         }));
 }
 
+async function getPushAlertSubscribers(setId) {
+    const pushId = `PUSH_${String(setId || "").trim()}`;
+    const row = await getQuestionSetById(pushId);
+    if (!row || !row.questions_json) return [];
+    try {
+        const parsed = typeof row.questions_json === "string"
+            ? JSON.parse(row.questions_json)
+            : row.questions_json;
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+async function savePushAlertSubscriber(setId, subscription, userId = "") {
+    const cleanSetId = String(setId || "").trim();
+    if (!cleanSetId || !subscription || !subscription.endpoint) return [];
+    const pushId = `PUSH_${cleanSetId}`;
+    const existing = await getPushAlertSubscribers(cleanSetId);
+    const filtered = existing.filter(item => item && item.endpoint !== subscription.endpoint);
+    filtered.push({
+        endpoint: subscription.endpoint,
+        keys: subscription.keys || {},
+        userId: String(userId || ""),
+        subscribedAt: new Date().toISOString()
+    });
+    const row = await getQuestionSetById(pushId);
+    if (row) {
+        await updateQuestionSetQuestions(pushId, filtered, filtered.length);
+    } else {
+        await createQuestionSet({
+            id: pushId,
+            title: `Push Alerts for ${cleanSetId}`,
+            subject: "Push",
+            fileName: "push.json",
+            fileType: "json",
+            questionsCount: filtered.length,
+            duration: 0,
+            status: "internal:push",
+            questionsJson: filtered
+        });
+    }
+    return filtered;
+}
+
+async function removePushAlertSubscriber(setId, endpoint) {
+    const cleanSetId = String(setId || "").trim();
+    if (!cleanSetId || !endpoint) return;
+    const pushId = `PUSH_${cleanSetId}`;
+    const existing = await getPushAlertSubscribers(cleanSetId);
+    const remaining = existing.filter(item => item && item.endpoint !== endpoint);
+    if (remaining.length === 0) {
+        await deleteQuestionSet(pushId).catch(() => {});
+    } else {
+        await updateQuestionSetQuestions(pushId, remaining, remaining.length);
+    }
+}
+
+async function clearPushAlertSubscribers(setId) {
+    const pushId = `PUSH_${String(setId || "").trim()}`;
+    await deleteQuestionSet(pushId).catch(() => {});
+}
+
 module.exports = {
     isSupabase,
     supabase,
@@ -764,6 +830,10 @@ module.exports = {
     getStudyNoteById,
     createStudyNote,
     deleteStudyNote,
+    getPushAlertSubscribers,
+    savePushAlertSubscriber,
+    removePushAlertSubscriber,
+    clearPushAlertSubscribers,
     getSession,
     setSession,
     destroySession,
