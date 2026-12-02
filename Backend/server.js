@@ -14,6 +14,7 @@ const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
 let webpush = null;
 let webpushConfigured = false;
+let webpushInitError = "";
 try {
     webpush = require("web-push");
     if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
@@ -23,9 +24,12 @@ try {
             process.env.VAPID_PRIVATE_KEY.trim()
         );
         webpushConfigured = true;
+    } else {
+        webpushInitError = `missing_env(pub=${Boolean(process.env.VAPID_PUBLIC_KEY)},priv=${Boolean(process.env.VAPID_PRIVATE_KEY)})`;
     }
 } catch (pushInitErr) {
-    console.warn("WebPush initialization skipped:", pushInitErr && pushInitErr.message);
+    webpushInitError = (pushInitErr && pushInitErr.message) || "init_error";
+    console.warn("WebPush initialization skipped:", webpushInitError);
 }
 
 const unifiedDb = require("./db");
@@ -2363,7 +2367,8 @@ app.get("/api/push/vapid-public-key", (req, res) => {
     return res.json({
         success: true,
         configured: Boolean(webpushConfigured && publicKey),
-        publicKey
+        publicKey,
+        ...(webpushConfigured ? {} : { reason: webpushInitError || "unknown" })
     });
 });
 
