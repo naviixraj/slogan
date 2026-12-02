@@ -742,6 +742,111 @@ if (loginForm) {
 // REGISTRATION FORM SUBMISSION
 // -------------------------------------------------------------
 
+const regEmailError = document.getElementById("regEmailError");
+const regOtpGroup = document.getElementById("regOtpGroup");
+const regOtpInput = document.getElementById("regOtpInput");
+const sendRegOtpBtn = document.getElementById("sendRegOtpBtn");
+const regOtpHint = document.getElementById("regOtpHint");
+let regOtpToken = "";
+let regOtpCooldownTimer = null;
+
+function isValidRegisterEmail(email) {
+    const clean = String(email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(clean)) return false;
+    const domain = clean.split("@")[1] || "";
+    const typoDomains = ["gmial.com", "gmal.com", "gamil.com", "gnail.com", "yaho.com", "yahooo.com", "outlok.com", "hotmal.com"];
+    return !typoDomains.includes(domain);
+}
+
+function updateInlineRegEmailError() {
+    if (!regEmail || !regEmailError) return true;
+    const val = regEmail.value.trim();
+    if (!val) {
+        regEmailError.style.display = "none";
+        return false;
+    }
+    const ok = isValidRegisterEmail(val);
+    regEmailError.style.display = ok ? "none" : "block";
+    return ok;
+}
+
+if (regEmail) {
+    regEmail.addEventListener("input", () => {
+        regOtpToken = "";
+        if (regOtpHint) regOtpHint.style.display = "none";
+        if (regEmailError && regEmailError.style.display === "block") {
+            updateInlineRegEmailError();
+        }
+    });
+    regEmail.addEventListener("blur", updateInlineRegEmailError);
+}
+
+if (sendRegOtpBtn) {
+    sendRegOtpBtn.addEventListener("click", async () => {
+        const email = regEmail ? regEmail.value.trim().toLowerCase() : "";
+        const candidateName = regName ? regName.value.trim() : "";
+        if (!isValidRegisterEmail(email)) {
+            if (regEmailError) regEmailError.style.display = "block";
+            if (regEmail) regEmail.focus({ preventScroll: true });
+            return;
+        }
+        if (regEmailError) regEmailError.style.display = "none";
+        if (regMessage) { regMessage.textContent = ""; regMessage.style.color = ""; }
+
+        sendRegOtpBtn.disabled = true;
+        sendRegOtpBtn.textContent = "Sending...";
+        try {
+            const res = await fetch("/api/register/send-otp", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify({ email, candidateName })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                if (data && data.smtpNotConfigured) {
+                    if (regOtpGroup) regOtpGroup.style.display = "none";
+                    if (regMessage) {
+                        regMessage.style.color = "#D97706";
+                        regMessage.textContent = data.message;
+                    }
+                    return;
+                }
+                throw new Error((data && data.message) || "Failed to send verification code.");
+            }
+            regOtpToken = data.otpToken || "";
+            if (regOtpHint) {
+                regOtpHint.style.display = "block";
+                regOtpHint.style.color = "#15803D";
+                regOtpHint.textContent = "✓ " + (data.message || "6-digit code sent to your email.");
+            }
+            if (regOtpInput) regOtpInput.focus({ preventScroll: true });
+
+            let secs = 30;
+            sendRegOtpBtn.textContent = `Resend (${secs}s)`;
+            if (regOtpCooldownTimer) clearInterval(regOtpCooldownTimer);
+            regOtpCooldownTimer = setInterval(() => {
+                secs--;
+                if (secs <= 0) {
+                    clearInterval(regOtpCooldownTimer);
+                    sendRegOtpBtn.disabled = false;
+                    sendRegOtpBtn.textContent = "Resend OTP";
+                } else {
+                    sendRegOtpBtn.textContent = `Resend (${secs}s)`;
+                }
+            }, 1000);
+        } catch (err) {
+            if (regOtpHint) {
+                regOtpHint.style.display = "block";
+                regOtpHint.style.color = "#DC2626";
+                regOtpHint.textContent = err.message || "Unable to send OTP.";
+            }
+            sendRegOtpBtn.disabled = false;
+            sendRegOtpBtn.textContent = "Send OTP";
+        }
+    });
+}
+
 if (registerForm) {
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -768,8 +873,8 @@ if (registerForm) {
             return;
         }
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!email || !emailRegex.test(email)) {
+        if (!isValidRegisterEmail(email)) {
+            if (regEmailError) regEmailError.style.display = "block";
             if (regMessage) {
                 regMessage.style.color = "#DC2626";
                 regMessage.textContent = "Please enter a valid email address.";
@@ -777,6 +882,7 @@ if (registerForm) {
             if (regEmail) regEmail.focus({ preventScroll: true });
             return;
         }
+        if (regEmailError) regEmailError.style.display = "none";
 
         const cleanPhone = phone.replace(/[\s\-\(\)]/g, "");
         if (!phone || cleanPhone.length < 10) {
@@ -863,7 +969,9 @@ if (registerForm) {
                     examCombination,
                     userId: finalUserId,
                     password: finalPassword,
-                    confirmPassword: finalConfirm
+                    confirmPassword: finalConfirm,
+                    otp: regOtpInput ? regOtpInput.value.trim() : "",
+                    otpToken: regOtpToken
                 })
             });
 
