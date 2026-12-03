@@ -1038,11 +1038,51 @@ function validateGoogleClaims(payload, expectedClientId) {
     return true;
 }
 
-// Helper: cryptographically verify Google ID token via Google's tokeninfo endpoint
+let cachedGoogleJwks = null;
+let cachedGoogleJwksAt = 0;
+
+async function getGoogleJwksKeys(forceRefresh = false) {
+    if (!forceRefresh && cachedGoogleJwks && Date.now() - cachedGoogleJwksAt < 3600000) {
+        return cachedGoogleJwks;
+    }
+    const res = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+    if (!res.ok) return cachedGoogleJwks || [];
+    const data = await res.json();
+    cachedGoogleJwks = Array.isArray(data.keys) ? data.keys : [];
+    cachedGoogleJwksAt = Date.now();
+    return cachedGoogleJwks;
+}
+
+// Helper: cryptographically verify Google ID token locally via cached JWKS (fast) with tokeninfo fallback
 async function verifyGoogleIdToken(token) {
     if (!token || typeof token !== "string") return null;
     const expectedClientId = process.env.GOOGLE_CLIENT_ID;
     if (!expectedClientId) return null;
+
+    try {
+        const parts = token.split(".");
+        if (parts.length === 3) {
+            const headerJson = Buffer.from(parts[0].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+            const header = JSON.parse(headerJson);
+            const payload = decodeGoogleJwtPayload(token);
+            if (header && header.alg === "RS256" && header.kid && validateGoogleClaims(payload, expectedClientId)) {
+                let keys = await getGoogleJwksKeys(false);
+                let jwk = keys.find(k => k.kid === header.kid);
+                if (!jwk) {
+                    keys = await getGoogleJwksKeys(true);
+                    jwk = keys.find(k => k.kid === header.kid);
+                }
+                if (jwk) {
+                    const pubKey = crypto.createPublicKey({ key: jwk, format: "jwk" });
+                    const sigBuf = Buffer.from(parts[2].replace(/-/g, "+").replace(/_/g, "/"), "base64");
+                    const isValid = crypto.verify("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), pubKey, sigBuf);
+                    if (isValid) return payload;
+                }
+            }
+        }
+    } catch (_) {
+        // Fall through to tokeninfo fallback
+    }
 
     try {
         const verifyRes = await fetch(
@@ -1058,6 +1098,15 @@ async function verifyGoogleIdToken(token) {
         console.error("[GOOGLE AUTH] Token verification error:", err.message);
         return null;
     }
+}
+
+async function findGoogleCandidate(googleEmail) {
+    const baseUserId = googleEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20);
+    const [byEmail, byUserId] = await Promise.all([
+        unifiedDb.findCandidateByEmail(googleEmail),
+        baseUserId ? unifiedDb.findCandidateByUserId(baseUserId) : Promise.resolve(null)
+    ]);
+    return byEmail || byUserId || null;
 }
 
 // Google OAuth Callback (Exchanges authorization code for profile)
@@ -1118,23 +1167,13 @@ app.get("/api/auth/google/callback", async (req, res) => {
 
         console.log(`[GOOGLE OAUTH] Verified account: ${googleEmail} (${googleName})`);
 
-        let candidate = await unifiedDb.findCandidateByEmail(googleEmail);
-
-        if (!candidate) {
-            const baseUserId = googleEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20);
-            candidate = await unifiedDb.findCandidateByUserId(baseUserId);
-        }
+        const candidate = await findGoogleCandidate(googleEmail);
 
         if (candidate) {
             if (candidate.active !== 1) {
                 return res.redirect("/login.html?error=account_deactivated");
             }
-            // Existing student -> Log in immediately!
-            req.session.regenerate((err) => {
-                if (err) {
-                    console.error("Session error:", err);
-                    return res.redirect("/login.html?error=session_error");
-                }
+            const saveCallbackAndRedirect = () => {
                 const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
                 req.session.candidate = {
                     id: candidate.id,
@@ -1150,7 +1189,19 @@ app.get("/api/auth/google/callback", async (req, res) => {
                     const nextUrl = candidate.role === "Admin" ? "/admin.html" : "/tests.html";
                     res.redirect(nextUrl + "?auth_token=" + Date.now());
                 });
-            });
+            };
+            const hasExistingCookie = Boolean(req.headers.cookie && req.headers.cookie.includes("slogon.sid"));
+            if (hasExistingCookie && typeof req.session.regenerate === "function") {
+                req.session.regenerate((err) => {
+                    if (err) {
+                        console.error("Session error:", err);
+                        return res.redirect("/login.html?error=session_error");
+                    }
+                    saveCallbackAndRedirect();
+                });
+            } else {
+                saveCallbackAndRedirect();
+            }
         } else {
             // New student -> Redirect to Create SLOGON Password slide!
             const regToken = generateRegistrationToken({
@@ -1192,12 +1243,7 @@ app.post("/api/auth/google", async (req, res) => {
 
         console.log(`[GOOGLE AUTH] Verified Google identity for "${googleEmail}" (${googleName})`);
 
-        let candidate = await unifiedDb.findCandidateByEmail(googleEmail);
-
-        if (!candidate) {
-            const baseUserId = googleEmail.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20);
-            candidate = await unifiedDb.findCandidateByUserId(baseUserId);
-        }
+        const candidate = await findGoogleCandidate(googleEmail);
 
         if (!candidate) {
             // New Candidate -> Return registration token so UI transitions to "Create Password"
