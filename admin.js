@@ -163,7 +163,12 @@ function setActiveNav(activeBtn) {
     [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
-    if (activeBtn) activeBtn.classList.add("active");
+    if (activeBtn) {
+        activeBtn.classList.add("active");
+        if (typeof activeBtn.blur === "function") {
+            activeBtn.blur();
+        }
+    }
 }
 
 /**
