@@ -111,7 +111,8 @@ async function loadStudentTests() {
 
     try {
         const res = await fetch("/api/student/tests", {
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
         });
         if (res.ok) {
             const data = await res.json();

@@ -1551,7 +1551,7 @@ async function fetchSets() {
     }
 
     try {
-        const res = await fetch("/api/admin/sets", { credentials: "same-origin" });
+        const res = await fetch("/api/admin/sets", { credentials: "same-origin", cache: "no-store" });
         if (res.ok) {
             const data = await res.json();
             if (data.success && Array.isArray(data.sets)) {

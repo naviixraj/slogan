@@ -2556,6 +2556,7 @@ app.get("/api/admin/students/export", requireAdmin, async (req, res) => {
 // Get all Question Sets
 app.get("/api/admin/sets", requireAdmin, async (req, res) => {
     try {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const rawSets = await getCachedQuestionSets();
         const sets = rawSets.map(resolveScheduledSetStatus);
         return res.json({ success: true, sets });
@@ -3456,7 +3457,7 @@ app.get("/api/student/tests", async (req, res) => {
     }
 
     try {
-        res.setHeader("Cache-Control", "private, max-age=15, stale-while-revalidate=60");
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const rawTests = await getCachedQuestionSets();
         const allTests = rawTests.map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
