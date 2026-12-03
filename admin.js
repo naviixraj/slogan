@@ -2556,6 +2556,7 @@ function initAdminMobileTabs() {
         document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
         setActiveAdminTab(null);
         hideAllAdminSections();
+        setActiveNav(document.getElementById("desktopStudentsNav"));
         if (studentsSection) studentsSection.style.display = "block";
         window.scrollTo({ top: 0, behavior: "smooth" });
 
