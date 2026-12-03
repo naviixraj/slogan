@@ -160,7 +160,8 @@ function setActiveNav(activeBtn) {
     const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
     const desktopNotesNav = document.getElementById("desktopNotesNav");
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
-    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, helpNav].forEach(btn => {
+    const desktopProfileNav = document.getElementById("desktopProfileNav");
+    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopProfileNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) {
@@ -711,31 +712,34 @@ function renderSets() {
             return bestIdx;
         };
 
+        const getStep = () => {
+            if (trackEl.children.length >= 2) {
+                const diff = trackEl.children[1].offsetLeft - trackEl.children[0].offsetLeft;
+                if (diff > 0) return diff;
+            }
+            return Math.max(280, Math.round(trackEl.clientWidth * 0.8));
+        };
+
         const syncControls = () => {
-            const idx = getCurrentIndex();
+            const maxScroll = Math.max(0, trackEl.scrollWidth - trackEl.clientWidth);
+            const atStart = trackEl.scrollLeft <= 2;
+            const atEnd = maxScroll <= 2 || trackEl.scrollLeft >= maxScroll - 2;
+            const idx = atEnd ? Math.max(0, items.length - 1) : getCurrentIndex();
             dots.forEach((d, i) => d.classList.toggle("active", i === idx));
-            if (prevBtn) prevBtn.disabled = idx <= 0;
-            if (nextBtn) nextBtn.disabled = idx >= items.length - 1;
+            if (prevBtn) prevBtn.disabled = atStart;
+            if (nextBtn) nextBtn.disabled = atEnd;
         };
 
         trackEl.onscroll = syncControls;
 
         if (prevBtn) {
             prevBtn.onclick = () => {
-                const idx = Math.max(0, getCurrentIndex() - 1);
-                const targetCard = trackEl.children[idx];
-                if (targetCard) {
-                    trackEl.scrollTo({ left: targetCard.offsetLeft - trackEl.offsetLeft, behavior: "smooth" });
-                }
+                trackEl.scrollBy({ left: -getStep(), behavior: "smooth" });
             };
         }
         if (nextBtn) {
             nextBtn.onclick = () => {
-                const idx = Math.min(items.length - 1, getCurrentIndex() + 1);
-                const targetCard = trackEl.children[idx];
-                if (targetCard) {
-                    trackEl.scrollTo({ left: targetCard.offsetLeft - trackEl.offsetLeft, behavior: "smooth" });
-                }
+                trackEl.scrollBy({ left: getStep(), behavior: "smooth" });
             };
         }
 
@@ -2875,6 +2879,18 @@ function initAdminMobileTabs() {
         tabProfileBtn.addEventListener("click", () => {
             setActiveAdminTab(tabProfileBtn);
             hideAllAdminSections();
+            setActiveNav(document.getElementById("desktopProfileNav"));
+            if (profileSection) profileSection.style.display = "block";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    const desktopProfileNavBtn = document.getElementById("desktopProfileNav");
+    if (desktopProfileNavBtn) {
+        desktopProfileNavBtn.addEventListener("click", () => {
+            setActiveAdminTab(tabProfileBtn);
+            hideAllAdminSections();
+            setActiveNav(desktopProfileNavBtn);
             if (profileSection) profileSection.style.display = "block";
             window.scrollTo({ top: 0, behavior: "smooth" });
         });

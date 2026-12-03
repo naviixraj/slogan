@@ -4357,18 +4357,19 @@
         }
 
         .exam-carousel-track {
-            display: flex;
-            gap: 14px;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+            overflow-x: visible;
             padding: 4px 2px 10px;
         }
 
         .exam-carousel-track::-webkit-scrollbar {
             display: none;
+        }
+
+        #examSection .carousel-controls-row {
+            display: none !important;
         }
 
         .exam-carousel-track.is-grid-mode {
