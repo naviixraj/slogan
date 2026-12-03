@@ -145,6 +145,7 @@ function hideAllAdminSections() {
     const addQuestionSectionEl = document.getElementById("adminAddQuestionSection");
     const ranksSectionEl = document.getElementById("adminRanksSection");
     const profileSectionEl = document.getElementById("adminProfileSection");
+    const studentsSectionEl = document.getElementById("adminStudentsSection");
 
     if (examSectionEl) examSectionEl.style.display = "none";
     if (helpSectionEl) helpSectionEl.style.display = "none";
@@ -152,12 +153,14 @@ function hideAllAdminSections() {
     if (addQuestionSectionEl) addQuestionSectionEl.style.display = "none";
     if (ranksSectionEl) ranksSectionEl.style.display = "none";
     if (profileSectionEl) profileSectionEl.style.display = "none";
+    if (studentsSectionEl) studentsSectionEl.style.display = "none";
 }
 
 function setActiveNav(activeBtn) {
     const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
     const desktopNotesNav = document.getElementById("desktopNotesNav");
-    [questionsNav, desktopAddQuestionNav, desktopNotesNav, helpNav].forEach(btn => {
+    const desktopStudentsNav = document.getElementById("desktopStudentsNav");
+    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) activeBtn.classList.add("active");
