@@ -2389,13 +2389,34 @@ app.get("/api/push/vapid-public-key", async (req, res) => {
 
 app.post("/api/push/subscribe", async (req, res) => {
     try {
-        const { setId, subscription } = req.body || {};
+        const { setId, subscription, setTitle } = req.body || {};
         if (!setId || !subscription || !subscription.endpoint) {
             return res.status(400).json({ success: false, message: "Missing setId or push subscription." });
         }
         const userId = (req.session && req.session.candidate && req.session.candidate.userId) || "";
         await unifiedDb.savePushAlertSubscriber(setId, subscription, userId);
-        return res.json({ success: true, message: "Mobile push alert enabled." });
+
+        let confirmationSent = false;
+        try {
+            const wp = await getWebPushClient();
+            if (wp && subscription.keys) {
+                const label = setTitle ? `"${String(setTitle).trim()}"` : "this examination";
+                await wp.sendNotification(
+                    { endpoint: subscription.endpoint, keys: subscription.keys },
+                    JSON.stringify({
+                        title: "Alert Enabled — SLOGON ACADEMY",
+                        body: `You will be notified on your phone as soon as ${label} unlocks.`,
+                        url: "/tests",
+                        tag: `slogon-confirm-${setId}`
+                    })
+                );
+                confirmationSent = true;
+            }
+        } catch (confirmErr) {
+            console.warn("Confirmation push skipped:", confirmErr && confirmErr.message);
+        }
+
+        return res.json({ success: true, confirmationSent, message: "Mobile push alert enabled." });
     } catch (error) {
         console.error("Push subscribe error:", error);
         return res.status(500).json({ success: false, message: "Failed to save mobile push alert." });

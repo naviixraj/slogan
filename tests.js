@@ -512,7 +512,7 @@ function renderTests() {
                 localStorage.setItem("slogonUpcomingAlerts", JSON.stringify(current));
                 isAlerted = true;
                 updateAlertLabel();
-                const pushResult = await registerAndSubscribePushAlert(idStr);
+                const pushResult = await registerAndSubscribePushAlert(idStr, test.title);
                 if (pushResult && pushResult.reason === "denied") {
                     alert("Browser notifications are blocked on this device. Please allow Notifications in browser settings to receive phone alerts.");
                 }
@@ -3090,7 +3090,7 @@ function urlBase64ToUint8Array(base64String) {
     return outputArray;
 }
 
-async function registerAndSubscribePushAlert(setId) {
+async function registerAndSubscribePushAlert(setId, setTitle = "") {
     try {
         if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
             return { ok: false, reason: "unsupported" };
@@ -3123,7 +3123,7 @@ async function registerAndSubscribePushAlert(setId) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
-            body: JSON.stringify({ setId, subscription: subscription.toJSON() })
+            body: JSON.stringify({ setId, setTitle, subscription: subscription.toJSON() })
         });
         return { ok: true };
     } catch (err) {
