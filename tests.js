@@ -1007,7 +1007,7 @@ async function prefetchAllNotes(force = false) {
         } catch (e) {}
     }
     try {
-        const res = await fetch("/api/notes");
+        const res = await fetch("/api/notes", { cache: "no-store" });
         const data = await res.json();
         if (data && data.success && Array.isArray(data.notes)) {
             allPublishedNotesCache = data.notes;

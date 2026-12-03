@@ -16,6 +16,8 @@ function redirectStudentToPortal(reqPage, allowed, fallbackPage) {
     const targetPage = cleanTarget && cleanTarget !== "admin" && (allowed.includes(cleanTarget) || allowed.includes(reqPage))
         ? cleanTarget
         : fallbackPage;
+    sessionStorage.removeItem("slogon_student_tests_cache");
+    sessionStorage.removeItem("slogon_published_notes_cache");
     sessionStorage.setItem("slogonShowMobileIntro", "1");
     sessionStorage.removeItem("slogonMobileIntroDismissed");
     window.location.replace(targetPage);

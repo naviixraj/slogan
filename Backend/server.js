@@ -2922,7 +2922,7 @@ app.delete("/api/admin/notes/:id", requireAdmin, async (req, res) => {
 
 app.get("/api/notes", async (req, res) => {
     try {
-        res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60, stale-while-revalidate=300");
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const allMeta = await getCachedNotesMeta();
         const paperFilter = req.query.paper ? String(req.query.paper).trim().toLowerCase() : "";
         const unitFilter = req.query.unit ? parseInt(req.query.unit, 10) : 0;
@@ -3438,7 +3438,7 @@ function isCandidateEligibleForSubject(studentCombo, testSubject) {
     // If student registered ONLY for Paper 2
     const studentOnlyPaper2 = studentStr.includes("paper 2") && !studentStr.includes("paper 1") && !studentStr.includes("+");
     if (studentOnlyPaper2) {
-        if (subjectStr.includes("paper 2") && !subjectStr.includes("+") && !subjectStr.includes("paper 1")) {
+        if (subjectStr.includes("paper 2") || subjectStr.includes("tamil")) {
             return true;
         }
         return false;
