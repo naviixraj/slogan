@@ -566,12 +566,12 @@
         .page-heading h1 {
             font-size: 27px;
             letter-spacing: -0.6px;
-            color: #FDF4EE;
+            color: #1e293b;
         }
 
         .page-heading p {
             font-size: 13.5px;
-            color: #FBDEC7;
+            color: #475569;
             margin-top: 8px;
             line-height: 1.6;
         }
@@ -3380,12 +3380,10 @@
             font-weight: 800;
             letter-spacing: 2.2px;
             text-transform: uppercase;
-            background: linear-gradient(135deg, #FDF4EE 0%, #FBDEC7 48%, #E8C088 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 6px rgba(24, 0, 5, 0.6)) drop-shadow(0 0 12px rgba(232, 192, 136, 0.24));
+            background: none;
+            color: #4f0a1b;
+            -webkit-text-fill-color: #4f0a1b;
+            filter: none;
             padding-bottom: 4px;
             position: relative;
         }
@@ -5377,14 +5375,43 @@
                 z-index: 90;
                 overflow-x: hidden;
                 overflow-y: auto;
+                background: #ffffff !important;
+                border-right: 1px solid #e2e8f0 !important;
+                color: #1e293b !important;
                 transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease, box-shadow 0.26s ease;
+            }
+
+            .sidebar .brand-name,
+            .sidebar .profile-name,
+            .sidebar .academy-note strong {
+                color: #1e293b !important;
+            }
+
+            .sidebar .profile-role,
+            .sidebar .nav-label,
+            .sidebar .academy-note {
+                color: #64748b !important;
+            }
+
+            .sidebar .nav-link {
+                color: #475569 !important;
+            }
+
+            .sidebar .nav-link:hover {
+                background: #f1f5f9 !important;
+                color: #0f172a !important;
+            }
+
+            .sidebar .nav-link.active {
+                background: #7a1c36 !important;
+                color: #ffffff !important;
             }
 
             .sidebar:hover,
             .sidebar:focus-within {
                 width: 264px;
                 padding: 22px 15px;
-                box-shadow: 14px 0 38px rgba(20, 0, 5, 0.45);
+                box-shadow: 12px 0 34px rgba(15, 23, 42, 0.14);
             }
 
             .main {
@@ -5987,8 +6014,8 @@
 
                 <div class="toolbar">
 
-                    <label class="search">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <div class="search" style="flex: 1; max-width: none; display: flex; align-items: center; gap: 10px; padding-right: 6px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0;">
                             <circle cx="10.8" cy="10.8" r="6.8"/>
                             <path d="m16 16 5 5"/>
                         </svg>
@@ -5998,17 +6025,19 @@
                             type="search"
                             placeholder="Search examinations..."
                             aria-label="Search examinations"
+                            style="flex: 1; min-width: 0;"
                         >
-                    </label>
+
+                        <div class="search-filter-wrap" style="display: flex; align-items: center; border-left: 1px solid #e2e8f0; padding-left: 8px; flex-shrink: 0;">
+                            <select class="filter" id="statusFilter" aria-label="Filter examinations" style="border: none; background: transparent; box-shadow: none; padding: 6px 24px 6px 8px; font-weight: 600; color: #334155; cursor: pointer; outline: none;">
+                                <option value="all">All tests</option>
+                                <option value="available">Available tests</option>
+                                <option value="coming">Coming soon</option>
+                            </select>
+                        </div>
+                    </div>
 
                     <div class="actions">
-
-                        <!-- Filter dropdown moved in front -->
-                        <select class="filter" id="statusFilter" aria-label="Filter examinations">
-                            <option value="all">All tests</option>
-                            <option value="available">Available tests</option>
-                            <option value="coming">Coming soon</option>
-                        </select>
 
                         <!-- Single animated rotating view toggle button -->
                         <button class="view-toggle-btn" id="viewToggleButton" type="button" title="Switch to List view" aria-label="Toggle grid or list view">
@@ -6864,6 +6893,13 @@
     </nav>
 
     <script src="tests.js?v=20261203-sets-v1"></script>
+    <script>
+        document.querySelectorAll(".sidebar .nav-link").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                if (typeof this.blur === "function") this.blur();
+            });
+        });
+    </script>
 
 </body>
 </html>
