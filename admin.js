@@ -2561,6 +2561,8 @@ function initAdminMobileTabs() {
         setActiveAdminTab(null);
         hideAllAdminSections();
         setActiveNav(document.getElementById("desktopStudentsNav"));
+        if (pageTitle) pageTitle.textContent = "Students";
+        if (pageSubtitle) pageSubtitle.textContent = "View, search, and export registered student accounts.";
         if (studentsSection) studentsSection.style.display = "block";
         window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -2880,6 +2882,8 @@ function initAdminMobileTabs() {
             setActiveAdminTab(tabProfileBtn);
             hideAllAdminSections();
             setActiveNav(document.getElementById("desktopProfileNav"));
+            if (pageTitle) pageTitle.textContent = "Admin Profile";
+            if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
@@ -2891,6 +2895,8 @@ function initAdminMobileTabs() {
             setActiveAdminTab(tabProfileBtn);
             hideAllAdminSections();
             setActiveNav(desktopProfileNavBtn);
+            if (pageTitle) pageTitle.textContent = "Admin Profile";
+            if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
