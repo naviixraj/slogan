@@ -1493,12 +1493,14 @@ app.post("/api/account/profile-setup/send-otp", async (req, res) => {
             otp,
             expiresAt: Date.now() + 10 * 60 * 1000
         };
-        await transporter.sendMail({
-            from: process.env.EMAIL_USER || "no-reply@slogonacademy.in",
-            to: email,
-            subject: "SLOGON ACADEMY — Profile Verification OTP",
-            text: `Your one-time verification code is: ${otp}\n\nThis code expires in 10 minutes.`
+        const mailResult = await sendRegisterOtpEmail({
+            toEmail: email,
+            candidateName: req.session.candidate.name || uid,
+            otp
         });
+        if (!mailResult || mailResult.sent === false) {
+            return res.status(500).json({ success: false, message: "SMTP is not configured on the server." });
+        }
         return res.json({ success: true, message: "OTP sent to your email." });
     } catch (err) {
         console.error("Profile setup send-otp error:", err);
