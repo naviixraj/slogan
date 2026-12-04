@@ -3593,6 +3593,20 @@
                 box-shadow: 0 4px 12px rgba(88, 14, 34, 0.28);
             }
 
+            .notes-tab-btn:not(.active):hover,
+            .notes-tab-btn:not(.active):focus-visible {
+                background: rgba(124, 27, 52, 0.08) !important;
+                color: #4f0a1b !important;
+                outline: none;
+            }
+
+            .notes-tab-btn.active:hover,
+            .notes-tab-btn.active:focus-visible {
+                background: linear-gradient(135deg, #8B223D 0%, #68132A 100%) !important;
+                color: #FDF4EE !important;
+                outline: none;
+            }
+
             /* Executive Multi-Card Studio Stack */
             .notes-studio-stack {
                 display: flex;
