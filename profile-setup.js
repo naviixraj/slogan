@@ -6,7 +6,17 @@
             const res = await fetch("/api/me", { credentials: "same-origin", cache: "no-store" });
             if (!res.ok) return;
             const data = await res.json();
-            if (!data || !data.needsProfileSetup) return;
+            if (!data) return;
+            const uid = String((data.candidate && data.candidate.userId) || "").trim().toLowerCase();
+            if (uid === "admin" || uid === "check") {
+                ["mobileProfileAvatar", "adminMobileAvatar"].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !el.querySelector("img")) {
+                        el.innerHTML = '<img src="Logoicon.png" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
+                    }
+                });
+            }
+            if (!data.needsProfileSetup) return;
             showProfileSetupModal(data.candidate || {});
         } catch (_) {}
     }

@@ -3671,7 +3671,9 @@ app.get("/api/student/tests", async (req, res) => {
     try {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const rawTests = await getCachedQuestionSets();
-        const allTests = rawTests.map(resolveScheduledSetStatus);
+        const allTests = rawTests
+            .filter(t => !String(t.id || "").toUpperCase().startsWith("PROFILE_LOCK_"))
+            .map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
 
         // Admins and check account see all tests
