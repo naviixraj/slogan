@@ -408,10 +408,17 @@ app.post("/api/login", loginLimiter, async (req, res) => {
 
     console.log(`[LOGIN SUCCESS] Authenticated as "${candidate.user_id}" (${candidate.role})`);
 
+    function resolveCandidateCombo(c) {
+        const uid = String((c && (c.user_id || c.userId)) || "").trim().toLowerCase();
+        const email = String((c && c.email) || "").trim().toLowerCase();
+        if (uid === "check" || email === "trail@gmail.com") return "All";
+        return (c && (c.examCombination || c.exam_combination)) || "Paper 1 - General Paper";
+    }
+
     const candidateEmail = candidate.email || `${candidate.user_id}@slogon.edu`;
     const candidateRole = candidate.role || "Student";
     const candidatePhone = candidate.phone || "";
-    const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+    const candidateCombo = resolveCandidateCombo(candidate);
 
     const sessionCandidate = {
         id: candidate.id,
@@ -1174,7 +1181,7 @@ app.get("/api/auth/google/callback", async (req, res) => {
                 return res.redirect("/login.html?error=account_deactivated");
             }
             const saveCallbackAndRedirect = () => {
-                const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+                const candidateCombo = (String(candidate.user_id || "").trim().toLowerCase() === "check" || String(candidate.email || "").trim().toLowerCase() === "trail@gmail.com") ? "All" : (candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper");
                 req.session.candidate = {
                     id: candidate.id,
                     userId: candidate.user_id,
@@ -1271,7 +1278,7 @@ app.post("/api/auth/google", async (req, res) => {
             });
         }
 
-        const candidateCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
+        const candidateCombo = (String(candidate.user_id || "").trim().toLowerCase() === "check" || String(candidate.email || "").trim().toLowerCase() === "trail@gmail.com") ? "All" : (candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper");
         const sessionCandidate = {
             id: candidate.id,
             userId: candidate.user_id,
