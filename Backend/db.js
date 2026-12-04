@@ -768,6 +768,40 @@ async function deleteRegisteredStudent(userId) {
     return true;
 }
 
+async function isProfileLocked(userId) {
+    const cleanId = String(userId || "").trim().toLowerCase();
+    if (!cleanId) return true;
+    const row = await getQuestionSetById(`PROFILE_LOCK_${cleanId}`);
+    return Boolean(row);
+}
+
+async function lockAndSaveProfile(userId, { name, email, phone }) {
+    const cleanId = String(userId || "").trim();
+    const lockKey = `PROFILE_LOCK_${cleanId.toLowerCase()}`;
+    if (isSupabase) {
+        const updatePayload = { candidate_name: name, email };
+        if (await checkSupabaseHasPhone()) updatePayload.phone = phone;
+        const { error } = await supabase
+            .from("candidates")
+            .update(updatePayload)
+            .eq("user_id", cleanId);
+        if (error) throw new Error(error.message);
+    } else {
+        sqliteDb.prepare(`
+            UPDATE candidates SET candidate_name = ?, email = ?, phone = ? WHERE user_id = ?
+        `).run(name, email, phone, cleanId);
+    }
+    await createQuestionSet({
+        id: lockKey,
+        title: `Profile Lock (${cleanId})`,
+        subject: "System",
+        duration: 0,
+        status: "hidden",
+        questionsJson: JSON.stringify({ locked: true, lockedAt: new Date().toISOString(), name, email, phone })
+    });
+    return true;
+}
+
 async function getPushAlertSubscribers(setId) {
     const pushId = `PUSH_${String(setId || "").trim()}`;
     const row = await getQuestionSetById(pushId);
@@ -840,6 +874,8 @@ module.exports = {
     updateCandidatePassword,
     listRegisteredStudents,
     deleteRegisteredStudent,
+    isProfileLocked,
+    lockAndSaveProfile,
     listQuestionSets,
     getQuestionSetById,
     createQuestionSet,

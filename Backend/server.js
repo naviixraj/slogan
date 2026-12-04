@@ -1445,7 +1445,7 @@ app.post("/api/auth/google/complete-registration", async (req, res) => {
 });
 
 // Check current login
-app.get("/api/me", (req, res) => {
+app.get("/api/me", async (req, res) => {
     if (!req.session.candidate) {
         return res.status(401).json({
             success: false,
@@ -1454,11 +1454,100 @@ app.get("/api/me", (req, res) => {
         });
     }
 
+    let needsProfileSetup = false;
+    try {
+        const uid = String(req.session.candidate.userId || "").trim().toLowerCase();
+        if (uid === "admin" || uid === "check") {
+            const locked = await unifiedDb.isProfileLocked(uid);
+            needsProfileSetup = !locked;
+        }
+    } catch (e) {}
+
     res.json({
         success: true,
         authenticated: true,
+        needsProfileSetup,
         candidate: req.session.candidate
     });
+});
+
+app.post("/api/account/profile-setup/send-otp", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in." });
+    }
+    const uid = String(req.session.candidate.userId || "").trim().toLowerCase();
+    if (uid !== "admin" && uid !== "check") {
+        return res.status(403).json({ success: false, message: "Not applicable for this account." });
+    }
+    try {
+        if (await unifiedDb.isProfileLocked(uid)) {
+            return res.status(400).json({ success: false, message: "Profile details are already locked." });
+        }
+        const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        req.session.profileSetupOtp = {
+            email,
+            otp,
+            expiresAt: Date.now() + 10 * 60 * 1000
+        };
+        await transporter.sendMail({
+            from: process.env.EMAIL_USER || "no-reply@slogonacademy.in",
+            to: email,
+            subject: "SLOGON ACADEMY — Profile Verification OTP",
+            text: `Your one-time verification code is: ${otp}\n\nThis code expires in 10 minutes.`
+        });
+        return res.json({ success: true, message: "OTP sent to your email." });
+    } catch (err) {
+        console.error("Profile setup send-otp error:", err);
+        return res.status(500).json({ success: false, message: "Failed to send OTP. Please try again." });
+    }
+});
+
+app.post("/api/account/profile-setup/complete", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in." });
+    }
+    const uid = String(req.session.candidate.userId || "").trim().toLowerCase();
+    if (uid !== "admin" && uid !== "check") {
+        return res.status(403).json({ success: false, message: "Not applicable for this account." });
+    }
+    try {
+        if (await unifiedDb.isProfileLocked(uid)) {
+            return res.status(400).json({ success: false, message: "Profile details are already locked." });
+        }
+        const name = String((req.body && req.body.name) || "").trim();
+        const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+        const phone = String((req.body && req.body.phone) || "").trim();
+        const otp = String((req.body && req.body.otp) || "").trim();
+        if (!name || name.length < 2) {
+            return res.status(400).json({ success: false, message: "Please enter your full name." });
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+        if (!phone || phone.length < 7) {
+            return res.status(400).json({ success: false, message: "Please enter a valid phone number." });
+        }
+        const pending = req.session.profileSetupOtp;
+        if (!pending || pending.email !== email || pending.otp !== otp || Date.now() > pending.expiresAt) {
+            return res.status(400).json({ success: false, message: "Invalid or expired OTP." });
+        }
+        await unifiedDb.lockAndSaveProfile(req.session.candidate.userId, { name, email, phone });
+        delete req.session.profileSetupOtp;
+        req.session.candidate = {
+            ...req.session.candidate,
+            name,
+            email,
+            phone
+        };
+        return res.json({ success: true, candidate: req.session.candidate });
+    } catch (err) {
+        console.error("Profile setup complete error:", err);
+        return res.status(500).json({ success: false, message: "Failed to save profile details." });
+    }
 });
 
 // -------------------------------------------------------------
