@@ -2885,6 +2885,7 @@ function initAdminMobileTabs() {
                 if (titleEl) titleEl.value = "";
                 if (pageSetFileInput) pageSetFileInput.value = "";
                 if (pageSelectedFileCard) pageSelectedFileCard.style.display = "none";
+                if (pageDropBoxArea) pageDropBoxArea.style.display = "block";
                 await fetchSets();
                 showQuestionsSection();
                 if (tabHomeBtn) tabHomeBtn.click();
