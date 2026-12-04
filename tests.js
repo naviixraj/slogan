@@ -1126,14 +1126,15 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
             const bgLayerHtml = hasCustom
                 ? `<img src="${escapeHtml(note.coverUrl)}" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.95; pointer-events:none; z-index:0;">
                    <div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(24,2,8,0.18) 0%, rgba(24,2,8,0.06) 45%, rgba(24,2,8,0.82) 100%); pointer-events:none; z-index:0;"></div>`
-                : `<div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(145deg, rgba(130,29,54,0.16) 0%, rgba(232,192,136,0.28) 100%); pointer-events:none; z-index:0;"></div>`;
+                : `<div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(145deg, #4f0a1b 0%, #6b1128 55%, #3d0614 100%); pointer-events:none; z-index:0;"></div>
+                   <div aria-hidden="true" style="position:absolute; inset:0; background:radial-gradient(circle at 50% 44%, rgba(232,192,136,0.22) 0%, transparent 64%); pointer-events:none; z-index:0;"></div>
+                   <div aria-hidden="true" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; pointer-events:none; z-index:0;">
+                       <img src="Logoicon.png" alt="" style="width:62px; height:62px; border-radius:50%; opacity:0.9; box-shadow:0 6px 20px rgba(0,0,0,0.35); border:1.5px solid rgba(232,192,136,0.55);">
+                       <span style="font-size:10px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; color:#F4D2A4; background:rgba(255,255,255,0.1); border:1px solid rgba(244,210,164,0.3); padding:3px 10px; border-radius:999px;">SLOGON ACADEMY &bull; OFFICIAL VAULT</span>
+                   </div>`;
 
-            const titleStyle = hasCustom
-                ? "margin-bottom:4px; color:#FDF4EE; text-shadow:0 2px 8px rgba(0,0,0,0.65);"
-                : "margin-bottom:4px;";
-            const descStyle = hasCustom
-                ? "margin:0; font-weight:600; color:rgba(253,244,238,0.92); text-shadow:0 1px 6px rgba(0,0,0,0.65);"
-                : "margin:0; font-weight:600;";
+            const titleStyle = "margin-bottom:4px; color:#FDF4EE; text-shadow:0 2px 8px rgba(0,0,0,0.55);";
+            const descStyle = "margin:0; font-weight:600; color:rgba(253,244,238,0.9); text-shadow:0 1px 6px rgba(0,0,0,0.55);";
 
             card.innerHTML = `
                 ${bgLayerHtml}
@@ -1142,7 +1143,7 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
                         <span class="notes-list-code">${escapeHtml(String(note.paper || "").toUpperCase())}</span>
                         <span class="notes-list-format">${extLabel}</span>
                     </div>
-                    <span class="notes-list-unit" style="${hasCustom ? "background:rgba(255,255,255,0.92); padding:3px 10px; border-radius:999px;" : ""}">${noteUnitLabel}</span>
+                    <span class="notes-list-unit" style="background:rgba(255,255,255,0.92); padding:3px 10px; border-radius:999px;">${noteUnitLabel}</span>
                 </div>
                 <div style="position:relative; z-index:1; margin-top:auto;">
                     <h3 class="notes-list-title" style="${titleStyle}">${escapeHtml(note.title)}</h3>
