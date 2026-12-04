@@ -1552,6 +1552,105 @@ app.post("/api/account/profile-setup/complete", async (req, res) => {
     }
 });
 
+app.post("/api/admin/profile/verify-password", requireAdmin, async (req, res) => {
+    try {
+        const password = String((req.body && req.body.password) || "");
+        if (!password) {
+            return res.status(400).json({ success: false, message: "Please enter your current password." });
+        }
+        const candidate = await unifiedDb.findCandidateByUserId(req.session.candidate.userId);
+        if (!candidate) {
+            return res.status(404).json({ success: false, message: "Admin account not found." });
+        }
+        const isMatch = await bcrypt.compare(password, candidate.password_hash);
+        if (!isMatch) {
+            return res.status(401).json({ success: false, message: "Incorrect current password." });
+        }
+        req.session.adminProfileVerifiedAt = Date.now();
+        return res.json({
+            success: true,
+            profile: {
+                name: candidate.candidate_name || req.session.candidate.name || "",
+                email: candidate.email || req.session.candidate.email || "",
+                phone: candidate.phone || req.session.candidate.phone || ""
+            }
+        });
+    } catch (err) {
+        console.error("Admin verify-password error:", err);
+        return res.status(500).json({ success: false, message: "Failed to verify password." });
+    }
+});
+
+app.post("/api/admin/profile/send-email-otp", requireAdmin, async (req, res) => {
+    try {
+        if (!req.session.adminProfileVerifiedAt || Date.now() - req.session.adminProfileVerifiedAt > 15 * 60 * 1000) {
+            return res.status(403).json({ success: false, message: "Please verify your current password first." });
+        }
+        const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        req.session.adminEmailOtp = {
+            email,
+            otp,
+            expiresAt: Date.now() + 10 * 60 * 1000
+        };
+        const mailResult = await sendRegisterOtpEmail({
+            toEmail: email,
+            candidateName: req.session.candidate.name || "Master Administrator",
+            otp
+        });
+        if (!mailResult || mailResult.sent === false) {
+            return res.status(500).json({ success: false, message: "SMTP is not configured on the server." });
+        }
+        return res.json({ success: true, message: "OTP sent to " + email });
+    } catch (err) {
+        console.error("Admin send-email-otp error:", err);
+        return res.status(500).json({ success: false, message: "Failed to send OTP." });
+    }
+});
+
+app.post("/api/admin/profile/update", requireAdmin, async (req, res) => {
+    try {
+        if (!req.session.adminProfileVerifiedAt || Date.now() - req.session.adminProfileVerifiedAt > 15 * 60 * 1000) {
+            return res.status(403).json({ success: false, message: "Please verify your current password first." });
+        }
+        const name = String((req.body && req.body.name) || "").trim();
+        const phone = String((req.body && req.body.phone) || "").trim();
+        const email = String((req.body && req.body.email) || "").trim().toLowerCase();
+        const otp = String((req.body && req.body.otp) || "").trim();
+
+        if (!name || name.length < 2) {
+            return res.status(400).json({ success: false, message: "Please enter a valid name." });
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+
+        const currentEmail = String(req.session.candidate.email || "").trim().toLowerCase();
+        if (email !== currentEmail) {
+            const pending = req.session.adminEmailOtp;
+            if (!pending || pending.email !== email || pending.otp !== otp || Date.now() > pending.expiresAt) {
+                return res.status(400).json({ success: false, message: "Please enter the valid OTP sent to your new email." });
+            }
+            delete req.session.adminEmailOtp;
+        }
+
+        await unifiedDb.lockAndSaveProfile(req.session.candidate.userId, { name, email, phone });
+        req.session.candidate = {
+            ...req.session.candidate,
+            name,
+            email,
+            phone
+        };
+        return res.json({ success: true, candidate: req.session.candidate });
+    } catch (err) {
+        console.error("Admin profile update error:", err);
+        return res.status(500).json({ success: false, message: "Failed to update account details." });
+    }
+});
+
 // -------------------------------------------------------------
 // PASSWORD & SECURITY (CHANGE PASSWORD & EMAIL RESET LINK)
 // -------------------------------------------------------------
