@@ -3952,19 +3952,24 @@ app.get("/api/exams/:testId/review", async (req, res) => {
         return res.status(401).json({ success: false, message: "Please log in." });
     }
     try {
-        const rawId = req.params.testId.toUpperCase();
+        const exactId = String(req.params.testId || "").trim();
+        const upperId = exactId.toUpperCase();
         const candidate = req.session.candidate;
         if (candidate.role !== "Admin") {
-            const hasAttempt = await unifiedDb.hasAttemptForTest(candidate.userId, rawId);
+            const hasAttempt = (await unifiedDb.hasAttemptForTest(candidate.userId, exactId))
+                || (upperId !== exactId && await unifiedDb.hasAttemptForTest(candidate.userId, upperId));
             if (!hasAttempt) {
                 return res.status(403).json({ success: false, message: "Complete and submit this examination before viewing the answer key." });
             }
         }
-        const row = await unifiedDb.getQuestionSetById(rawId);
+        let row = await unifiedDb.getQuestionSetById(exactId);
+        if (!row && upperId !== exactId) {
+            row = await unifiedDb.getQuestionSetById(upperId);
+        }
         let questions = null;
         if (row && row.questions_json) {
             questions = typeof row.questions_json === "string" ? JSON.parse(row.questions_json) : row.questions_json;
-        } else if (rawId === "MOCK01") {
+        } else if (upperId === "MOCK01") {
             const fileContent = await fs.promises.readFile(path.join(ROOT, "data", "mock01.json"), "utf8");
             questions = JSON.parse(fileContent);
         }
@@ -3975,7 +3980,7 @@ app.get("/api/exams/:testId/review", async (req, res) => {
             q.id = idx + 1;
             q.number = idx + 1;
         });
-        return res.json({ success: true, testId: rawId, questions });
+        return res.json({ success: true, testId: exactId, questions });
     } catch (error) {
         console.error("Error loading review questions:", error);
         return res.status(500).json({ success: false, message: "Unable to load answer review." });
