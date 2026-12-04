@@ -2526,6 +2526,21 @@ app.get("/api/admin/students", requireAdmin, async (req, res) => {
     }
 });
 
+// Delete a registered student account (Admin only)
+app.delete("/api/admin/students/:userId", requireAdmin, async (req, res) => {
+    try {
+        const userId = String(req.params.userId || "").trim();
+        if (!userId) {
+            return res.status(400).json({ success: false, message: "Student ID is required." });
+        }
+        await unifiedDb.deleteRegisteredStudent(userId);
+        return res.json({ success: true });
+    } catch (error) {
+        console.error("Admin delete student error:", error);
+        return res.status(500).json({ success: false, message: "Failed to delete student." });
+    }
+});
+
 // Export registered students as an Excel (.xlsx) spreadsheet
 app.get("/api/admin/students/export", requireAdmin, async (req, res) => {
     try {

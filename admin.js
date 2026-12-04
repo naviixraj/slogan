@@ -2551,8 +2551,38 @@ function initAdminMobileTabs() {
                 <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#5B1024;font-weight:600;white-space:nowrap;">${escStudentHtml(s.examCombination || "—")}</td>
                 <td style="padding:9px 12px;border:1px solid #E9DDD1;text-align:center;">${statusPill}</td>
                 <td style="padding:9px 12px;border:1px solid #E9DDD1;color:#6E4A4E;white-space:nowrap;">${escStudentHtml(dateStr)}</td>
+                <td style="padding:9px 12px;border:1px solid #E9DDD1;text-align:center;">
+                    <button type="button" class="delete-student-btn" data-user-id="${escStudentHtml(s.userId)}" data-user-name="${escStudentHtml(s.name || s.userId)}" title="Delete student" aria-label="Delete student" style="background:transparent;border:1px solid rgba(185,28,28,0.22);color:#b91c1c;border-radius:8px;padding:5px 7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </td>
             </tr>`;
         }).join("");
+
+        tbody.querySelectorAll(".delete-student-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const userId = btn.getAttribute("data-user-id");
+                const userName = btn.getAttribute("data-user-name") || userId;
+                if (!userId) return;
+                if (!confirm(`Delete student "${userName}" (${userId})? They will no longer be able to access the website.`)) return;
+                btn.disabled = true;
+                try {
+                    const res = await fetch(`/api/admin/students/${encodeURIComponent(userId)}`, {
+                        method: "DELETE",
+                        credentials: "same-origin"
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        throw new Error((data && data.message) || "Failed to delete student.");
+                    }
+                    cachedRegisteredStudents = cachedRegisteredStudents.filter(st => String(st.userId) !== String(userId));
+                    renderAdminStudentsTable();
+                } catch (err) {
+                    alert(err.message || "Failed to delete student.");
+                    btn.disabled = false;
+                }
+            });
+        });
     }
 
     async function openAdminStudentsSection() {

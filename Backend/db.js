@@ -749,6 +749,25 @@ async function listRegisteredStudents() {
         }));
 }
 
+async function deleteRegisteredStudent(userId) {
+    const cleanId = String(userId || "").trim();
+    if (!cleanId) throw new Error("Student userId is required.");
+    if (isSupabase) {
+        const { error } = await supabase
+            .from("candidates")
+            .delete()
+            .eq("user_id", cleanId)
+            .neq("role", "Admin");
+        if (error) throw new Error(error.message);
+    } else {
+        sqliteDb.prepare(`
+            DELETE FROM candidates
+            WHERE user_id = ? AND lower(coalesce(role, 'student')) != 'admin'
+        `).run(cleanId);
+    }
+    return true;
+}
+
 async function getPushAlertSubscribers(setId) {
     const pushId = `PUSH_${String(setId || "").trim()}`;
     const row = await getQuestionSetById(pushId);
@@ -820,6 +839,7 @@ module.exports = {
     createCandidate,
     updateCandidatePassword,
     listRegisteredStudents,
+    deleteRegisteredStudent,
     listQuestionSets,
     getQuestionSetById,
     createQuestionSet,
