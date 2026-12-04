@@ -4374,7 +4374,7 @@
 
         .exam-carousel-track.is-grid-mode {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             overflow-x: visible;
             scroll-snap-type: none;
         }
@@ -6950,7 +6950,7 @@
         </button>
     </nav>
 
-    <script src="tests.js?v=20261204-notes-crest-v2"></script>
+    <script src="tests.js?v=20261204-default-avail-v3"></script>
     <script>
         document.querySelectorAll(".sidebar .nav-link").forEach(function (btn) {
             btn.addEventListener("click", function () {

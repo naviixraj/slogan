@@ -143,7 +143,7 @@ function initials(name) {
    RENDER MOCK TEST CARDS
    ----------------------------------------------------- */
 
-let currentHomeFilter = "all";
+let currentHomeFilter = "available";
 
 function renderTests() {
 
@@ -862,6 +862,10 @@ function renderTests() {
 
 // Wire Home filter chips (All, Available, Upcoming, Study Notes)
 const homeFilterChips = document.querySelectorAll(".home-filter-chip");
+homeFilterChips.forEach(c => {
+    c.classList.toggle("active", c.getAttribute("data-home-filter") === "available");
+});
+if (statusFilter) statusFilter.value = "available";
 const studyNotesSection = document.getElementById("studyNotesSection");
 const studyPaperSelectorView = document.getElementById("studyPaperSelectorView");
 const studyUnitSelectorView = document.getElementById("studyUnitSelectorView");
