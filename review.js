@@ -205,23 +205,6 @@ async function loadAnswerReview() {
                 card.appendChild(option);
             });
 
-            const answerSummary = document.createElement("p");
-            answerSummary.className = "review-meta";
-
-            answerSummary.textContent =
-                "Your answer: " +
-                (selectedAnswer
-                    ? selectedAnswer + ". " +
-                      (options[selectedAnswer] || "")
-                    : "Not answered") +
-                " | Correct answer: " +
-                (correctAnswer
-                    ? correctAnswer + ". " +
-                      (options[correctAnswer] || "")
-                    : "Answer key unavailable");
-
-            card.appendChild(answerSummary);
-
             const explanationBox = document.createElement("div");
             explanationBox.className = "review-explanation";
 
