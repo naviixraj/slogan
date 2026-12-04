@@ -67,11 +67,18 @@ async function loadAnswerReview() {
         let questions = Array.isArray(result.questions) && result.questions.length > 0 ? result.questions : null;
 
         if (!questions) {
-            const activeTestId = (result.testId || localStorage.getItem("selectedMockTest") || "mock01").toLowerCase();
-            const response = await fetch(`/api/exams/${encodeURIComponent(activeTestId)}/review`, {
+            const activeTestId = String(result.testId || localStorage.getItem("selectedMockTest") || "mock01").trim();
+            let response = await fetch(`/api/exams/${encodeURIComponent(activeTestId)}/review`, {
                 cache: "no-store",
                 credentials: "same-origin"
             });
+
+            if (!response.ok) {
+                response = await fetch(`/api/mock-tests/${encodeURIComponent(activeTestId)}/questions`, {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                });
+            }
 
             if (!response.ok) {
                 throw new Error(
