@@ -3484,9 +3484,11 @@ app.get("/api/student/tests", async (req, res) => {
         const allTests = rawTests.map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
 
-        // Admins see all tests
-        if (candidate.role === "Admin") {
-            return res.json({ success: true, tests: allTests });
+        // Admins and check account see all tests
+        const isCheckAccount = String(candidate.userId || candidate.user_id || "").trim().toLowerCase() === "check" ||
+            String(candidate.email || "").trim().toLowerCase() === "trail@gmail.com";
+        if (candidate.role === "Admin" || isCheckAccount) {
+            return res.json({ success: true, tests: allTests, studentCombo: "All" });
         }
 
         const studentCombo = candidate.examCombination || candidate.exam_combination || "Paper 1 - General Paper";
