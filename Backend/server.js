@@ -12,6 +12,7 @@ const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const nodemailer = require("nodemailer");
+const strikeEngine = require("../strike-engine.js");
 let webpushConfigured = false;
 let webpushInitError = "";
 let webpushClientPromise = null;
@@ -3992,6 +3993,38 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
             submittedAt: submittedAt
         });
 
+        try {
+            const isPaper2 = String(examResult.subject || "").toLowerCase().includes("paper 2") || total > 60;
+            const paperId = isPaper2 ? "paper2" : "paper1";
+            const spec = strikeEngine.PAPER_SPECS[paperId];
+            const remainingSec = Math.max(0, spec.totalDurationSeconds - (Number(timeTakenSeconds) || 0));
+            const strikeData = strikeEngine.computeExamStrike({
+                correct,
+                totalQuestions: total || spec.totalQuestions,
+                remainingSeconds: remainingSec,
+                totalDurationSeconds: spec.totalDurationSeconds
+            });
+            const { isFirstAttempt } = await unifiedDb.recordColonyAttempt({
+                userId: candidate.userId,
+                userName: candidate.name || candidate.userId,
+                examId: rawId,
+                paperId,
+                strikeData
+            });
+            const ranked = strikeEngine.rankColonyStudents(await unifiedDb.listColonyLeaderboard(paperId));
+            const myEntry = ranked.find(r => String(r.userId).toLowerCase() === String(candidate.userId).toLowerCase());
+            examResult.remainingSec = remainingSec;
+            examResult.strikeResult = {
+                paperId,
+                colonyLabel: spec.label,
+                isFirstAttempt,
+                strike: isFirstAttempt ? strikeData : { ...strikeData, exactStrike: 0, accuracyStrike: 0, speedBonus: 0 },
+                colonyRank: myEntry ? myEntry.rank : null
+            };
+        } catch (strikeErr) {
+            console.warn("Colony strike record warning:", strikeErr);
+        }
+
         return res.json({ success: true, result: examResult });
     } catch (error) {
         console.error("Exam submission error:", error);
@@ -4079,8 +4112,6 @@ app.get("/api/exams/:testId/review", async (req, res) => {
         return res.status(500).json({ success: false, message: "Unable to load answer review." });
     }
 });
-
-const strikeEngine = require("../strike-engine.js");
 
 app.post("/api/colony/record-attempt", async (req, res) => {
     if (!req.session || !req.session.candidate) {

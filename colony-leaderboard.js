@@ -110,6 +110,9 @@
         `;
         section.prepend(wrap);
 
+        const sub = section.querySelector(".leaderboard-list-header .list-subtitle");
+        if (sub) sub.textContent = "Ranked by cumulative Strikes";
+
         wrap.querySelectorAll("[data-colony-tab]").forEach(btn => {
             btn.addEventListener("click", () => loadColonyLeaderboard(btn.getAttribute("data-colony-tab")));
         });
