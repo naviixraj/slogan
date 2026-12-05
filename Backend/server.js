@@ -4055,14 +4055,6 @@ app.get("/api/exams/:testId/review", async (req, res) => {
     try {
         const exactId = String(req.params.testId || "").trim();
         const upperId = exactId.toUpperCase();
-        const candidate = req.session.candidate;
-        if (candidate.role !== "Admin") {
-            const hasAttempt = (await unifiedDb.hasAttemptForTest(candidate.userId, exactId))
-                || (upperId !== exactId && await unifiedDb.hasAttemptForTest(candidate.userId, upperId));
-            if (!hasAttempt) {
-                return res.status(403).json({ success: false, message: "Complete and submit this examination before viewing the answer key." });
-            }
-        }
         let row = await unifiedDb.getQuestionSetById(exactId);
         if (!row && upperId !== exactId) {
             row = await unifiedDb.getQuestionSetById(upperId);
