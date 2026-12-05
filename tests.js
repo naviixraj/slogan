@@ -2197,6 +2197,9 @@ function renderLeaderboard(entries) {
 }
 
 async function loadLeaderboard() {
+    if (typeof window.__SLOGON_COLONY_LEADERBOARD__ === "function") {
+        return window.__SLOGON_COLONY_LEADERBOARD__();
+    }
     const lbContainer = document.getElementById("leaderboardItemsContainer");
     if (lbContainer && lbContainer.children.length === 0 && window.SLOGONLoader) {
         lbContainer.innerHTML = window.SLOGONLoader.skeletons("row", 5);

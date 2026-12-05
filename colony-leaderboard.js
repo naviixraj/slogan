@@ -46,41 +46,28 @@
     }
 
     function renderIntoExistingLeaderboard(entries) {
-        // 1. Populate existing 3D Podium (#lbPodium)
-        const podium = document.getElementById("lbPodium");
-        if (podium) {
-            const slots = [
-                { idx: 0, slotSelector: ".lb-podium-slot.first, .podium-1, [data-rank='1']" },
-                { idx: 1, slotSelector: ".lb-podium-slot.second, .podium-2, [data-rank='2']" },
-                { idx: 2, slotSelector: ".lb-podium-slot.third, .podium-3, [data-rank='3']" }
-            ];
-            const slotEls = podium.children;
-            const orderMap = [1, 0, 2]; // 2nd, 1st, 3rd in DOM
-            for (let domIdx = 0; domIdx < Math.min(3, slotEls.length); domIdx++) {
-                const rankIdx = orderMap[domIdx];
-                const entry = entries[rankIdx];
-                const el = slotEls[domIdx];
-                if (!el) continue;
-                const avatar = el.querySelector(".lb-podium-avatar, .podium-avatar, [class*='avatar']");
-                const nameEl = el.querySelector(".lb-podium-name, .podium-name, [class*='name']");
-                const scoreEl = el.querySelector(".lb-podium-score, .podium-score, [class*='score'], [class*='meta']");
-                const pillEl = el.querySelector(".lb-podium-pill, .podium-pill, [class*='pill'], [class*='badge']");
-                if (entry) {
-                    if (avatar) avatar.textContent = initials(entry.name);
-                    if (nameEl) nameEl.textContent = entry.name;
-                    if (scoreEl) scoreEl.textContent = `${(Number(entry.totalStrikes) || 0).toFixed(2)} Strikes`;
-                    if (pillEl) pillEl.textContent = `${entry.examsCompleted} ${entry.examsCompleted === 1 ? "Exam" : "Exams"}`;
-                } else {
-                    if (avatar) avatar.textContent = "—";
-                    if (nameEl) nameEl.textContent = "—";
-                    if (scoreEl) scoreEl.textContent = "No attempt yet";
-                    if (pillEl) pillEl.textContent = "—";
-                }
+        // 1. Populate existing 3D Podium (podiumAvatar1..3, podiumName1..3, podiumTest1..3, podiumScore1..3)
+        for (let rankNum = 1; rankNum <= 3; rankNum++) {
+            const entry = entries[rankNum - 1];
+            const avatar = document.getElementById(`podiumAvatar${rankNum}`);
+            const nameEl = document.getElementById(`podiumName${rankNum}`);
+            const testEl = document.getElementById(`podiumTest${rankNum}`);
+            const scoreEl = document.getElementById(`podiumScore${rankNum}`);
+            if (entry) {
+                if (avatar) avatar.textContent = initials(entry.name);
+                if (nameEl) nameEl.textContent = entry.name;
+                if (testEl) testEl.textContent = `${entry.examsCompleted} ${entry.examsCompleted === 1 ? "Exam" : "Exams"}`;
+                if (scoreEl) scoreEl.innerHTML = `${(Number(entry.totalStrikes) || 0).toFixed(2)} <span class="score-pct">Strikes</span>`;
+            } else {
+                if (avatar) avatar.textContent = "—";
+                if (nameEl) nameEl.textContent = "—";
+                if (testEl) testEl.textContent = "No attempt yet";
+                if (scoreEl) scoreEl.innerHTML = `0.00 <span class="score-pct">Strikes</span>`;
             }
         }
 
-        // 2. Populate existing All Candidate Standings (#lbContainer)
-        const container = document.getElementById("lbContainer");
+        // 2. Populate existing All Candidate Standings (#leaderboardItemsContainer)
+        const container = document.getElementById("leaderboardItemsContainer");
         if (container) {
             if (!entries.length) {
                 container.innerHTML = '<div style="padding:28px;text-align:center;color:#6E4A4E;font-size:13.5px;font-weight:600;">No ranked attempts in this colony yet. Complete an exam to earn Strikes!</div>';
@@ -127,12 +114,7 @@
             btn.addEventListener("click", () => loadColonyLeaderboard(btn.getAttribute("data-colony-tab")));
         });
 
-        // Override/hook rank nav clicks so colony standings refresh
-        ["leaderboardNav", "tabLeaderboardBtn"].forEach(id => {
-            const nav = document.getElementById(id);
-            if (nav) nav.addEventListener("click", () => setTimeout(() => loadColonyLeaderboard(activeColony), 120));
-        });
-
+        window.__SLOGON_COLONY_LEADERBOARD__ = () => loadColonyLeaderboard(activeColony);
         loadColonyLeaderboard("paper1");
     }
 
