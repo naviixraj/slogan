@@ -64,7 +64,8 @@ async function loadAnswerReview() {
         }
 
         // Use questions snapshot from exam result if available; otherwise fetch the specific test dynamically
-        let questions = Array.isArray(result.questions) && result.questions.length > 0 ? result.questions : null;
+        const hasAnswerKey = Array.isArray(result.questions) && result.questions.length > 0 && result.questions.some(q => q && (q.correctAnswer || q.answer));
+        let questions = hasAnswerKey ? result.questions : null;
 
         if (!questions) {
             const activeTestId = String(result.testId || localStorage.getItem("selectedMockTest") || "mock01").trim();
