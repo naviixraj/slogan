@@ -4080,6 +4080,74 @@ app.get("/api/exams/:testId/review", async (req, res) => {
     }
 });
 
+const strikeEngine = require("../strike-engine.js");
+
+app.post("/api/colony/record-attempt", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in." });
+    }
+    try {
+        const candidate = req.session.candidate;
+        const body = req.body || {};
+        const totalQuestions = Number(body.totalQuestions) || 50;
+        const paperId = body.paperId === "paper2" || totalQuestions > 60 ? "paper2" : "paper1";
+        const spec = strikeEngine.PAPER_SPECS[paperId];
+        const examId = String(body.examId || "MOCK01").trim();
+
+        const strikeData = strikeEngine.computeExamStrike({
+            correct: Number(body.correct) || 0,
+            totalQuestions: spec.totalQuestions,
+            remainingSeconds: Number(body.remainingSec) || 0,
+            totalDurationSeconds: spec.totalDurationSeconds
+        });
+
+        const { isFirstAttempt, stats } = await unifiedDb.recordColonyAttempt({
+            userId: candidate.userId,
+            userName: candidate.name || candidate.userId,
+            examId,
+            paperId,
+            strikeData
+        });
+
+        const rawList = await unifiedDb.listColonyLeaderboard(paperId);
+        const ranked = strikeEngine.rankColonyStudents(rawList);
+        const myEntry = ranked.find(r => String(r.userId).toLowerCase() === String(candidate.userId).toLowerCase());
+
+        return res.json({
+            success: true,
+            paperId,
+            colonyLabel: spec.label,
+            isFirstAttempt,
+            strike: isFirstAttempt ? strikeData : { ...strikeData, exactStrike: 0, accuracyStrike: 0, speedBonus: 0 },
+            stats,
+            colonyRank: myEntry ? myEntry.rank : null
+        });
+    } catch (err) {
+        console.error("Colony record-attempt error:", err);
+        return res.status(500).json({ success: false, message: "Failed to record strike." });
+    }
+});
+
+app.get("/api/colony/leaderboard", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in." });
+    }
+    try {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        const paperId = req.query.colony === "paper2" ? "paper2" : "paper1";
+        const currentUserId = String(req.session.candidate.userId || "").toLowerCase();
+        const rawList = await unifiedDb.listColonyLeaderboard(paperId);
+        const ranked = strikeEngine.rankColonyStudents(rawList).map(entry => ({
+            ...entry,
+            isCurrentUser: String(entry.userId || "").toLowerCase() === currentUserId
+        }));
+        return res.json({ success: true, colony: paperId, entries: ranked });
+    } catch (err) {
+        console.error("Colony leaderboard error:", err);
+        return res.status(500).json({ success: false, message: "Failed to load colony leaderboard." });
+    }
+});
+
 // Live Exam Leaderboard Standings (Student and Admin)
 app.get(["/api/student/leaderboard", "/api/leaderboard"], async (req, res) => {
     if (!req.session || !req.session.candidate) {

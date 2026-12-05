@@ -272,13 +272,13 @@ async function listQuestionSets() {
         if (error) console.error("Supabase listQuestionSets error:", error.message);
         return (data || []).filter(row => {
             const upperId = String(row.id || "").toUpperCase();
-            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_");
+            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_") && !upperId.startsWith("COLONY_STATS_");
         });
     } else {
         return sqliteDb.prepare(`
             SELECT id, title, subject, file_name, file_type, questions_count, duration, status, created_at
             FROM question_sets
-            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%'
+            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%' AND UPPER(id) NOT LIKE 'COLONY_STATS_%'
             ORDER BY id ASC
         `).all() || [];
     }
@@ -802,6 +802,110 @@ async function lockAndSaveProfile(userId, { name, email, phone }) {
     return true;
 }
 
+async function recordColonyAttempt({ userId, userName, examId, paperId, strikeData }) {
+    const cleanUid = String(userId || "").trim();
+    const cleanPaper = paperId === "paper2" ? "paper2" : "paper1";
+    const cleanExam = String(examId || "").trim().toUpperCase();
+    if (!cleanUid || !cleanExam) return { isFirstAttempt: false, stats: null };
+
+    const docId = `COLONY_STATS_${cleanUid}`;
+    let payload = { userId: cleanUid, name: userName || cleanUid, attempts: {}, paper1: null, paper2: null };
+    const existing = await getQuestionSetById(docId);
+    if (existing && existing.questions_json) {
+        try {
+            const parsed = typeof existing.questions_json === "string"
+                ? JSON.parse(existing.questions_json)
+                : existing.questions_json;
+            if (parsed && typeof parsed === "object") {
+                payload = {
+                    userId: cleanUid,
+                    name: userName || parsed.name || cleanUid,
+                    attempts: parsed.attempts || {},
+                    paper1: parsed.paper1 || null,
+                    paper2: parsed.paper2 || null
+                };
+            }
+        } catch (_) {}
+    }
+
+    const attemptKey = `${cleanExam}::${cleanPaper}`;
+    if (payload.attempts[attemptKey]) {
+        return {
+            isFirstAttempt: false,
+            stats: payload[cleanPaper] || { totalStrikes: 0, examsCompleted: 0, avgStrike: 0, totalCorrect: 0, totalRemainingSec: 0 }
+        };
+    }
+
+    const prev = payload[cleanPaper] || { totalStrikes: 0, examsCompleted: 0, avgStrike: 0, totalCorrect: 0, totalRemainingSec: 0 };
+    const nextExams = (Number(prev.examsCompleted) || 0) + 1;
+    const nextStrikes = Number(((Number(prev.totalStrikes) || 0) + (Number(strikeData.exactStrike) || 0)).toFixed(4));
+    const nextCorrect = (Number(prev.totalCorrect) || 0) + (Number(strikeData.correct) || 0);
+    const nextRemaining = (Number(prev.totalRemainingSec) || 0) + (Number(strikeData.remainingSec) || 0);
+    const nextAvg = Number((nextStrikes / nextExams).toFixed(4));
+
+    payload[cleanPaper] = {
+        totalStrikes: nextStrikes,
+        examsCompleted: nextExams,
+        avgStrike: nextAvg,
+        totalCorrect: nextCorrect,
+        totalRemainingSec: nextRemaining
+    };
+    payload.attempts[attemptKey] = {
+        ...strikeData,
+        isFirstAttempt: true,
+        submittedAt: Date.now()
+    };
+
+    await createQuestionSet({
+        id: docId,
+        title: `Colony Stats (${cleanUid})`,
+        subject: "System",
+        duration: 0,
+        status: "hidden",
+        questionsJson: JSON.stringify(payload)
+    });
+
+    return { isFirstAttempt: true, stats: payload[cleanPaper] };
+}
+
+async function listColonyLeaderboard(paperId) {
+    const cleanPaper = paperId === "paper2" ? "paper2" : "paper1";
+    let rows = [];
+    if (isSupabase) {
+        const { data, error } = await supabase
+            .from("question_sets")
+            .select("id, questions_json")
+            .ilike("id", "COLONY_STATS_%");
+        if (!error && Array.isArray(data)) rows = data;
+    } else {
+        rows = sqliteDb.prepare(
+            "SELECT id, questions_json FROM question_sets WHERE UPPER(id) LIKE 'COLONY_STATS_%'"
+        ).all() || [];
+    }
+
+    const students = [];
+    for (const row of rows) {
+        try {
+            const parsed = typeof row.questions_json === "string"
+                ? JSON.parse(row.questions_json)
+                : row.questions_json;
+            const stats = parsed && parsed[cleanPaper];
+            if (stats && Number(stats.examsCompleted) > 0) {
+                students.push({
+                    userId: parsed.userId || String(row.id).replace(/^COLONY_STATS_/i, ""),
+                    name: parsed.name || parsed.userId || "Student",
+                    totalStrikes: Number(stats.totalStrikes) || 0,
+                    examsCompleted: Number(stats.examsCompleted) || 0,
+                    avgStrike: Number(stats.avgStrike) || 0,
+                    totalCorrect: Number(stats.totalCorrect) || 0,
+                    totalRemainingSec: Number(stats.totalRemainingSec) || 0
+                });
+            }
+        } catch (_) {}
+    }
+    return students;
+}
+
 async function getPushAlertSubscribers(setId) {
     const pushId = `PUSH_${String(setId || "").trim()}`;
     const row = await getQuestionSetById(pushId);
@@ -876,6 +980,8 @@ module.exports = {
     deleteRegisteredStudent,
     isProfileLocked,
     lockAndSaveProfile,
+    recordColonyAttempt,
+    listColonyLeaderboard,
     listQuestionSets,
     getQuestionSetById,
     createQuestionSet,
