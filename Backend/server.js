@@ -2289,7 +2289,7 @@ function parseMcqText(rawText) {
                 const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
                 const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
                 answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
-                if (ansExpMatch[4]) explanation = ansExpMatch[4].trim();
+                if (ansExpMatch[4]) explanation = ansExpMatch[4].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
             }
 
             questionPrompt = smartRes.body;
@@ -2374,7 +2374,7 @@ function parseMcqText(rawText) {
             const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
             answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
             if (!explanation && ansExpMatch[4]) {
-                explanation = ansExpMatch[4].trim();
+                explanation = ansExpMatch[4].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
             }
             rawChunk = rawChunk.slice(0, ansExpMatch.index).trim();
         }
