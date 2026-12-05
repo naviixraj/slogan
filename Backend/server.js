@@ -2284,7 +2284,7 @@ function parseMcqText(rawText) {
             let explanation = "";
             let questionPrompt = cleanDoc;
 
-            const ansExpMatch = cleanDoc.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:\s*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
+            const ansExpMatch = cleanDoc.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
             if (ansExpMatch) {
                 const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
                 const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
@@ -2368,7 +2368,7 @@ function parseMcqText(rawText) {
         }
 
         // Inline answer and explanation
-        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:\s*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
+        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
         if (ansExpMatch) {
             const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
             const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
