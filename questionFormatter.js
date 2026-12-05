@@ -10,6 +10,13 @@
 "use strict";
 
 (function () {
+    if (typeof document !== "undefined" && !document.getElementById("neatExamTableFix")) {
+        const st = document.createElement("style");
+        st.id = "neatExamTableFix";
+        st.textContent = ".neat-exam-table th, .neat-exam-table td { white-space: nowrap !important; padding: 10px 14px !important; } .neat-exam-table th:first-child, .neat-exam-table td:first-child { text-align: left; } .neat-exam-table th:not(:first-child), .neat-exam-table td:not(:first-child) { text-align: center; }";
+        document.head.appendChild(st);
+    }
+
     function escapeHtml(str) {
         if (!str) return "";
         return String(str)
