@@ -8,11 +8,11 @@
         const accStrike = (Number(strike.accuracyStrike) || 0).toFixed(2);
         const spdBonus = (Number(strike.speedBonus) || 0).toFixed(2);
         const statusText = data.isFirstAttempt ? "Ranked First Attempt" : "Practice Retake — Unranked";
-        const rankText = data.colonyRank ? `#${data.colonyRank} in ${data.colonyLabel}` : data.colonyLabel;
+        const rankText = data.colonyRank ? `#${data.colonyRank} in ${data.colonyLabel}` : (data.colonyLabel || "Colony");
 
         const card = document.createElement("div");
         card.id = "resultStrikeCard";
-        card.style.cssText = "margin-top:16px;background:linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%);border:1.5px solid rgba(245,215,142,0.45);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 24px rgba(58,1,13,0.2);";
+        card.style.cssText = "margin-top:18px;background:linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%);border:1.5px solid rgba(245,215,142,0.45);border-radius:18px;padding:16px 18px;color:#fff;box-shadow:0 10px 24px rgba(58,1,13,0.2);";
         card.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <div>
@@ -29,15 +29,29 @@
         host.appendChild(card);
     }
 
-    async function renderResultStrikeCard() {
-        const host = document.querySelector(".result-performance-card") || document.querySelector(".result-metrics-section") || document.querySelector("main");
-        if (!host) return;
-
-        let result = null;
+    async function getExamResultSafe() {
         try {
             const raw = localStorage.getItem("examResult");
-            if (raw) result = JSON.parse(raw);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === "object") return parsed;
+            }
         } catch (_) {}
+        try {
+            const res = await fetch("/api/results/latest", { credentials: "same-origin", cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.success && data.result) return data.result;
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    async function renderResultStrikeCard() {
+        const host = document.querySelector(".performance-summary-card") || document.querySelector("main");
+        if (!host) return;
+
+        const result = await getExamResultSafe();
         if (!result) return;
 
         if (result.strikeResult) {
