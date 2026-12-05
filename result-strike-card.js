@@ -2,7 +2,7 @@
     "use strict";
 
     function injectCard(host, data) {
-        if (!host || document.getElementById("resultStrikeCard")) return;
+        if (!host || !data || !data.isFirstAttempt || document.getElementById("resultStrikeCard")) return;
         const strike = data.strike || {};
         const totalStrike = (Number(strike.exactStrike) || 0).toFixed(2);
         const accStrike = (Number(strike.accuracyStrike) || 0).toFixed(2);
