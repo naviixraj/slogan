@@ -131,7 +131,7 @@
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1.5px solid;border-radius:14px;margin-bottom:8px;${hl}">
                         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
                             <div style="min-width:28px;font-size:15px;font-weight:900;color:#5c1322;text-align:center;">#${e.rank}</div>
-                            <div style="width:36px;height:36px;border-radius:50%;background:#5c1322;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">${esc(initials(e.name))}</div>
+                            <div style="width:36px;height:36px;border-radius:50%;background:#5c1322;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;overflow:hidden;">${e.picture ? `<img src="${esc(e.picture)}" alt="${esc(e.name || "Student")}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentNode.textContent='${esc(initials(e.name))}'">` : esc(initials(e.name))}</div>
                             <div style="min-width:0;">
                                 <div style="font-size:14px;font-weight:700;color:#2E1416;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(e.name)}${e.isCurrentUser ? ' <span style="font-size:10.5px;color:#7C1B34;font-weight:800;">(You)</span>' : ""}</div>
                                 <div style="font-size:12.5px;font-weight:800;color:#7C1B34;">${(Number(e.totalStrikes) || 0).toFixed(2)} Strikes</div>

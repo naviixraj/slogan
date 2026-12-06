@@ -988,6 +988,7 @@ async function listColonyLeaderboard(paperId) {
     let rows = [];
     const emailByUserId = new Map();
     const avatarByUserId = new Map();
+    const avatarByEmail = new Map();
     if (isSupabase) {
         const [{ data, error }, { data: candRows }, { data: avatarRows }] = await Promise.all([
             supabase.from("question_sets").select("id, questions_json").ilike("id", "COLONY_STATS_%"),
@@ -1004,8 +1005,12 @@ async function listColonyLeaderboard(paperId) {
             for (const a of avatarRows) {
                 try {
                     const p = typeof a.questions_json === "string" ? JSON.parse(a.questions_json) : a.questions_json;
-                    const uid = String((p && p.userId) || String(a.id).replace(/^AVATAR_/i, "")).trim().toLowerCase();
-                    if (uid && p && p.picture) avatarByUserId.set(uid, p.picture);
+                    const pic = String((p && p.picture) || "").trim();
+                    if (!pic) continue;
+                    const uid = String((p && p.userId) || "").trim().toLowerCase();
+                    const em = String((p && p.email) || (String(a.id).toUpperCase().startsWith("AVATAR_EMAIL_") ? String(a.id).slice(13) : "")).trim().toLowerCase();
+                    if (uid) avatarByUserId.set(uid, pic);
+                    if (em) avatarByEmail.set(em, pic);
                 } catch (_) {}
             }
         }
@@ -1026,8 +1031,12 @@ async function listColonyLeaderboard(paperId) {
             for (const a of avatarRows) {
                 try {
                     const p = typeof a.questions_json === "string" ? JSON.parse(a.questions_json) : a.questions_json;
-                    const uid = String((p && p.userId) || String(a.id).replace(/^AVATAR_/i, "")).trim().toLowerCase();
-                    if (uid && p && p.picture) avatarByUserId.set(uid, p.picture);
+                    const pic = String((p && p.picture) || "").trim();
+                    if (!pic) continue;
+                    const uid = String((p && p.userId) || "").trim().toLowerCase();
+                    const em = String((p && p.email) || (String(a.id).toUpperCase().startsWith("AVATAR_EMAIL_") ? String(a.id).slice(13) : "")).trim().toLowerCase();
+                    if (uid) avatarByUserId.set(uid, pic);
+                    if (em) avatarByEmail.set(em, pic);
                 } catch (_) {}
             }
         } catch (_) {}
@@ -1043,8 +1052,8 @@ async function listColonyLeaderboard(paperId) {
             if (stats && Number(stats.examsCompleted) > 0) {
                 const uid = parsed.userId || String(row.id).replace(/^COLONY_STATS_/i, "");
                 const uidLower = String(uid).trim().toLowerCase();
-                const email = emailByUserId.get(uidLower) || parsed.email || "";
-                const storedPic = avatarByUserId.get(uidLower) || parsed.picture || "";
+                const email = String(emailByUserId.get(uidLower) || parsed.email || "").trim();
+                const storedPic = avatarByUserId.get(uidLower) || avatarByEmail.get(email.toLowerCase()) || parsed.picture || "";
                 students.push({
                     userId: uid,
                     name: parsed.name || parsed.userId || "Student",

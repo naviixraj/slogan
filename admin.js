@@ -2448,14 +2448,21 @@ function renderAdminLeaderboardRows(rows, colony) {
 
     itemsEl.innerHTML = rows.map((entry, idx) => {
         const name = entry.name || entry.userId || "Student";
+        const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
         const exams = Number(entry.examsCompleted || 0);
         const avg = Number(entry.avgStrike || 0).toFixed(2);
         const strikes = Number(entry.totalStrikes || 0).toFixed(2);
+        const avatarHtml = entry.picture
+            ? `<img src="${String(entry.picture).replace(/"/g, "&quot;")}" alt="${name.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentNode.textContent='${inits.replace(/'/g, "")}'">`
+            : inits;
         return `
             <div class="leader-card">
-                <div>
-                    <strong style="display:block; font-size:13.5px; color:#3A010D;">#${entry.rank || idx + 1} &bull; ${name}</strong>
-                    <span style="font-size:11.5px; color:#6E4A4E;">${exams} Exam${exams === 1 ? "" : "s"} &bull; ${avg} Avg</span>
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <div style="width:36px;height:36px;border-radius:50%;background:#5c1322;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;overflow:hidden;">${avatarHtml}</div>
+                    <div style="min-width:0;">
+                        <strong style="display:block; font-size:13.5px; color:#3A010D;">#${entry.rank || idx + 1} &bull; ${name}</strong>
+                        <span style="font-size:11.5px; color:#6E4A4E;">${exams} Exam${exams === 1 ? "" : "s"} &bull; ${avg} Avg</span>
+                    </div>
                 </div>
                 <strong style="font-size:13px; color:#5B1024;">${strikes} Strikes</strong>
             </div>
