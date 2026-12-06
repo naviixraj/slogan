@@ -2160,6 +2160,10 @@ function splitOptionsSmart(str) {
         const matches = [];
         let m;
         while ((m = regex.exec(str)) !== null) {
+            const lineStart = str.lastIndexOf("\n", m.index) + 1;
+            const lineEndIdx = str.indexOf("\n", m.index);
+            const lineText = str.slice(lineStart, lineEndIdx === -1 ? str.length : lineEndIdx).trim();
+            if (lineText.startsWith("|")) continue;
             matches.push({ key: mapFn ? mapFn(m[1]) : m[1], rawLabel: m[1], index: m.index, len: m[0].length });
         }
         for (let i = 0; i <= matches.length - 4; i++) {
@@ -2200,6 +2204,9 @@ function splitOptionsSmart(str) {
 
     // 2. Lettered options: (A)... (B)... (C)... (D)...
     findSeq(/(?:^|\n|\s)\(([A-D])\)\s+/gi, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => k.toUpperCase());
+
+    // 2a. Dot-lettered options: A. ... B. ... C. ... D. ...
+    findSeq(/(?:^|\n|\s)([A-D])\.\s+/g, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => k.toUpperCase());
 
     // 2b. Tamil lettered options: (அ)... (ஆ)... (இ)... (ஈ)...
     findSeq(/(?:^|\n|\s)\(([அஆஇஈ])\)\s+/gi, ["A", "B", "C", "D"], ["அ", "ஆ", "இ", "ஈ"], k => k === "அ" ? "A" : k === "ஆ" ? "B" : k === "இ" ? "C" : "D");
