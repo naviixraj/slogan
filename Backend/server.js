@@ -2249,9 +2249,12 @@ function splitOptionsSmart(str) {
 function formatStatementsVertical(text) {
     if (!text || typeof text !== "string") return text;
 
-    // Skip if it's already match lists or tables
-    if (/(?:List\s*[-–—:]?\s*(?:I|1|A|One)|பட்டியல்\s*[-–—:]?\s*(?:I|1|ஒன்று|முதல்))/i.test(text) &&
-        /(?:List\s*[-–—:]?\s*(?:II|2|B|Two)|பட்டியல்\s*[-–—:]?\s*(?:II|2|இரண்டு))/i.test(text)) {
+    // Skip if it's already match lists (List-I/List-II, Set-I/Set-II) or contains a markdown table
+    if (/(?:^|\n)\s*\|[^\n]+\|/.test(text)) {
+        return text;
+    }
+    if (/(?:(?:List|Set)\s*[-–—:]?\s*(?:I|1|A|One)|பட்டியல்\s*[-–—:]?\s*(?:I|1|ஒன்று|முதல்))/i.test(text) &&
+        /(?:(?:List|Set)\s*[-–—:]?\s*(?:II|2|B|Two)|பட்டியல்\s*[-–—:]?\s*(?:II|2|இரண்டு))/i.test(text)) {
         return text;
     }
 
