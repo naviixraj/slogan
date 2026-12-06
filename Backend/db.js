@@ -820,6 +820,24 @@ async function lockAndSaveProfile(userId, { name, email, phone }) {
             questionsJson: JSON.stringify({ locked: true, lockedAt: new Date().toISOString(), name, email, phone })
         });
     } catch (_) {}
+    try {
+        const statsKey = `COLONY_STATS_${cleanId.toLowerCase()}`;
+        const existingStats = await getQuestionSetById(statsKey);
+        if (existingStats && existingStats.questions_json) {
+            const parsedStats = typeof existingStats.questions_json === "string"
+                ? JSON.parse(existingStats.questions_json)
+                : existingStats.questions_json;
+            if (parsedStats && typeof parsedStats === "object") {
+                parsedStats.name = name;
+                const updatedJson = JSON.stringify(parsedStats);
+                if (isSupabase) {
+                    await supabase.from("question_sets").update({ questions_json: updatedJson }).eq("id", existingStats.id);
+                } else {
+                    sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?").run(updatedJson, existingStats.id);
+                }
+            }
+        }
+    } catch (_) {}
     return true;
 }
 
