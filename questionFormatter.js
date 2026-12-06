@@ -13,7 +13,7 @@
     if (typeof document !== "undefined" && !document.getElementById("neatExamTableFix")) {
         const st = document.createElement("style");
         st.id = "neatExamTableFix";
-        st.textContent = ".neat-exam-table th, .neat-exam-table td { white-space: nowrap !important; padding: 10px 14px !important; } .neat-exam-table th:first-child, .neat-exam-table td:first-child { text-align: left; } .neat-exam-table th:not(:first-child), .neat-exam-table td:not(:first-child) { text-align: center; }";
+        st.textContent = ".neat-exam-table th, .neat-exam-table td { white-space: nowrap !important; padding: 10px 14px !important; border: 1px solid #e2e8f0; } .neat-exam-table th:first-child, .neat-exam-table td:first-child { text-align: left; } .neat-exam-table th:not(:first-child), .neat-exam-table td:not(:first-child), .neat-exam-table th[colspan], .neat-exam-table tr:nth-child(2) th { text-align: center; }";
         document.head.appendChild(st);
     }
 

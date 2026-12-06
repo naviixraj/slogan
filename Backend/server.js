@@ -2038,6 +2038,32 @@ async function extractPdfText(buffer) {
 function convertHtmlTablesToMarkdown(html) {
     if (!html) return "";
     let processed = html.replace(/<table[\s\S]*?<\/table>/gi, (tableHtml) => {
+        if (/\b(?:colspan|rowspan)\s*=/i.test(tableHtml)) {
+            const trMatches = tableHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+            const htmlRows = [];
+            trMatches.forEach((tr, rIdx) => {
+                const cellMatches = tr.match(/<(?:td|th)[\s\S]*?<\/(?:td|th)>/gi) || [];
+                const htmlCells = [];
+                for (const cell of cellMatches) {
+                    const tagMatch = cell.match(/^<(td|th)([^>]*)>([\s\S]*)<\/(?:td|th)>$/i);
+                    if (!tagMatch) continue;
+                    const attrs = tagMatch[2] || "";
+                    const colspanM = attrs.match(/\bcolspan\s*=\s*["']?(\d+)["']?/i);
+                    const rowspanM = attrs.match(/\browspan\s*=\s*["']?(\d+)["']?/i);
+                    const spanAttrs = (colspanM ? ` colspan="${colspanM[1]}"` : "") + (rowspanM ? ` rowspan="${rowspanM[1]}"` : "");
+                    const cellTag = (tagMatch[1].toLowerCase() === "th" || rIdx < 2 && (colspanM || rowspanM || trMatches.length > 2)) ? "th" : "td";
+                    const cellText = tagMatch[3].replace(/<br\s*\/?>/gi, " ").replace(/<\/p>\s*<p[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+                    const escText = cellText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    htmlCells.push(`<${cellTag}${spanAttrs}>${escText}</${cellTag}>`);
+                }
+                if (htmlCells.length > 0) htmlRows.push(`<tr>${htmlCells.join("")}</tr>`);
+            });
+            if (htmlRows.length > 0) {
+                return `\n\n<div class="neat-table-scroll"><table class="neat-exam-table"><tbody>${htmlRows.join("")}</tbody></table></div>\n\n`;
+            }
+            return "";
+        }
+
         const rows = [];
         const trMatches = tableHtml.match(/<tr[\s\S]*?<\/tr>/gi) || [];
         for (const tr of trMatches) {
