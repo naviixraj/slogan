@@ -4211,14 +4211,28 @@ app.get("/api/colony/leaderboard", async (req, res) => {
     }
     try {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-        const paperId = req.query.colony === "paper2" ? "paper2" : "paper1";
+        const isAdmin = String(req.session.candidate.role || "").trim().toLowerCase() === "admin";
+        const comboRaw = String(req.session.candidate.examCombination || "").trim().toLowerCase();
+        const studentPaper = (comboRaw.includes("paper2") || comboRaw === "2" || comboRaw.includes("paper 2"))
+            ? "paper2"
+            : "paper1";
+        const allowedColonies = isAdmin ? ["paper1", "paper2"] : [studentPaper];
+        const requestedColony = req.query.colony === "paper2" ? "paper2" : "paper1";
+        const paperId = isAdmin ? requestedColony : studentPaper;
+
         const currentUserId = String(req.session.candidate.userId || "").toLowerCase();
         const rawList = await unifiedDb.listColonyLeaderboard(paperId);
         const ranked = strikeEngine.rankColonyStudents(rawList).map(entry => ({
             ...entry,
             isCurrentUser: String(entry.userId || "").toLowerCase() === currentUserId
         }));
-        return res.json({ success: true, colony: paperId, entries: ranked });
+        return res.json({
+            success: true,
+            colony: paperId,
+            allowedColonies,
+            isAdmin,
+            entries: ranked
+        });
     } catch (err) {
         console.error("Colony leaderboard error:", err);
         return res.status(500).json({ success: false, message: "Failed to load colony leaderboard." });

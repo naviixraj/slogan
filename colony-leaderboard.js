@@ -20,17 +20,24 @@
             .join("") || "ST";
     }
 
+    function updateColonyTabStyles(wrap, allowedColonies) {
+        if (!wrap) return;
+        wrap.querySelectorAll("[data-colony-tab]").forEach(btn => {
+            const tabColony = btn.getAttribute("data-colony-tab");
+            if (Array.isArray(allowedColonies)) {
+                btn.style.display = allowedColonies.includes(tabColony) ? "" : "none";
+            }
+            const isAct = tabColony === activeColony;
+            btn.style.background = isAct ? "linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%)" : "#faf6f0";
+            btn.style.color = isAct ? "#f5d78e" : "#4a0e1b";
+            btn.style.borderColor = isAct ? "#5c1322" : "#e2b887";
+        });
+    }
+
     async function loadColonyLeaderboard(colony) {
         activeColony = colony === "paper2" ? "paper2" : "paper1";
         const wrap = document.getElementById("colonyTabsWrap");
-        if (wrap) {
-            wrap.querySelectorAll("[data-colony-tab]").forEach(btn => {
-                const isAct = btn.getAttribute("data-colony-tab") === activeColony;
-                btn.style.background = isAct ? "linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%)" : "#faf6f0";
-                btn.style.color = isAct ? "#f5d78e" : "#4a0e1b";
-                btn.style.borderColor = isAct ? "#5c1322" : "#e2b887";
-            });
-        }
+        updateColonyTabStyles(wrap, null);
 
         try {
             const res = await fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(activeColony)}`, {
@@ -39,6 +46,12 @@
             });
             const data = await res.json();
             if (!res.ok || !data.success) throw new Error("Failed");
+            if (data.colony === "paper1" || data.colony === "paper2") {
+                activeColony = data.colony;
+            }
+            if (Array.isArray(data.allowedColonies)) {
+                updateColonyTabStyles(wrap, data.allowedColonies);
+            }
             renderIntoExistingLeaderboard(data.entries || []);
         } catch (_) {
             renderIntoExistingLeaderboard([]);
