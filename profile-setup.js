@@ -13,13 +13,21 @@
                 if (!avatarSrc && email && window.crypto && window.crypto.subtle) {
                     const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
                     const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-                    avatarSrc = `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
+                    avatarSrc = `https://gravatar.com/avatar/${hash}?s=160&d=404`;
                 }
                 if (avatarSrc) {
+                    const name = String(data.candidate.name || data.candidate.userId || "ST").trim();
+                    const inits = name.split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
                     ["mobileProfileAvatar", "adminMobileAvatar", "sidebarAvatar", "profileAvatar"].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) {
-                            el.innerHTML = `<img src="${avatarSrc}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+                            const img = document.createElement("img");
+                            img.src = avatarSrc;
+                            img.alt = "Profile";
+                            img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;";
+                            img.onerror = () => { el.textContent = inits; };
+                            el.innerHTML = "";
+                            el.appendChild(img);
                         }
                     });
                 }

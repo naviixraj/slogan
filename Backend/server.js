@@ -1193,6 +1193,9 @@ app.get("/api/auth/google/callback", async (req, res) => {
                     role: candidate.role || "Student",
                     picture: googlePicture || candidate.picture || candidate.avatar_url || ""
                 };
+                if (req.session.candidate.picture) {
+                    unifiedDb.saveCandidateAvatar(candidate.user_id, req.session.candidate.picture).catch(() => {});
+                }
                 req.session.save(() => {
                     const nextUrl = candidate.role === "Admin" ? "/admin.html" : "/tests.html";
                     res.redirect(nextUrl + "?auth_token=" + Date.now());
@@ -1290,6 +1293,9 @@ app.post("/api/auth/google", async (req, res) => {
             role: candidate.role || "Student",
             picture: googlePicture || candidate.picture || candidate.avatar_url || ""
         };
+        if (sessionCandidate.picture) {
+            unifiedDb.saveCandidateAvatar(candidate.user_id, sessionCandidate.picture).catch(() => {});
+        }
 
         const saveGoogleAndRespond = () => {
             req.session.candidate = sessionCandidate;
@@ -1471,11 +1477,16 @@ app.get("/api/me", async (req, res) => {
                 };
             }
         }
-        if (!req.session.candidate.picture && req.session.candidate.email) {
-            const cleanEmail = String(req.session.candidate.email).trim().toLowerCase();
-            if (cleanEmail.includes("@")) {
-                const hash = crypto.createHash("sha256").update(cleanEmail).digest("hex");
-                req.session.candidate.picture = `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
+        if (!req.session.candidate.picture) {
+            const savedPic = await unifiedDb.getCandidateAvatar(req.session.candidate.userId);
+            if (savedPic) {
+                req.session.candidate.picture = savedPic;
+            } else if (req.session.candidate.email) {
+                const cleanEmail = String(req.session.candidate.email).trim().toLowerCase();
+                if (cleanEmail.includes("@")) {
+                    const hash = crypto.createHash("sha256").update(cleanEmail).digest("hex");
+                    req.session.candidate.picture = `https://gravatar.com/avatar/${hash}?s=160&d=404`;
+                }
             }
         }
     } catch (e) {}

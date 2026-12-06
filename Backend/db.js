@@ -15,7 +15,52 @@ function getEmailAvatarUrl(email, storedPicture) {
     const cleanEmail = String(email || "").trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes("@")) return "";
     const hash = crypto.createHash("sha256").update(cleanEmail).digest("hex");
-    return `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
+    return `https://gravatar.com/avatar/${hash}?s=160&d=404`;
+}
+
+async function saveCandidateAvatar(userId, pictureUrl) {
+    const cleanId = String(userId || "").trim().toLowerCase();
+    const pic = String(pictureUrl || "").trim();
+    if (!cleanId || !pic) return false;
+    const avatarId = `AVATAR_${cleanId}`;
+    const payloadJson = JSON.stringify({ userId: cleanId, picture: pic, updatedAt: new Date().toISOString() });
+    try {
+        const existing = await getQuestionSetById(avatarId);
+        if (existing) {
+            if (isSupabase) {
+                await supabase.from("question_sets").update({ questions_json: payloadJson }).eq("id", existing.id);
+            } else {
+                sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?").run(payloadJson, existing.id);
+            }
+        } else {
+            await createQuestionSet({
+                id: avatarId,
+                title: `Avatar (${cleanId})`,
+                subject: "System",
+                duration: 0,
+                status: "hidden",
+                questionsJson: payloadJson
+            });
+        }
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+async function getCandidateAvatar(userId) {
+    const cleanId = String(userId || "").trim().toLowerCase();
+    if (!cleanId) return "";
+    try {
+        const row = await getQuestionSetById(`AVATAR_${cleanId}`);
+        if (!row || !row.questions_json) return "";
+        const parsed = typeof row.questions_json === "string"
+            ? JSON.parse(row.questions_json)
+            : row.questions_json;
+        return String((parsed && parsed.picture) || "").trim();
+    } catch (_) {
+        return "";
+    }
 }
 
 let sqliteDb = null;
@@ -921,15 +966,26 @@ async function listColonyLeaderboard(paperId) {
     const cleanPaper = paperId === "paper2" ? "paper2" : "paper1";
     let rows = [];
     const emailByUserId = new Map();
+    const avatarByUserId = new Map();
     if (isSupabase) {
-        const [{ data, error }, { data: candRows }] = await Promise.all([
+        const [{ data, error }, { data: candRows }, { data: avatarRows }] = await Promise.all([
             supabase.from("question_sets").select("id, questions_json").ilike("id", "COLONY_STATS_%"),
-            supabase.from("candidates").select("user_id, email")
+            supabase.from("candidates").select("user_id, email"),
+            supabase.from("question_sets").select("id, questions_json").ilike("id", "AVATAR_%")
         ]);
         if (!error && Array.isArray(data)) rows = data;
         if (Array.isArray(candRows)) {
             for (const c of candRows) {
                 if (c && c.user_id) emailByUserId.set(String(c.user_id).trim().toLowerCase(), c.email || "");
+            }
+        }
+        if (Array.isArray(avatarRows)) {
+            for (const a of avatarRows) {
+                try {
+                    const p = typeof a.questions_json === "string" ? JSON.parse(a.questions_json) : a.questions_json;
+                    const uid = String((p && p.userId) || String(a.id).replace(/^AVATAR_/i, "")).trim().toLowerCase();
+                    if (uid && p && p.picture) avatarByUserId.set(uid, p.picture);
+                } catch (_) {}
             }
         }
     } else {
@@ -940,6 +996,18 @@ async function listColonyLeaderboard(paperId) {
             const candRows = sqliteDb.prepare("SELECT user_id, email FROM candidates").all() || [];
             for (const c of candRows) {
                 if (c && c.user_id) emailByUserId.set(String(c.user_id).trim().toLowerCase(), c.email || "");
+            }
+        } catch (_) {}
+        try {
+            const avatarRows = sqliteDb.prepare(
+                "SELECT id, questions_json FROM question_sets WHERE UPPER(id) LIKE 'AVATAR_%'"
+            ).all() || [];
+            for (const a of avatarRows) {
+                try {
+                    const p = typeof a.questions_json === "string" ? JSON.parse(a.questions_json) : a.questions_json;
+                    const uid = String((p && p.userId) || String(a.id).replace(/^AVATAR_/i, "")).trim().toLowerCase();
+                    if (uid && p && p.picture) avatarByUserId.set(uid, p.picture);
+                } catch (_) {}
             }
         } catch (_) {}
     }
@@ -953,11 +1021,13 @@ async function listColonyLeaderboard(paperId) {
             const stats = parsed && parsed[cleanPaper];
             if (stats && Number(stats.examsCompleted) > 0) {
                 const uid = parsed.userId || String(row.id).replace(/^COLONY_STATS_/i, "");
-                const email = emailByUserId.get(String(uid).trim().toLowerCase()) || parsed.email || "";
+                const uidLower = String(uid).trim().toLowerCase();
+                const email = emailByUserId.get(uidLower) || parsed.email || "";
+                const storedPic = avatarByUserId.get(uidLower) || parsed.picture || "";
                 students.push({
                     userId: uid,
                     name: parsed.name || parsed.userId || "Student",
-                    picture: getEmailAvatarUrl(email, parsed.picture),
+                    picture: getEmailAvatarUrl(email, storedPic),
                     totalStrikes: Number(stats.totalStrikes) || 0,
                     examsCompleted: Number(stats.examsCompleted) || 0,
                     avgStrike: Number(stats.avgStrike) || 0,
@@ -1044,6 +1114,8 @@ module.exports = {
     deleteRegisteredStudent,
     isProfileLocked,
     lockAndSaveProfile,
+    saveCandidateAvatar,
+    getCandidateAvatar,
     recordColonyAttempt,
     listColonyLeaderboard,
     listQuestionSets,

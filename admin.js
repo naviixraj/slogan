@@ -2427,7 +2427,7 @@ function renderAdminLeaderboardRows(rows, colony) {
             const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
             if (av) {
                 if (entry.picture) {
-                    av.innerHTML = `<img src="${String(entry.picture).replace(/"/g, "&quot;")}" alt="${name.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+                    av.innerHTML = `<img src="${String(entry.picture).replace(/"/g, "&quot;")}" alt="${name.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.parentNode.textContent='${inits.replace(/'/g, "")}'">`;
                 } else {
                     av.textContent = inits;
                 }

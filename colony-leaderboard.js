@@ -99,7 +99,8 @@
             if (entry) {
                 if (avatar) {
                     if (entry.picture) {
-                        avatar.innerHTML = `<img src="${esc(entry.picture)}" alt="${esc(entry.name || "Student")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+                        const inits = initials(entry.name);
+                        avatar.innerHTML = `<img src="${esc(entry.picture)}" alt="${esc(entry.name || "Student")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" onerror="this.parentNode.textContent='${esc(inits)}'">`;
                     } else {
                         avatar.textContent = initials(entry.name);
                     }
