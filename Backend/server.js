@@ -128,7 +128,7 @@ app.use(
                 "script-src-attr": ["'self'", "'unsafe-inline'"],
                 "style-src": ["'self'", "https:", "'unsafe-inline'"],
                 "font-src": ["'self'", "https:", "data:"],
-                "img-src": ["'self'", "data:", "blob:"],
+                "img-src": ["'self'", "data:", "blob:", "https://lh3.googleusercontent.com", "https://*.googleusercontent.com", "https://gravatar.com", "https://www.gravatar.com"],
                 "frame-src": ["'self'", "https://accounts.google.com"],
                 "connect-src": ["'self'", "https://accounts.google.com"]
             }
