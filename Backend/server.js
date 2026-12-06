@@ -2416,6 +2416,14 @@ function parseMcqText(rawText) {
                 explanation = ansExpMatch[4].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
             }
             rawChunk = rawChunk.slice(0, ansExpMatch.index).trim();
+        } else {
+            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*)))?$/i);
+            if (valAnsMatch) {
+                if (!explanation && valAnsMatch[2]) {
+                    explanation = valAnsMatch[2].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
+                }
+                rawChunk = rawChunk.slice(0, valAnsMatch.index).trim();
+            }
         }
 
         // Remove options label e.g. விருப்பங்கள் / தெரிவுகள்
