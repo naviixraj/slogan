@@ -160,8 +160,9 @@ function setActiveNav(activeBtn) {
     const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
     const desktopNotesNav = document.getElementById("desktopNotesNav");
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
+    const desktopRanksNav = document.getElementById("desktopRanksNav");
     const desktopProfileNav = document.getElementById("desktopProfileNav");
-    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopProfileNav, helpNav].forEach(btn => {
+    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopRanksNav, desktopProfileNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) {
@@ -2408,16 +2409,34 @@ const adminNotesCatalog = [
     }
 ];
 
-async function loadAdminLeaderboard() {
+let activeAdminColony = "paper1";
+
+async function loadAdminLeaderboard(colony) {
+    if (colony === "paper1" || colony === "paper2") {
+        activeAdminColony = colony;
+    }
+    const tabsWrap = document.getElementById("adminColonyTabsWrap");
+    if (tabsWrap) {
+        tabsWrap.querySelectorAll("[data-admin-colony-tab]").forEach(btn => {
+            const isAct = btn.getAttribute("data-admin-colony-tab") === activeAdminColony;
+            btn.style.background = isAct ? "linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%)" : "#faf6f0";
+            btn.style.color = isAct ? "#f5d78e" : "#4a0e1b";
+            btn.style.borderColor = isAct ? "#5c1322" : "#e2b887";
+        });
+    }
+
     const itemsEl = document.getElementById("adminLeaderboardItems");
     if (!itemsEl) return;
     if (itemsEl.children.length === 0 && window.SLOGONLoader) {
         itemsEl.innerHTML = window.SLOGONLoader.skeletons("row", 5);
     }
     try {
-        const res = await fetch("/api/leaderboard", { credentials: "same-origin" });
+        const res = await fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(activeAdminColony)}`, {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
         const data = await res.json();
-        const rows = (data && data.success && Array.isArray(data.leaderboard)) ? data.leaderboard : [];
+        const rows = (data && data.success && Array.isArray(data.entries)) ? data.entries : [];
 
         for (let r = 1; r <= 3; r++) {
             const entry = rows[r - 1];
@@ -2425,34 +2444,35 @@ async function loadAdminLeaderboard() {
             const nm = document.getElementById(`adminPodiumName${r}`);
             const sc = document.getElementById(`adminPodiumScore${r}`);
             if (entry) {
-                const name = entry.studentName || entry.name || "Candidate";
-                const inits = name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "C";
+                const name = entry.name || entry.userId || "Student";
+                const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
                 if (av) av.textContent = inits;
                 if (nm) nm.textContent = name;
-                if (sc) sc.textContent = `${entry.score ?? 0} / ${entry.total ?? 0}`;
+                if (sc) sc.textContent = `${Number(entry.totalStrikes || 0).toFixed(2)} Strikes`;
             } else {
                 if (av) av.textContent = "—";
                 if (nm) nm.textContent = "—";
-                if (sc) sc.textContent = "0 / 0";
+                if (sc) sc.textContent = "0.00 Strikes";
             }
         }
 
         if (!rows.length) {
-            itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">No examination results yet.</span></div>`;
+            itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">No ${activeAdminColony === "paper2" ? "Paper 2" : "Paper 1"} colony strikes yet.</span></div>`;
             return;
         }
 
         itemsEl.innerHTML = rows.map((entry, idx) => {
-            const name = entry.studentName || entry.name || "Candidate";
-            const testTitle = entry.testTitle || entry.examTitle || "Mock Test";
-            const pct = entry.total ? Math.round((entry.score / entry.total) * 100) : 0;
+            const name = entry.name || entry.userId || "Student";
+            const exams = Number(entry.examsCompleted || 0);
+            const avg = Number(entry.avgStrike || 0).toFixed(2);
+            const strikes = Number(entry.totalStrikes || 0).toFixed(2);
             return `
                 <div class="leader-card">
                     <div>
-                        <strong style="display:block; font-size:13.5px; color:#3A010D;">#${idx + 1} &bull; ${name}</strong>
-                        <span style="font-size:11.5px; color:#6E4A4E;">${testTitle}</span>
+                        <strong style="display:block; font-size:13.5px; color:#3A010D;">#${entry.rank || idx + 1} &bull; ${name}</strong>
+                        <span style="font-size:11.5px; color:#6E4A4E;">${exams} Exam${exams === 1 ? "" : "s"} &bull; ${avg} Avg</span>
                     </div>
-                    <strong style="font-size:13px; color:#5B1024;">${entry.score ?? 0}/${entry.total ?? 0} (${pct}%)</strong>
+                    <strong style="font-size:13px; color:#5B1024;">${strikes} Strikes</strong>
                 </div>
             `;
         }).join("");
@@ -2460,6 +2480,28 @@ async function loadAdminLeaderboard() {
         itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">Unable to load student standings right now.</span></div>`;
     }
 }
+
+(function initAdminDesktopRanks() {
+    const tabsWrap = document.getElementById("adminColonyTabsWrap");
+    if (tabsWrap) {
+        tabsWrap.querySelectorAll("[data-admin-colony-tab]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                loadAdminLeaderboard(btn.getAttribute("data-admin-colony-tab"));
+            });
+        });
+    }
+    const desktopRanksNav = document.getElementById("desktopRanksNav");
+    if (desktopRanksNav) {
+        desktopRanksNav.addEventListener("click", () => {
+            if (typeof hideAllSections === "function") hideAllSections();
+            const ranksSection = document.getElementById("adminRanksSection");
+            if (ranksSection) ranksSection.style.display = "block";
+            if (typeof setActiveNav === "function") setActiveNav(desktopRanksNav);
+            loadAdminLeaderboard(activeAdminColony);
+        });
+    }
+})();
+
 
 function initAdminMobileTabs() {
     const tabHomeBtn = document.getElementById("tabHomeBtn");

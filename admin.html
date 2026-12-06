@@ -5539,6 +5539,18 @@
                 <span class="nav-text">Students</span>
             </button>
 
+            <button class="nav-link" id="desktopRanksNav" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                    <path d="M4 22h16"/>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                </svg>
+                <span class="nav-text">Student Ranks</span>
+            </button>
+
             <a class="nav-link" href="QUESTION_AUTHORING_BLUEPRINT.pdf" target="_blank" style="text-decoration: none;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -6291,6 +6303,11 @@
                             </a>
                         </div>
                     </div>
+                </div>
+
+                <div id="adminColonyTabsWrap" style="display:flex;gap:8px;margin-bottom:14px;background:#faf6f0;border:1.5px solid #e2b887;border-radius:16px;padding:8px;">
+                    <button type="button" data-admin-colony-tab="paper1" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #5c1322;background:linear-gradient(135deg,#5c1322 0%,#4a0e1b 100%);color:#f5d78e;font-size:13px;font-weight:800;cursor:pointer;">Paper 1 Colony</button>
+                    <button type="button" data-admin-colony-tab="paper2" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2b887;background:#faf6f0;color:#4a0e1b;font-size:13px;font-weight:800;cursor:pointer;">Paper 2 Colony</button>
                 </div>
 
                 <div class="mobile-leaderboard-banner">
@@ -7069,7 +7086,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261206-paper-filter-v7"></script>
+    <script src="admin.js?v=20261206-admin-ranks-v8"></script>
     <script src="profile-setup.js?v=20261204-v1"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>
