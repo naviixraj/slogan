@@ -338,6 +338,12 @@ function renderSets() {
 
     const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
     const filter = statusFilter ? statusFilter.value : "all";
+    const paperFilterEl = document.getElementById("adminPaperFilter");
+    if (paperFilterEl && !paperFilterEl._bound) {
+        paperFilterEl._bound = true;
+        paperFilterEl.addEventListener("change", renderSets);
+    }
+    const paperFilter = paperFilterEl ? paperFilterEl.value : "all";
 
     const matches = activeSets.filter(s => {
         const titleStr = (s.title || "").toLowerCase();
@@ -346,7 +352,10 @@ function renderSets() {
         const matchesSearch = titleStr.includes(term) || idStr.includes(term) || subjStr.includes(term);
         const fileType = (s.file_type || s.fileType || "").toLowerCase();
         const matchesFilter = filter === "all" || fileType === filter || (filter === "excel" && (fileType === "xlsx" || fileType === "xls"));
-        return matchesSearch && matchesFilter;
+        const matchesPaper = paperFilter === "all"
+            || (paperFilter === "paper1" && subjStr.includes("paper 1"))
+            || (paperFilter === "paper2" && subjStr.includes("paper 2"));
+        return matchesSearch && matchesFilter && matchesPaper;
     });
 
     // Sort question sets in sequential order (SET01, SET02, SET03, ...)

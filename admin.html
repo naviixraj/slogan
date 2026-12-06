@@ -5729,7 +5729,12 @@
                                 <circle cx="10.8" cy="10.8" r="6.8"/>
                                 <path d="m16 16 5 5"/>
                             </svg>
-                            <input id="searchInput" type="search" placeholder="Search examination sets..." aria-label="Search examinations">
+                            <input id="searchInput" type="search" placeholder="Search examination sets..." aria-label="Search examinations" style="flex: 1; min-width: 0;">
+                            <select id="adminPaperFilter" aria-label="Filter by paper" style="border: none; border-left: 1px solid #e2e8f0; background: transparent; padding: 4px 10px 4px 12px; font-weight: 700; font-size: 13px; color: #4f0a1b; cursor: pointer; outline: none; flex-shrink: 0;">
+                                <option value="all">All</option>
+                                <option value="paper1">Paper 1</option>
+                                <option value="paper2">Paper 2</option>
+                            </select>
                         </label>
                         <div class="toolbar-actions-group">
                             <button type="button" class="btn-toolbar-action btn-toolbar-upload" id="toolbarUploadBtn">
@@ -7064,7 +7069,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261117-v1"></script>
-    <script src="admin.js?v=20261204-dropzone-reset-v6"></script>
+    <script src="admin.js?v=20261206-paper-filter-v7"></script>
     <script src="profile-setup.js?v=20261204-v1"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>
