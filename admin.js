@@ -921,7 +921,7 @@ async function inspectSet(setId) {
                             </div>
                             <div class="q-explanation">
                                 <strong>💡 Solution Explanation:</strong>
-                                ${exp}
+                                ${window.renderNeatExplanation && q.explanation ? window.renderNeatExplanation(q.explanation) : exp}
                             </div>
                             <div class="q-footer">
                                 <button type="button" class="btn-edit-single-q" data-setid="${setIdSafe}" data-qnum="${qNum}" title="Edit Question ${qNum}" aria-label="Edit Question ${qNum}">

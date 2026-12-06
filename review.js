@@ -213,10 +213,17 @@ async function loadAnswerReview() {
             explanationHeading.textContent = "Explanation";
             explanationBox.appendChild(explanationHeading);
 
-            const explanationText = document.createElement("p");
-            explanationText.textContent =
-                question.explanation ||
-                "No explanation has been added to this question yet.";
+            const explanationText = document.createElement("div");
+            if (question.explanation && window.renderNeatExplanation) {
+                explanationText.innerHTML = window.renderNeatExplanation(question.explanation);
+            } else if (question.explanation) {
+                explanationText.style.whiteSpace = "pre-line";
+                explanationText.textContent = String(question.explanation)
+                    .replace(/([^\n])\s+(Step\s+\d+\s*:)/gi, "$1\n$2")
+                    .replace(/([^\n])\s+(Final\s+Answer\s*:)/gi, "$1\n$2");
+            } else {
+                explanationText.textContent = "No explanation has been added to this question yet.";
+            }
 
             explanationBox.appendChild(explanationText);
             card.appendChild(explanationBox);

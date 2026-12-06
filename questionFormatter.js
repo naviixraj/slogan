@@ -966,13 +966,31 @@
         return html;
     }
 
+    function renderNeatExplanation(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text) return "No solution explanation provided.";
+        const normalized = text
+            .replace(/\r\n/g, "\n")
+            .replace(/([^\n])\s+(Step\s+\d+\s*:)/gi, "$1\n$2")
+            .replace(/([^\n])\s+(Final\s+Answer\s*:)/gi, "$1\n$2")
+            .replace(/([^\n])\s+(படி\s+\d+\s*:)/gi, "$1\n$2")
+            .replace(/([^\n])\s+(இறுதி\s+விடை\s*:)/gi, "$1\n$2");
+        const lines = normalized.split("\n").map(l => l.trim()).filter(Boolean);
+        return lines.map(line => {
+            const safe = escapeHtml(line)
+                .replace(/^((?:Step\s+\d+|Final\s+Answer|படி\s+\d+|இறுதி\s+விடை)\s*:)/i, "<strong>$1</strong>");
+            return `<div style="margin-top:4px;line-height:1.6;padding-left:6px;">${safe}</div>`;
+        }).join("");
+    }
+
     // Attach to global window scope
     if (typeof window !== "undefined") {
         window.renderNeatQuestion = renderNeatQuestion;
+        window.renderNeatExplanation = renderNeatExplanation;
     }
 
     // CommonJS support for testing
     if (typeof module !== "undefined" && module.exports) {
-        module.exports = { renderNeatQuestion };
+        module.exports = { renderNeatQuestion, renderNeatExplanation };
     }
 })();
