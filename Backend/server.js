@@ -2330,11 +2330,24 @@ function parseMcqText(rawText) {
     let m;
     while ((m = qHeaderRegex.exec(cleanDoc)) !== null) {
         const num = parseInt(m[1] || m[2] || m[3] || m[4] || m[5], 10);
-        matches.push({ num, index: m.index, len: m[0].length, headerText: m[0].trim() });
+        const isBareNumber = Boolean(m[5] && !m[1] && !m[2] && !m[3] && !m[4]);
+        matches.push({ num, index: m.index, len: m[0].length, headerText: m[0].trim(), isBareNumber });
     }
 
-    // Filter sublabel (வினா 1 after question 50)
-    const validMatches = matches.filter((item, idx) => !(item.num === 1 && idx > 5));
+    // Filter sublabel (வினா 1 after question 50) and bare numbered statements (1., 2., 3.) inside a question
+    const validMatches = [];
+    for (let idx = 0; idx < matches.length; idx++) {
+        const item = matches[idx];
+        if (item.num === 1 && idx > 5) continue;
+        if (item.isBareNumber && validMatches.length > 0) {
+            const prev = validMatches[validMatches.length - 1];
+            if (item.num <= prev.num) continue;
+            const between = cleanDoc.slice(prev.index + prev.len, item.index);
+            const hasOptionBetween = /(?:^|\n)\s*(?:[A-Da-d][\.\):]|\([a-dA-D]\))/.test(between);
+            if (!prev.isBareNumber && !hasOptionBetween) continue;
+        }
+        validMatches.push(item);
+    }
 
     // 4. Find preamble (Table 1 & Table 2) before Q1
     let passageBeforeQ1 = "";
