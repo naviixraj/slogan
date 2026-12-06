@@ -37,17 +37,26 @@
         });
     }
 
+    const colonyCache = { paper1: null, paper2: null };
+    let colonyReqSeq = 0;
+
     async function loadColonyLeaderboard(colony) {
         activeColony = colony === "paper2" ? "paper2" : "paper1";
         const wrap = document.getElementById("colonyTabsWrap");
         updateColonyTabStyles(wrap, null);
 
+        if (Array.isArray(colonyCache[activeColony])) {
+            renderIntoExistingLeaderboard(colonyCache[activeColony]);
+        }
+
+        const seq = ++colonyReqSeq;
         try {
             const res = await fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(activeColony)}`, {
                 credentials: "same-origin",
                 cache: "no-store"
             });
             const data = await res.json();
+            if (seq !== colonyReqSeq) return;
             if (!res.ok || !data.success) throw new Error("Failed");
             if (data.colony === "paper1" || data.colony === "paper2") {
                 activeColony = data.colony;
@@ -55,9 +64,27 @@
             if (Array.isArray(data.allowedColonies)) {
                 updateColonyTabStyles(wrap, data.allowedColonies);
             }
-            renderIntoExistingLeaderboard(data.entries || []);
+            const entries = data.entries || [];
+            colonyCache[activeColony] = entries;
+            renderIntoExistingLeaderboard(entries);
+
+            if (data.isAdmin) {
+                const other = activeColony === "paper1" ? "paper2" : "paper1";
+                if (!Array.isArray(colonyCache[other])) {
+                    fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(other)}`, {
+                        credentials: "same-origin",
+                        cache: "no-store"
+                    }).then(r => r.json()).then(d => {
+                        if (d && d.success && Array.isArray(d.entries)) {
+                            colonyCache[other] = d.entries;
+                        }
+                    }).catch(() => {});
+                }
+            }
         } catch (_) {
-            renderIntoExistingLeaderboard([]);
+            if (seq === colonyReqSeq && !Array.isArray(colonyCache[activeColony])) {
+                renderIntoExistingLeaderboard([]);
+            }
         }
     }
 

@@ -2410,6 +2410,52 @@ const adminNotesCatalog = [
 ];
 
 let activeAdminColony = "paper1";
+const adminColonyCache = { paper1: null, paper2: null };
+let adminColonyReqSeq = 0;
+
+function renderAdminLeaderboardRows(rows, colony) {
+    const itemsEl = document.getElementById("adminLeaderboardItems");
+    if (!itemsEl) return;
+
+    for (let r = 1; r <= 3; r++) {
+        const entry = rows[r - 1];
+        const av = document.getElementById(`adminPodiumAvatar${r}`);
+        const nm = document.getElementById(`adminPodiumName${r}`);
+        const sc = document.getElementById(`adminPodiumScore${r}`);
+        if (entry) {
+            const name = entry.name || entry.userId || "Student";
+            const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
+            if (av) av.textContent = inits;
+            if (nm) nm.textContent = name;
+            if (sc) sc.textContent = `${Number(entry.totalStrikes || 0).toFixed(2)} Strikes`;
+        } else {
+            if (av) av.textContent = "—";
+            if (nm) nm.textContent = "—";
+            if (sc) sc.textContent = "0.00 Strikes";
+        }
+    }
+
+    if (!rows.length) {
+        itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">No ${colony === "paper2" ? "Paper 2" : "Paper 1"} colony strikes yet.</span></div>`;
+        return;
+    }
+
+    itemsEl.innerHTML = rows.map((entry, idx) => {
+        const name = entry.name || entry.userId || "Student";
+        const exams = Number(entry.examsCompleted || 0);
+        const avg = Number(entry.avgStrike || 0).toFixed(2);
+        const strikes = Number(entry.totalStrikes || 0).toFixed(2);
+        return `
+            <div class="leader-card">
+                <div>
+                    <strong style="display:block; font-size:13.5px; color:#3A010D;">#${entry.rank || idx + 1} &bull; ${name}</strong>
+                    <span style="font-size:11.5px; color:#6E4A4E;">${exams} Exam${exams === 1 ? "" : "s"} &bull; ${avg} Avg</span>
+                </div>
+                <strong style="font-size:13px; color:#5B1024;">${strikes} Strikes</strong>
+            </div>
+        `;
+    }).join("");
+}
 
 async function loadAdminLeaderboard(colony) {
     if (colony === "paper1" || colony === "paper2") {
@@ -2427,57 +2473,41 @@ async function loadAdminLeaderboard(colony) {
 
     const itemsEl = document.getElementById("adminLeaderboardItems");
     if (!itemsEl) return;
-    if (itemsEl.children.length === 0 && window.SLOGONLoader) {
+
+    if (Array.isArray(adminColonyCache[activeAdminColony])) {
+        renderAdminLeaderboardRows(adminColonyCache[activeAdminColony], activeAdminColony);
+    } else if (itemsEl.children.length === 0 && window.SLOGONLoader) {
         itemsEl.innerHTML = window.SLOGONLoader.skeletons("row", 5);
     }
+
+    const seq = ++adminColonyReqSeq;
+    const targetColony = activeAdminColony;
     try {
-        const res = await fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(activeAdminColony)}`, {
+        const res = await fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(targetColony)}`, {
             credentials: "same-origin",
             cache: "no-store"
         });
         const data = await res.json();
+        if (seq !== adminColonyReqSeq) return;
         const rows = (data && data.success && Array.isArray(data.entries)) ? data.entries : [];
+        adminColonyCache[targetColony] = rows;
+        renderAdminLeaderboardRows(rows, targetColony);
 
-        for (let r = 1; r <= 3; r++) {
-            const entry = rows[r - 1];
-            const av = document.getElementById(`adminPodiumAvatar${r}`);
-            const nm = document.getElementById(`adminPodiumName${r}`);
-            const sc = document.getElementById(`adminPodiumScore${r}`);
-            if (entry) {
-                const name = entry.name || entry.userId || "Student";
-                const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
-                if (av) av.textContent = inits;
-                if (nm) nm.textContent = name;
-                if (sc) sc.textContent = `${Number(entry.totalStrikes || 0).toFixed(2)} Strikes`;
-            } else {
-                if (av) av.textContent = "—";
-                if (nm) nm.textContent = "—";
-                if (sc) sc.textContent = "0.00 Strikes";
-            }
+        const other = targetColony === "paper1" ? "paper2" : "paper1";
+        if (!Array.isArray(adminColonyCache[other])) {
+            fetch(`/api/colony/leaderboard?colony=${encodeURIComponent(other)}`, {
+                credentials: "same-origin",
+                cache: "no-store"
+            }).then(r => r.json()).then(d => {
+                if (d && d.success && Array.isArray(d.entries)) {
+                    adminColonyCache[other] = d.entries;
+                }
+            }).catch(() => {});
         }
-
-        if (!rows.length) {
-            itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">No ${activeAdminColony === "paper2" ? "Paper 2" : "Paper 1"} colony strikes yet.</span></div>`;
-            return;
-        }
-
-        itemsEl.innerHTML = rows.map((entry, idx) => {
-            const name = entry.name || entry.userId || "Student";
-            const exams = Number(entry.examsCompleted || 0);
-            const avg = Number(entry.avgStrike || 0).toFixed(2);
-            const strikes = Number(entry.totalStrikes || 0).toFixed(2);
-            return `
-                <div class="leader-card">
-                    <div>
-                        <strong style="display:block; font-size:13.5px; color:#3A010D;">#${entry.rank || idx + 1} &bull; ${name}</strong>
-                        <span style="font-size:11.5px; color:#6E4A4E;">${exams} Exam${exams === 1 ? "" : "s"} &bull; ${avg} Avg</span>
-                    </div>
-                    <strong style="font-size:13px; color:#5B1024;">${strikes} Strikes</strong>
-                </div>
-            `;
-        }).join("");
     } catch {
-        itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">Unable to load student standings right now.</span></div>`;
+        if (seq === adminColonyReqSeq && !Array.isArray(adminColonyCache[targetColony])) {
+            itemsEl.innerHTML = `<div class="leader-card"><span style="font-size:13px; color:#5C3A3E;">Unable to load student standings right now.</span></div>`;
+        }
     }
 }
 
