@@ -2425,7 +2425,13 @@ function renderAdminLeaderboardRows(rows, colony) {
         if (entry) {
             const name = entry.name || entry.userId || "Student";
             const inits = name.trim().split(/\s+/).map(w => w[0]).join("").toUpperCase().slice(0, 2) || "ST";
-            if (av) av.textContent = inits;
+            if (av) {
+                if (entry.picture) {
+                    av.innerHTML = `<img src="${String(entry.picture).replace(/"/g, "&quot;")}" alt="${name.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+                } else {
+                    av.textContent = inits;
+                }
+            }
             if (nm) nm.textContent = name;
             if (sc) sc.textContent = `${Number(entry.totalStrikes || 0).toFixed(2)} Strikes`;
         } else {

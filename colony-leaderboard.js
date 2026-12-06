@@ -97,7 +97,13 @@
             const testEl = document.getElementById(`podiumTest${rankNum}`);
             const scoreEl = document.getElementById(`podiumScore${rankNum}`);
             if (entry) {
-                if (avatar) avatar.textContent = initials(entry.name);
+                if (avatar) {
+                    if (entry.picture) {
+                        avatar.innerHTML = `<img src="${esc(entry.picture)}" alt="${esc(entry.name || "Student")}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+                    } else {
+                        avatar.textContent = initials(entry.name);
+                    }
+                }
                 if (nameEl) nameEl.textContent = entry.name;
                 if (testEl) testEl.textContent = `${entry.examsCompleted} ${entry.examsCompleted === 1 ? "Exam" : "Exams"}`;
                 if (scoreEl) scoreEl.innerHTML = `${(Number(entry.totalStrikes) || 0).toFixed(2)} <span class="score-pct">Strikes</span>`;
