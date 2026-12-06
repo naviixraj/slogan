@@ -958,14 +958,27 @@ async function recordColonyAttempt({ userId, userName, examId, paperId, strikeDa
         submittedAt: Date.now()
     };
 
-    await createQuestionSet({
-        id: docId,
-        title: `Colony Stats (${cleanUid})`,
-        subject: "System",
-        duration: 0,
-        status: "hidden",
-        questionsJson: JSON.stringify(payload)
-    });
+    if (existing) {
+        if (isSupabase) {
+            const { error } = await supabase
+                .from("question_sets")
+                .update({ questions_json: payload })
+                .eq("id", existing.id);
+            if (error) throw new Error(error.message);
+        } else {
+            sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?")
+                .run(JSON.stringify(payload), existing.id);
+        }
+    } else {
+        await createQuestionSet({
+            id: docId,
+            title: `Colony Stats (${cleanUid})`,
+            subject: "System",
+            duration: 0,
+            status: "hidden",
+            questionsJson: JSON.stringify(payload)
+        });
+    }
 
     return { isFirstAttempt: true, stats: payload[cleanPaper] };
 }
