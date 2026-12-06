@@ -30,8 +30,8 @@ self.addEventListener("push", (event) => {
     event.waitUntil(
         self.registration.showNotification(payload.title, {
             body: payload.body,
-            icon: "/Logoicon.png",
-            badge: "/Logoicon.png",
+            icon: "/assets/images/Logoicon.png",
+            badge: "/assets/images/Logoicon.png",
             tag: payload.tag || "slogon-exam-unlock",
             renotify: true,
             data: { url: payload.url || "/tests" }

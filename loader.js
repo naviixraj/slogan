@@ -68,7 +68,7 @@
 
         var img = document.createElement("img");
         img.className = "slogon-loader-logo";
-        img.src = "Logoicon.png";
+        img.src = "/assets/images/Logoicon.png";
         img.alt = "SLOGON";
 
         var labelEl = document.createElement("div");

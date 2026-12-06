@@ -1133,7 +1133,7 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
                 : `<div aria-hidden="true" style="position:absolute; inset:0; background:linear-gradient(145deg, #4f0a1b 0%, #6b1128 55%, #3d0614 100%); pointer-events:none; z-index:0;"></div>
                    <div aria-hidden="true" style="position:absolute; inset:0; background:radial-gradient(circle at 50% 44%, rgba(232,192,136,0.22) 0%, transparent 64%); pointer-events:none; z-index:0;"></div>
                    <div aria-hidden="true" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; pointer-events:none; z-index:0;">
-                       <img src="Logoicon.png" alt="" style="width:62px; height:62px; border-radius:50%; opacity:0.9; box-shadow:0 6px 20px rgba(0,0,0,0.35); border:1.5px solid rgba(232,192,136,0.55);">
+                       <img src="/assets/images/Logoicon.png" alt="" style="width:62px; height:62px; border-radius:50%; opacity:0.9; box-shadow:0 6px 20px rgba(0,0,0,0.35); border:1.5px solid rgba(232,192,136,0.55);">
                        <span style="font-size:10px; font-weight:800; letter-spacing:1.6px; text-transform:uppercase; color:#F4D2A4; background:rgba(255,255,255,0.1); border:1px solid rgba(244,210,164,0.3); padding:3px 10px; border-radius:999px;">SLOGON ACADEMY &bull; OFFICIAL VAULT</span>
                    </div>`;
 
