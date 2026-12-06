@@ -4301,6 +4301,47 @@
                 font-size: 16px;
             }
 
+            .leaderboard-crown-wrap {
+                position: relative;
+                z-index: 6;
+                display: flex;
+                justify-content: center;
+                margin-bottom: -4px;
+                perspective: 320px;
+                pointer-events: none;
+            }
+
+            .crown-svg {
+                width: 44px;
+                height: 34px;
+                transform-origin: 50% 70%;
+                will-change: transform, filter;
+                animation: crownFloatRotate 4.6s ease-in-out infinite;
+            }
+
+            @keyframes crownFloatRotate {
+                0% {
+                    transform: translateY(0px) rotateY(-18deg) rotateZ(-3deg) scale(1);
+                    filter: drop-shadow(0 6px 10px rgba(180, 105, 14, 0.38)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.4));
+                }
+                25% {
+                    transform: translateY(-5px) rotateY(0deg) rotateZ(0deg) scale(1.04);
+                    filter: drop-shadow(0 12px 16px rgba(180, 105, 14, 0.45)) drop-shadow(0 0 14px rgba(253, 224, 71, 0.65));
+                }
+                50% {
+                    transform: translateY(-7px) rotateY(18deg) rotateZ(3deg) scale(1.05);
+                    filter: drop-shadow(0 14px 18px rgba(180, 105, 14, 0.48)) drop-shadow(0 0 16px rgba(253, 224, 71, 0.7));
+                }
+                75% {
+                    transform: translateY(-4px) rotateY(0deg) rotateZ(0deg) scale(1.03);
+                    filter: drop-shadow(0 10px 14px rgba(180, 105, 14, 0.42)) drop-shadow(0 0 12px rgba(253, 224, 71, 0.55));
+                }
+                100% {
+                    transform: translateY(0px) rotateY(-18deg) rotateZ(-3deg) scale(1);
+                    filter: drop-shadow(0 6px 10px rgba(180, 105, 14, 0.38)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.4));
+                }
+            }
+
             .podium-user-name {
                 font-size: 11.5px;
                 font-weight: 800;
@@ -6319,6 +6360,73 @@
                             <div class="pedestal-front">2</div>
                         </div>
                         <div class="podium-col rank-1">
+                            <div class="leaderboard-crown-wrap" aria-hidden="true">
+                                <svg class="crown-svg" viewBox="0 0 96 68" fill="none">
+                                    <defs>
+                                        <radialGradient id="adminCrownVelvetDome" cx="45%" cy="32%" r="65%">
+                                            <stop offset="0%" stop-color="#A81838"/>
+                                            <stop offset="55%" stop-color="#6B0B21"/>
+                                            <stop offset="100%" stop-color="#2D010B"/>
+                                        </radialGradient>
+                                        <linearGradient id="adminGold3DMid" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#8C5810"/>
+                                            <stop offset="18%" stop-color="#E7B956"/>
+                                            <stop offset="38%" stop-color="#FFF5C8"/>
+                                            <stop offset="55%" stop-color="#DDA23B"/>
+                                            <stop offset="78%" stop-color="#FFEBA8"/>
+                                            <stop offset="100%" stop-color="#7D4C0C"/>
+                                        </linearGradient>
+                                        <linearGradient id="adminGold3DRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#FFF9DC"/>
+                                            <stop offset="35%" stop-color="#F2C85B"/>
+                                            <stop offset="70%" stop-color="#BD8222"/>
+                                            <stop offset="100%" stop-color="#76470A"/>
+                                        </linearGradient>
+                                        <radialGradient id="adminPearlSphere" cx="32%" cy="28%" r="68%">
+                                            <stop offset="0%" stop-color="#FFFFFF"/>
+                                            <stop offset="55%" stop-color="#FFF3DB"/>
+                                            <stop offset="100%" stop-color="#B98A4D"/>
+                                        </radialGradient>
+                                        <radialGradient id="adminRubyGem" cx="34%" cy="30%" r="68%">
+                                            <stop offset="0%" stop-color="#FFB4B4"/>
+                                            <stop offset="38%" stop-color="#DC2626"/>
+                                            <stop offset="85%" stop-color="#7F1D1D"/>
+                                            <stop offset="100%" stop-color="#450A0A"/>
+                                        </radialGradient>
+                                        <radialGradient id="adminSapphireGem" cx="34%" cy="30%" r="68%">
+                                            <stop offset="0%" stop-color="#BAE6FD"/>
+                                            <stop offset="38%" stop-color="#0284C7"/>
+                                            <stop offset="85%" stop-color="#1E3A8A"/>
+                                            <stop offset="100%" stop-color="#0F172A"/>
+                                        </radialGradient>
+                                        <filter id="adminCrownDrop" x="-15%" y="-15%" width="130%" height="140%">
+                                            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1E0006" flood-opacity="0.5"/>
+                                        </filter>
+                                    </defs>
+                                    <g filter="url(#adminCrownDrop)">
+                                        <path d="M18 49 C18 28 30 19 48 19 C66 19 78 28 78 49 Z" fill="url(#adminCrownVelvetDome)"/>
+                                        <path d="M24 49 C26 30 34 21 48 20 C62 21 70 30 72 49" stroke="#8C5810" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+                                        <path d="M14 50 C14 35 19 25 27 25 C34 25 38 35 48 16 C58 35 62 25 69 25 C77 25 82 35 82 50 Z" fill="url(#adminGold3DMid)" stroke="#76470A" stroke-width="1.2" stroke-linejoin="round"/>
+                                        <path d="M33 49 C35 32 40 20 48 16 C56 20 61 32 63 49" fill="none" stroke="url(#adminGold3DRim)" stroke-width="3.4"/>
+                                        <path d="M19 48 C20 36 24 29 28 29 C34 29 38 37 48 20 C58 37 62 29 68 29 C72 29 76 36 77 48" fill="none" stroke="#FFF9E0" stroke-width="0.9" opacity="0.7"/>
+                                        <circle cx="48" cy="12" r="4.6" fill="url(#adminGold3DRim)" stroke="#76470A" stroke-width="0.9"/>
+                                        <circle cx="48" cy="12" r="2.2" fill="url(#adminRubyGem)"/>
+                                        <circle cx="47.2" cy="11.1" r="0.7" fill="#FFFFFF" opacity="0.9"/>
+                                        <circle cx="24" cy="24" r="3" fill="url(#adminPearlSphere)" stroke="#9A6616" stroke-width="0.7"/>
+                                        <circle cx="72" cy="24" r="3" fill="url(#adminPearlSphere)" stroke="#9A6616" stroke-width="0.7"/>
+                                        <circle cx="13" cy="34" r="2.6" fill="url(#adminPearlSphere)" stroke="#9A6616" stroke-width="0.7"/>
+                                        <circle cx="83" cy="34" r="2.6" fill="url(#adminPearlSphere)" stroke="#9A6616" stroke-width="0.7"/>
+                                        <path d="M12 48 Q48 53 84 48 L82 57 Q48 62 14 57 Z" fill="url(#adminGold3DMid)" stroke="#76470A" stroke-width="1.2"/>
+                                        <path d="M14 50 Q48 55 82 50" fill="none" stroke="#FFF9DF" stroke-width="1" opacity="0.8"/>
+                                        <circle cx="48" cy="36" r="4.6" fill="url(#adminSapphireGem)" stroke="#FCE8A6" stroke-width="1"/>
+                                        <circle cx="46.7" cy="34.5" r="1.2" fill="#FFFFFF" opacity="0.85"/>
+                                        <circle cx="28" cy="53.2" r="2.7" fill="url(#adminRubyGem)" stroke="#FCE8A6" stroke-width="0.7"/>
+                                        <circle cx="48" cy="54.8" r="3.4" fill="url(#adminRubyGem)" stroke="#FCE8A6" stroke-width="0.8"/>
+                                        <circle cx="46.9" cy="53.6" r="0.9" fill="#FFFFFF" opacity="0.85"/>
+                                        <circle cx="68" cy="53.2" r="2.7" fill="url(#adminRubyGem)" stroke="#FCE8A6" stroke-width="0.7"/>
+                                    </g>
+                                </svg>
+                            </div>
                             <div class="podium-avatar" id="adminPodiumAvatar1">—</div>
                             <div class="podium-user-name" id="adminPodiumName1">—</div>
                             <div class="podium-score-pill" id="adminPodiumScore1">0 / 0</div>
