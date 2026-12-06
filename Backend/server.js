@@ -198,7 +198,7 @@ class AppSessionStore extends Store {
             .catch(err => cb(err));
     }
     set(sid, sess, cb) {
-        const maxAge = sess.cookie?.maxAge || 4 * 60 * 60 * 1000;
+        const maxAge = sess.cookie?.maxAge || 90 * 24 * 60 * 60 * 1000;
         const expire = Date.now() + maxAge;
         unifiedDb.setSession(sid, sess, expire)
             .then(() => cb && cb(null))
@@ -210,7 +210,7 @@ class AppSessionStore extends Store {
             .catch(err => cb && cb(err));
     }
     touch(sid, sess, cb) {
-        const maxAge = sess.cookie?.maxAge || 4 * 60 * 60 * 1000;
+        const maxAge = sess.cookie?.maxAge || 90 * 24 * 60 * 60 * 1000;
         const expire = Date.now() + maxAge;
         unifiedDb.touchSession(sid, expire)
             .then(() => cb && cb(null))
@@ -226,11 +226,12 @@ app.use(
         store: new AppSessionStore(),
         resave: false,
         saveUninitialized: false,
+        rolling: true,
         cookie: {
             httpOnly: true,
             secure: "auto",
             sameSite: "lax",
-            maxAge: 4 * 60 * 60 * 1000
+            maxAge: 90 * 24 * 60 * 60 * 1000
         }
     })
 );

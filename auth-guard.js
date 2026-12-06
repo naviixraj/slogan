@@ -30,17 +30,20 @@
         window.history.replaceState({}, document.title, window.location.pathname + cleanSearch);
     }
 
-    // 2. Strict tab isolation check
-    var tabSession = sessionStorage.getItem("slogon_tab_session");
-    if (!tabSession) {
-        console.warn("[SECURITY LOCK] Direct URL copy-paste detected! Blocked access to:", pathname);
-        sessionStorage.clear();
-        window.location.replace("login");
-        return;
-    }
-
     var isAdminPage = pathname.indexOf("admin") !== -1;
     var isExamPage = pathname.indexOf("exam") !== -1;
+
+    // 2. Strict tab isolation check (enforced for Admin and active Exam pages; Student portal auto-resumes via /api/me)
+    var tabSession = sessionStorage.getItem("slogon_tab_session");
+    if (!tabSession) {
+        if (isAdminPage || isExamPage) {
+            console.warn("[SECURITY LOCK] Direct URL copy-paste detected! Blocked access to:", pathname);
+            sessionStorage.clear();
+            window.location.replace("login");
+            return;
+        }
+        sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+    }
 
     // 3. Fast-path: Check cached session credentials for INSTANT zero-wait UI reveal
     var cachedCandidateRaw = sessionStorage.getItem("slogon_cached_candidate");

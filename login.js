@@ -7,6 +7,27 @@ if (window.location.hostname === "127.0.0.1" || window.location.hostname === "lo
     }
 }
 
+// Auto-login for returning students with an active persistent session
+(function autoResumeStudentSession() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("logout") === "1") return;
+        fetch("/api/me", { method: "GET", credentials: "same-origin", cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (!data || !data.success || !data.authenticated || !data.candidate) return;
+                const role = String(data.candidate.role || "Student").toLowerCase();
+                if (role === "admin" || role === "master admin") return;
+                sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
+                const reqPage = params.get("redirect");
+                const allowed = ["tests", "tests.html", "profile", "profile.html", "notes", "notes.html"];
+                redirectStudentToPortal(reqPage, allowed, "tests");
+            })
+            .catch(() => {});
+    } catch (_) {}
+})();
+
 // -------------------------------------------------------------
 // DOM ELEMENTS
 // -------------------------------------------------------------
