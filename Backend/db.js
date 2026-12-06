@@ -810,14 +810,16 @@ async function lockAndSaveProfile(userId, { name, email, phone }) {
             UPDATE candidates SET candidate_name = ?, email = ?, phone = ? WHERE user_id = ?
         `).run(name, email, phone, cleanId);
     }
-    await createQuestionSet({
-        id: lockKey,
-        title: `Profile Lock (${cleanId})`,
-        subject: "System",
-        duration: 0,
-        status: "hidden",
-        questionsJson: JSON.stringify({ locked: true, lockedAt: new Date().toISOString(), name, email, phone })
-    });
+    try {
+        await createQuestionSet({
+            id: lockKey,
+            title: `Profile Lock (${cleanId})`,
+            subject: "System",
+            duration: 0,
+            status: "hidden",
+            questionsJson: JSON.stringify({ locked: true, lockedAt: new Date().toISOString(), name, email, phone })
+        });
+    } catch (_) {}
     return true;
 }
 
