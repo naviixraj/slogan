@@ -335,13 +335,13 @@ async function listQuestionSets() {
         if (error) console.error("Supabase listQuestionSets error:", error.message);
         return (data || []).filter(row => {
             const upperId = String(row.id || "").toUpperCase();
-            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_") && !upperId.startsWith("COLONY_STATS_");
+            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_") && !upperId.startsWith("COLONY_STATS_") && !upperId.startsWith("AVATAR_");
         });
     } else {
         return sqliteDb.prepare(`
             SELECT id, title, subject, file_name, file_type, questions_count, duration, status, created_at
             FROM question_sets
-            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%' AND UPPER(id) NOT LIKE 'COLONY_STATS_%'
+            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%' AND UPPER(id) NOT LIKE 'COLONY_STATS_%' AND UPPER(id) NOT LIKE 'AVATAR_%'
             ORDER BY id ASC
         `).all() || [];
     }

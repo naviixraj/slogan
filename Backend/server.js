@@ -3752,6 +3752,7 @@ app.get("/api/student/tests", async (req, res) => {
         const rawTests = await getCachedQuestionSets();
         const allTests = rawTests
             .filter(t => !String(t.id || "").toUpperCase().startsWith("PROFILE_LOCK_"))
+            .filter(t => !String(t.id || "").toUpperCase().startsWith("AVATAR_"))
             .map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
 
