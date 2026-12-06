@@ -1645,7 +1645,9 @@ app.post("/api/admin/profile/update", requireAdmin, async (req, res) => {
             email,
             phone
         };
-        return res.json({ success: true, candidate: req.session.candidate });
+        return req.session.save(() => {
+            res.json({ success: true, candidate: req.session.candidate });
+        });
     } catch (err) {
         console.error("Admin profile update error:", err);
         return res.status(500).json({ success: false, message: "Failed to update account details." });
