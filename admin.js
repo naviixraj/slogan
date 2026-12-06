@@ -2497,6 +2497,7 @@ async function loadAdminLeaderboard(colony) {
             const ranksSection = document.getElementById("adminRanksSection");
             if (ranksSection) ranksSection.style.display = "block";
             if (typeof setActiveNav === "function") setActiveNav(desktopRanksNav);
+            window.scrollTo(0, 0);
             loadAdminLeaderboard(activeAdminColony);
         });
     }
