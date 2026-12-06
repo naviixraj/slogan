@@ -2098,10 +2098,22 @@ function convertHtmlTablesToMarkdown(html) {
         });
     });
 
-    return processed
+    const preservedTables = [];
+    processed = processed.replace(/<div class="neat-table-scroll"><table class="neat-exam-table">[\s\S]*?<\/table><\/div>/gi, (m) => {
+        const token = `__NEAT_TABLE_${preservedTables.length}__`;
+        preservedTables.push(m);
+        return token;
+    });
+
+    processed = processed
         .replace(/<br\s*\/?>/gi, "\n")
         .replace(/<\/(?:p|div|tr|li|h[1-6])>/gi, "\n")
         .replace(/<[^>]+>/g, "");
+
+    preservedTables.forEach((tbl, i) => {
+        processed = processed.replace(`__NEAT_TABLE_${i}__`, tbl);
+    });
+    return processed;
 }
 
 // Helper: smart option splitter for numeric (1-4), letter (A-D), and Tamil (அ-ஈ) choices
