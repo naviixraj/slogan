@@ -18,49 +18,57 @@ function getEmailAvatarUrl(email, storedPicture) {
     return `https://gravatar.com/avatar/${hash}?s=160&d=404`;
 }
 
-async function saveCandidateAvatar(userId, pictureUrl) {
+async function saveCandidateAvatar(userId, pictureUrl, email) {
     const cleanId = String(userId || "").trim().toLowerCase();
+    const cleanEmail = String(email || "").trim().toLowerCase();
     const pic = String(pictureUrl || "").trim();
-    if (!cleanId || !pic) return false;
-    const avatarId = `AVATAR_${cleanId}`;
-    const payloadJson = JSON.stringify({ userId: cleanId, picture: pic, updatedAt: new Date().toISOString() });
-    try {
-        const existing = await getQuestionSetById(avatarId);
-        if (existing) {
-            if (isSupabase) {
-                await supabase.from("question_sets").update({ questions_json: payloadJson }).eq("id", existing.id);
+    if (!pic) return false;
+    const keys = [];
+    if (cleanId) keys.push(`AVATAR_${cleanId}`);
+    if (cleanEmail && cleanEmail.includes("@")) keys.push(`AVATAR_EMAIL_${cleanEmail}`);
+    for (const avatarId of keys) {
+        const payloadJson = JSON.stringify({ userId: cleanId, email: cleanEmail, picture: pic, updatedAt: new Date().toISOString() });
+        try {
+            const existing = await getQuestionSetById(avatarId);
+            if (existing) {
+                if (isSupabase) {
+                    await supabase.from("question_sets").update({ questions_json: payloadJson }).eq("id", existing.id);
+                } else {
+                    sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?").run(payloadJson, existing.id);
+                }
             } else {
-                sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?").run(payloadJson, existing.id);
+                await createQuestionSet({
+                    id: avatarId,
+                    title: `Avatar (${avatarId})`,
+                    subject: "System",
+                    duration: 0,
+                    status: "hidden",
+                    questionsJson: payloadJson
+                });
             }
-        } else {
-            await createQuestionSet({
-                id: avatarId,
-                title: `Avatar (${cleanId})`,
-                subject: "System",
-                duration: 0,
-                status: "hidden",
-                questionsJson: payloadJson
-            });
-        }
-        return true;
-    } catch (_) {
-        return false;
+        } catch (_) {}
     }
+    return true;
 }
 
-async function getCandidateAvatar(userId) {
+async function getCandidateAvatar(userId, email) {
     const cleanId = String(userId || "").trim().toLowerCase();
-    if (!cleanId) return "";
-    try {
-        const row = await getQuestionSetById(`AVATAR_${cleanId}`);
-        if (!row || !row.questions_json) return "";
-        const parsed = typeof row.questions_json === "string"
-            ? JSON.parse(row.questions_json)
-            : row.questions_json;
-        return String((parsed && parsed.picture) || "").trim();
-    } catch (_) {
-        return "";
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const keys = [];
+    if (cleanId) keys.push(`AVATAR_${cleanId}`);
+    if (cleanEmail && cleanEmail.includes("@")) keys.push(`AVATAR_EMAIL_${cleanEmail}`);
+    for (const key of keys) {
+        try {
+            const row = await getQuestionSetById(key);
+            if (!row || !row.questions_json) continue;
+            const parsed = typeof row.questions_json === "string"
+                ? JSON.parse(row.questions_json)
+                : row.questions_json;
+            const pic = String((parsed && parsed.picture) || "").trim();
+            if (pic) return pic;
+        } catch (_) {}
     }
+    return "";
 }
 
 let sqliteDb = null;

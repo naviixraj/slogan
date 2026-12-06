@@ -1194,7 +1194,7 @@ app.get("/api/auth/google/callback", async (req, res) => {
                     picture: googlePicture || candidate.picture || candidate.avatar_url || ""
                 };
                 if (req.session.candidate.picture) {
-                    unifiedDb.saveCandidateAvatar(candidate.user_id, req.session.candidate.picture).catch(() => {});
+                    unifiedDb.saveCandidateAvatar(candidate.user_id, req.session.candidate.picture, req.session.candidate.email).catch(() => {});
                 }
                 req.session.save(() => {
                     const nextUrl = candidate.role === "Admin" ? "/admin.html" : "/tests.html";
@@ -1294,7 +1294,7 @@ app.post("/api/auth/google", async (req, res) => {
             picture: googlePicture || candidate.picture || candidate.avatar_url || ""
         };
         if (sessionCandidate.picture) {
-            unifiedDb.saveCandidateAvatar(candidate.user_id, sessionCandidate.picture).catch(() => {});
+            unifiedDb.saveCandidateAvatar(candidate.user_id, sessionCandidate.picture, sessionCandidate.email).catch(() => {});
         }
 
         const saveGoogleAndRespond = () => {
@@ -1477,8 +1477,8 @@ app.get("/api/me", async (req, res) => {
                 };
             }
         }
-        if (!req.session.candidate.picture) {
-            const savedPic = await unifiedDb.getCandidateAvatar(req.session.candidate.userId);
+        if (!req.session.candidate.picture || String(req.session.candidate.picture).includes("d=mp")) {
+            const savedPic = await unifiedDb.getCandidateAvatar(req.session.candidate.userId, req.session.candidate.email);
             if (savedPic) {
                 req.session.candidate.picture = savedPic;
             } else if (req.session.candidate.email) {
