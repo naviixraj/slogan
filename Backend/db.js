@@ -752,6 +752,10 @@ async function listRegisteredStudents() {
 async function deleteRegisteredStudent(userId) {
     const cleanId = String(userId || "").trim();
     if (!cleanId) throw new Error("Student userId is required.");
+    const cleanLower = cleanId.toLowerCase();
+    const colonyKey = `COLONY_STATS_${cleanLower}`;
+    const lockKey = `PROFILE_LOCK_${cleanLower}`;
+
     if (isSupabase) {
         const { error } = await supabase
             .from("candidates")
@@ -759,11 +763,26 @@ async function deleteRegisteredStudent(userId) {
             .eq("user_id", cleanId)
             .neq("role", "Admin");
         if (error) throw new Error(error.message);
+
+        await supabase.from("question_sets").delete().in("id", [colonyKey, lockKey]);
+        try {
+            await supabase.from("submissions").delete().eq("candidate_user_id", cleanId);
+        } catch (_) {}
     } else {
         sqliteDb.prepare(`
             DELETE FROM candidates
             WHERE user_id = ? AND lower(coalesce(role, 'student')) != 'admin'
         `).run(cleanId);
+        sqliteDb.prepare(`
+            DELETE FROM question_sets
+            WHERE lower(id) IN (?, ?)
+        `).run(colonyKey.toLowerCase(), lockKey.toLowerCase());
+        try {
+            sqliteDb.prepare(`
+                DELETE FROM submissions
+                WHERE lower(candidate_user_id) = ?
+            `).run(cleanLower);
+        } catch (_) {}
     }
     return true;
 }
