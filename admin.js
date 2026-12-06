@@ -2493,7 +2493,7 @@ async function loadAdminLeaderboard(colony) {
     const desktopRanksNav = document.getElementById("desktopRanksNav");
     if (desktopRanksNav) {
         desktopRanksNav.addEventListener("click", () => {
-            if (typeof hideAllSections === "function") hideAllSections();
+            if (typeof hideAllAdminSections === "function") hideAllAdminSections();
             const ranksSection = document.getElementById("adminRanksSection");
             if (ranksSection) ranksSection.style.display = "block";
             if (typeof setActiveNav === "function") setActiveNav(desktopRanksNav);
