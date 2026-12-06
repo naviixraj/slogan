@@ -2512,7 +2512,7 @@ function parseMcqText(rawText) {
         });
     }
 
-    // Attach reading passage between Q15 and Q16 if present in doc
+    // Attach reading passage between Q15 and Q16 if present in doc and not already attached by passageList
     const q15Match = validMatches.find(x => x.num === 15);
     const q16Match = validMatches.find(x => x.num === 16);
     if (q15Match && q16Match) {
@@ -2520,8 +2520,11 @@ function parseMcqText(rawText) {
         const passMatch = between15and16.match(/(?:Directions:\s*Read\s+the\s+following\s+passage|Passage\s*\n\s*Educational\s+success)[\s\S]*$/i);
         if (passMatch) {
             const passageText = passMatch[0].trim().replace(/Questions\s+1[–-]5/i, "Questions 16–20");
+            const passBodySnippet = passageText.replace(/^(?:Directions:[^\n]*\n+|Passage:?\s*\n+)/i, "").trim().slice(0, 60);
             for (const q of questions) {
-                if (q.number >= 16 && q.number <= 20 && !q.question.includes("Educational success")) {
+                const coveredByList = passageList.some(p => q.number >= p.startQ && q.number <= p.endQ);
+                const alreadyHasPassage = (passBodySnippet && q.question.includes(passBodySnippet)) || q.question.includes("Educational success");
+                if (q.number >= 16 && q.number <= 20 && !coveredByList && !alreadyHasPassage) {
                     q.question = passageText + "\n\n" + q.question;
                     q.text = q.question;
                 }
