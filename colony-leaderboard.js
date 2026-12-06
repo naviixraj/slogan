@@ -22,6 +22,9 @@
 
     function updateColonyTabStyles(wrap, allowedColonies) {
         if (!wrap) return;
+        if (Array.isArray(allowedColonies)) {
+            wrap.style.display = allowedColonies.length > 1 ? "flex" : "none";
+        }
         wrap.querySelectorAll("[data-colony-tab]").forEach(btn => {
             const tabColony = btn.getAttribute("data-colony-tab");
             if (Array.isArray(allowedColonies)) {
