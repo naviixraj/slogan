@@ -7,20 +7,19 @@
             if (!res.ok) return;
             const data = await res.json();
             if (!data) return;
-            const uid = String((data.candidate && data.candidate.userId) || "").trim().toLowerCase();
-            if (uid === "admin" || uid === "check") {
-                const email = String((data.candidate && data.candidate.email) || "").trim().toLowerCase();
-                let avatarSrc = (data.candidate && (data.candidate.picture || data.candidate.avatarUrl)) || "";
+            if (data.candidate) {
+                const email = String(data.candidate.email || "").trim().toLowerCase();
+                let avatarSrc = (data.candidate.picture || data.candidate.avatarUrl) || "";
                 if (!avatarSrc && email && window.crypto && window.crypto.subtle) {
                     const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
                     const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
                     avatarSrc = `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
                 }
                 if (avatarSrc) {
-                    ["mobileProfileAvatar", "adminMobileAvatar"].forEach(id => {
+                    ["mobileProfileAvatar", "adminMobileAvatar", "sidebarAvatar", "profileAvatar"].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) {
-                            el.innerHTML = `<img src="${avatarSrc}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                            el.innerHTML = `<img src="${avatarSrc}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
                         }
                     });
                 }

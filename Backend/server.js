@@ -1461,6 +1461,22 @@ app.get("/api/me", async (req, res) => {
         if (uid === "admin" || uid === "check") {
             const locked = await unifiedDb.isProfileLocked(uid);
             needsProfileSetup = !locked;
+            const fresh = await unifiedDb.findCandidateByUserId(req.session.candidate.userId);
+            if (fresh) {
+                req.session.candidate = {
+                    ...req.session.candidate,
+                    name: fresh.candidate_name || req.session.candidate.name,
+                    email: fresh.email || req.session.candidate.email,
+                    phone: fresh.phone || req.session.candidate.phone
+                };
+            }
+        }
+        if (!req.session.candidate.picture && req.session.candidate.email) {
+            const cleanEmail = String(req.session.candidate.email).trim().toLowerCase();
+            if (cleanEmail.includes("@")) {
+                const hash = crypto.createHash("sha256").update(cleanEmail).digest("hex");
+                req.session.candidate.picture = `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
+            }
         }
     } catch (e) {}
 
@@ -1639,6 +1655,9 @@ app.post("/api/admin/profile/update", requireAdmin, async (req, res) => {
         }
 
         await unifiedDb.lockAndSaveProfile(req.session.candidate.userId, { name, email, phone });
+        if (String(req.session.candidate.userId || "").trim().toLowerCase() === "admin") {
+            await unifiedDb.lockAndSaveProfile("check", { name, email, phone }).catch(() => {});
+        }
         req.session.candidate = {
             ...req.session.candidate,
             name,

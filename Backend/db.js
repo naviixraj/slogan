@@ -3,10 +3,20 @@
  * Supports Supabase Cloud PostgreSQL with automatic SQLite local fallback
  */
 require("dotenv").config();
+const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
 const isSupabase = Boolean(supabaseUrl && supabaseKey);
+
+function getEmailAvatarUrl(email, storedPicture) {
+    const pic = String(storedPicture || "").trim();
+    if (pic) return pic;
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) return "";
+    const hash = crypto.createHash("sha256").update(cleanEmail).digest("hex");
+    return `https://gravatar.com/avatar/${hash}?s=160&d=mp`;
+}
 
 let sqliteDb = null;
 if (!isSupabase) {
@@ -910,16 +920,28 @@ async function recordColonyAttempt({ userId, userName, examId, paperId, strikeDa
 async function listColonyLeaderboard(paperId) {
     const cleanPaper = paperId === "paper2" ? "paper2" : "paper1";
     let rows = [];
+    const emailByUserId = new Map();
     if (isSupabase) {
-        const { data, error } = await supabase
-            .from("question_sets")
-            .select("id, questions_json")
-            .ilike("id", "COLONY_STATS_%");
+        const [{ data, error }, { data: candRows }] = await Promise.all([
+            supabase.from("question_sets").select("id, questions_json").ilike("id", "COLONY_STATS_%"),
+            supabase.from("candidates").select("user_id, email")
+        ]);
         if (!error && Array.isArray(data)) rows = data;
+        if (Array.isArray(candRows)) {
+            for (const c of candRows) {
+                if (c && c.user_id) emailByUserId.set(String(c.user_id).trim().toLowerCase(), c.email || "");
+            }
+        }
     } else {
         rows = sqliteDb.prepare(
             "SELECT id, questions_json FROM question_sets WHERE UPPER(id) LIKE 'COLONY_STATS_%'"
         ).all() || [];
+        try {
+            const candRows = sqliteDb.prepare("SELECT user_id, email FROM candidates").all() || [];
+            for (const c of candRows) {
+                if (c && c.user_id) emailByUserId.set(String(c.user_id).trim().toLowerCase(), c.email || "");
+            }
+        } catch (_) {}
     }
 
     const students = [];
@@ -930,9 +952,12 @@ async function listColonyLeaderboard(paperId) {
                 : row.questions_json;
             const stats = parsed && parsed[cleanPaper];
             if (stats && Number(stats.examsCompleted) > 0) {
+                const uid = parsed.userId || String(row.id).replace(/^COLONY_STATS_/i, "");
+                const email = emailByUserId.get(String(uid).trim().toLowerCase()) || parsed.email || "";
                 students.push({
-                    userId: parsed.userId || String(row.id).replace(/^COLONY_STATS_/i, ""),
+                    userId: uid,
                     name: parsed.name || parsed.userId || "Student",
+                    picture: getEmailAvatarUrl(email, parsed.picture),
                     totalStrikes: Number(stats.totalStrikes) || 0,
                     examsCompleted: Number(stats.examsCompleted) || 0,
                     avgStrike: Number(stats.avgStrike) || 0,
