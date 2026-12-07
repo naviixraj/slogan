@@ -314,14 +314,16 @@
                     if (!data || !data.version) return;
                     var serverVer = String(data.version).trim();
                     var localVer = null;
-                    var alreadyShownThisSession = false;
                     try {
                         localVer = localStorage.getItem(VERSION_KEY);
-                        alreadyShownThisSession = sessionStorage.getItem("slogon_upd_shown_session") === "1";
                     } catch (e) {}
 
-                    var shouldShow = (forceFresh && !alreadyShownThisSession) || (localVer && localVer !== serverVer);
-                    if (shouldShow) {
+                    if (!localVer) {
+                        try { localStorage.setItem(VERSION_KEY, serverVer); } catch (e) {}
+                        return;
+                    }
+
+                    if (localVer !== serverVer) {
                         if (document.readyState === "loading") {
                             document.addEventListener("DOMContentLoaded", function () {
                                 showUpdateModal(data);
@@ -329,17 +331,18 @@
                         } else {
                             showUpdateModal(data);
                         }
-                    } else if (!localVer) {
-                        try { localStorage.setItem(VERSION_KEY, serverVer); } catch (e) {}
                     }
                 })
                 .catch(function () {});
         }
 
-        // Raise on every fresh app/tab entry (e.g. after closing recent apps/tabs)
+        // Check immediately on fresh app/tab entry, only show modal when new update is pushed
         var isFreshLaunch = false;
         try {
-            isFreshLaunch = sessionStorage.getItem("slogon_upd_shown_session") !== "1";
+            if (!sessionStorage.getItem("slogon_upd_tab_checked")) {
+                sessionStorage.setItem("slogon_upd_tab_checked", "1");
+                isFreshLaunch = true;
+            }
         } catch (e) {}
 
         if (document.readyState === "loading") {

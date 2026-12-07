@@ -43,6 +43,8 @@
             return;
         }
         sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+        sessionStorage.setItem("slogonShowMobileIntro", "1");
+        sessionStorage.removeItem("slogonMobileIntroDismissed");
     }
 
     // 3. Fast-path: Check cached session credentials for INSTANT zero-wait UI reveal
