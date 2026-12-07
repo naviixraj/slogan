@@ -432,36 +432,6 @@ function renderSets() {
             deleteSet(set.id);
         });
 
-        if (String(set.status || "").toLowerCase() === "testing") {
-            const pubBtn = document.createElement("button");
-            pubBtn.type = "button";
-            pubBtn.className = "admin-publish-live-btn";
-            pubBtn.textContent = "Publish Live";
-            pubBtn.addEventListener("click", async (e) => {
-                e.stopPropagation();
-                if (!confirm(`Publish "${set.title}" live for all students now?`)) return;
-                pubBtn.disabled = true;
-                pubBtn.textContent = "Publishing...";
-                try {
-                    const res = await fetch(`/api/admin/sets/${encodeURIComponent(set.id)}/publish`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "same-origin",
-                        body: JSON.stringify({ releaseMode: "immediate" })
-                    });
-                    const data = await res.json();
-                    if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
-                    if (typeof fetchSets === "function") await fetchSets();
-                    else window.location.reload();
-                } catch (err) {
-                    alert(err.message || "Failed to publish.");
-                    pubBtn.disabled = false;
-                    pubBtn.textContent = "Publish Live";
-                }
-            });
-            row.append(pubBtn);
-        }
-
         row.append(editBtn, delBtn);
         return row;
     };
@@ -572,20 +542,48 @@ function renderSets() {
 
         metricsGrid.append(m1, m2, m3);
 
-        const inspectBtn = document.createElement("button");
-        inspectBtn.type = "button";
-        inspectBtn.className = "avail-start-btn";
-        inspectBtn.innerHTML = `<span>INSPECT QUESTIONS</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
-        inspectBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            inspectSet(set.id);
-        });
+        const primaryBtn = document.createElement("button");
+        primaryBtn.type = "button";
+        if (isTesting) {
+            primaryBtn.className = "avail-start-btn is-publish-btn";
+            primaryBtn.innerHTML = `<span>PUBLISH LIVE</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
+            primaryBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                if (!confirm(`Publish "${set.title}" live for all students now?`)) return;
+                primaryBtn.disabled = true;
+                const labelSpan = primaryBtn.querySelector("span");
+                if (labelSpan) labelSpan.textContent = "PUBLISHING...";
+                try {
+                    const res = await fetch(`/api/admin/sets/${encodeURIComponent(set.id)}/publish`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ releaseMode: "immediate" })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
+                    if (typeof fetchSets === "function") await fetchSets();
+                    else window.location.reload();
+                } catch (err) {
+                    alert(err.message || "Failed to publish.");
+                    primaryBtn.disabled = false;
+                    if (labelSpan) labelSpan.textContent = "PUBLISH LIVE";
+                }
+            });
+        } else {
+            primaryBtn.className = "avail-start-btn";
+            primaryBtn.innerHTML = `<span>INSPECT QUESTIONS</span><span class="btn-arrow-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>`;
+            primaryBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                inspectSet(set.id);
+            });
+        }
 
-        inner.append(metricsGrid, inspectBtn);
+        inner.append(metricsGrid, primaryBtn);
         card.append(top, body, inner, buildAdminActionButtons(set));
 
         card.addEventListener("click", (e) => {
-            if (e.target.closest(".admin-card-icon-btn")) return;
+            if (e.target.closest(".admin-card-icon-btn, .is-publish-btn")) return;
             inspectSet(set.id);
         });
         card.addEventListener("keydown", (e) => {
