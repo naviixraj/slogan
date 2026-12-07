@@ -158,7 +158,12 @@
             <button type="button" data-colony-tab="paper1" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #5c1322;font-size:13px;font-weight:800;cursor:pointer;">Paper 1 Colony</button>
             <button type="button" data-colony-tab="paper2" style="flex:1;padding:10px 12px;border-radius:12px;border:1.5px solid #e2b887;font-size:13px;font-weight:800;cursor:pointer;">Paper 2 Colony</button>
         `;
-        section.prepend(wrap);
+        const banner = section.querySelector(".mobile-leaderboard-banner");
+        if (banner && banner.parentNode === section) {
+            section.insertBefore(wrap, banner);
+        } else {
+            section.prepend(wrap);
+        }
 
         const sub = section.querySelector(".leaderboard-list-header .list-subtitle");
         if (sub) sub.textContent = "Ranked by cumulative Strikes";
