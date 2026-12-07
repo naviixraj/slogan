@@ -5690,7 +5690,33 @@
             html,
             body {
                 -webkit-overflow-scrolling: touch;
-                overscroll-behavior-y: contain;
+            }
+
+            body::before,
+            body::after {
+                will-change: transform;
+                backface-visibility: hidden;
+            }
+
+            body::after {
+                mix-blend-mode: normal !important;
+                filter: none !important;
+                opacity: 0.065 !important;
+            }
+
+            .card,
+            .avail-exam-card,
+            .upcoming-exam-card,
+            .test-card,
+            .leader-card,
+            .study-note-card,
+            .mobile-exam-card,
+            .profile-pill-card,
+            .profile-action-card,
+            .avail-inner-panel {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                contain: layout style;
             }
 
             .sidebar,
@@ -5700,14 +5726,6 @@
             .upcoming-carousel-track {
                 -webkit-overflow-scrolling: touch;
                 overscroll-behavior: contain;
-            }
-
-            .avail-exam-card,
-            .test-card,
-            .leader-card,
-            .study-note-card,
-            .mobile-exam-card {
-                contain: layout style;
             }
         }
     </style>
