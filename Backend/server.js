@@ -124,13 +124,16 @@ app.use(
         contentSecurityPolicy: {
             directives: {
                 ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-                "script-src": ["'self'", "'unsafe-inline'", "https://accounts.google.com"],
+                "script-src": ["'self'", "'unsafe-inline'", "https://accounts.google.com", "https://cdnjs.cloudflare.com"],
                 "script-src-attr": ["'self'", "'unsafe-inline'"],
                 "style-src": ["'self'", "https:", "'unsafe-inline'"],
                 "font-src": ["'self'", "https:", "data:"],
                 "img-src": ["'self'", "data:", "blob:", "https://lh3.googleusercontent.com", "https://*.googleusercontent.com", "https://gravatar.com", "https://www.gravatar.com"],
                 "frame-src": ["'self'", "https://accounts.google.com"],
-                "connect-src": ["'self'", "https://accounts.google.com"]
+                "object-src": ["'self'", "blob:"],
+                "worker-src": ["'self'", "blob:", "https://cdnjs.cloudflare.com"],
+                "frame-ancestors": ["'self'"],
+                "connect-src": ["'self'", "https://accounts.google.com", "https://cdnjs.cloudflare.com"]
             }
         }
     })
@@ -3399,8 +3402,56 @@ document.addEventListener("keydown", function (e) {
             const downloadBase = `/api/notes/${encodeURIComponent(row.id)}/download`;
             const pdfUrl = `${downloadBase}#toolbar=0&navpanes=0&scrollbar=1`;
             return res.send(wrapViewOnlyHtml(
-                `<div id="noteLoading" style="position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; color:#4B5563; background:#F9FAFB; z-index:0;">Loading document...</div><iframe src="${pdfUrl}" onload="var l=document.getElementById('noteLoading');if(l)l.style.display='none';" style="position:relative; z-index:1; width:100vw; height:100vh; border:0; display:block;" title="${escapeHtml(row.title)}"></iframe>`,
-                `html, body { overflow: hidden; height: 100%; }`
+                `<div id="noteLoading" style="position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:14px; font-weight:600; color:#4B5563; background:#FAF0E6; z-index:10;"><div>Loading document...</div></div>
+                <div id="pdfTopBar" style="position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; background:#5B0F23; color:#FDF4EE; font-size:13px; font-weight:700; box-shadow:0 2px 10px rgba(0,0,0,0.18);">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(row.title || "Study Note")}</span>
+                    <span id="pdfPageBadge" style="flex-shrink:0; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,0.14); border:1px solid rgba(232,192,136,0.55); font-size:11.5px;">PDF</span>
+                </div>
+                <div id="pdfPagesWrap" style="max-width:920px; margin:0 auto; padding:12px 10px 28px; display:flex; flex-direction:column; gap:12px;"></div>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+                <script>
+                (function () {
+                    var loadingEl = document.getElementById("noteLoading");
+                    var pagesWrap = document.getElementById("pdfPagesWrap");
+                    var badgeEl = document.getElementById("pdfPageBadge");
+                    function fallbackIframe() {
+                        if (loadingEl) loadingEl.style.display = "none";
+                        pagesWrap.style.maxWidth = "none";
+                        pagesWrap.style.padding = "0";
+                        pagesWrap.innerHTML = '<iframe src="${pdfUrl}" style="width:100vw;height:calc(100vh - 44px);border:0;display:block;" title="${escapeHtml(row.title)}"></iframe>';
+                    }
+                    if (!window.pdfjsLib) { fallbackIframe(); return; }
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+                    fetch("${downloadBase}", { credentials: "same-origin" })
+                        .then(function (r) { if (!r.ok) throw new Error("Failed"); return r.arrayBuffer(); })
+                        .then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; })
+                        .then(async function (pdf) {
+                            if (badgeEl) badgeEl.textContent = pdf.numPages + (pdf.numPages === 1 ? " Page" : " Pages");
+                            if (loadingEl) loadingEl.style.display = "none";
+                            var containerW = Math.min(880, Math.max(300, window.innerWidth - 20));
+                            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                            for (var p = 1; p <= pdf.numPages; p++) {
+                                var page = await pdf.getPage(p);
+                                var baseVp = page.getViewport({ scale: 1 });
+                                var scale = (containerW / baseVp.width) * dpr;
+                                var vp = page.getViewport({ scale: scale });
+                                var canvas = document.createElement("canvas");
+                                canvas.width = Math.floor(vp.width);
+                                canvas.height = Math.floor(vp.height);
+                                canvas.style.width = "100%";
+                                canvas.style.height = "auto";
+                                canvas.style.display = "block";
+                                canvas.style.background = "#FFFFFF";
+                                canvas.style.borderRadius = "10px";
+                                canvas.style.boxShadow = "0 4px 14px rgba(58,1,13,0.12)";
+                                pagesWrap.appendChild(canvas);
+                                await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+                            }
+                        })
+                        .catch(fallbackIframe);
+                })();
+                </script>`,
+                `html, body { background: #FAF0E6; min-height: 100%; }`
             ));
         }
 
