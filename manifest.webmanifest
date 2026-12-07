@@ -2,7 +2,7 @@
   "id": "/",
   "name": "SLOGON ACADEMY",
   "short_name": "SLOGON",
-  "description": "SLOGON ACADEMY — Online Examination & Study Portal",
+  "description": "SLOGON ACADEMY - Online Examination & Study Portal",
   "start_url": "/tests",
   "scope": "/",
   "display": "standalone",
