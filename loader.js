@@ -302,9 +302,9 @@
             }
         }
 
-        function checkForUpdate() {
+        function checkForUpdate(forceFresh) {
             var now = Date.now();
-            if (now - lastCheckAt < 180000) return;
+            if (!forceFresh && now - lastCheckAt < 180000) return;
             lastCheckAt = now;
 
             fetch("/version.json?t=" + now, { method: "GET", cache: "no-store" })
@@ -337,13 +337,26 @@
                 .catch(function () {});
         }
 
-        window.addEventListener("load", function () {
-            setTimeout(checkForUpdate, 1200);
-        }, { once: true });
+        // Check immediately on fresh app/tab entry (e.g. after closing recent apps)
+        var isFreshLaunch = false;
+        try {
+            if (!sessionStorage.getItem("slogon_upd_tab_checked")) {
+                sessionStorage.setItem("slogon_upd_tab_checked", "1");
+                isFreshLaunch = true;
+            }
+        } catch (e) {}
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", function () {
+                checkForUpdate(isFreshLaunch);
+            }, { once: true });
+        } else {
+            checkForUpdate(isFreshLaunch);
+        }
 
         document.addEventListener("visibilitychange", function () {
             if (document.visibilityState === "visible") {
-                checkForUpdate();
+                checkForUpdate(false);
             }
         });
     })();
