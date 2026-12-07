@@ -956,27 +956,17 @@
         }
 
         .inspector-topbar.is-bulk-active {
-            position: fixed;
+            position: sticky;
             top: 12px;
-            left: 96px;
-            right: 28px;
             z-index: 1200;
-            background: rgba(74, 14, 27, 0.92);
+            background: rgba(255, 250, 245, 0.95);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             padding: 10px 16px;
             border-radius: 14px;
-            box-shadow: 0 10px 28px rgba(32, 4, 10, 0.28);
-            border: 1px solid rgba(245, 215, 142, 0.28);
-            margin-bottom: 0;
-        }
-
-        @media (max-width: 900px) {
-            .inspector-topbar.is-bulk-active {
-                left: 14px;
-                right: 14px;
-                top: 10px;
-            }
+            box-shadow: 0 8px 22px rgba(58, 1, 13, 0.12);
+            border: 1.5px solid #E2B887;
+            margin-bottom: 16px;
         }
 
         .btn-back-sets {
@@ -7228,7 +7218,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261206-exp2"></script>
-    <script src="admin.js?v=20261207-testing-v20"></script>
+    <script src="admin.js?v=20261207-testing-v21"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

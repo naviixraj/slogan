@@ -1014,9 +1014,7 @@ function backToSets() {
 function updateBulkActionBar() {
     const count = selectedQuestionNumbers.size;
     const inspectorTopbar = document.querySelector("#questionsInspectorView .inspector-topbar");
-    const inspectorView = document.getElementById("questionsInspectorView");
     if (inspectorTopbar) inspectorTopbar.classList.toggle("is-bulk-active", count > 0);
-    if (inspectorView) inspectorView.style.paddingTop = count > 0 ? "68px" : "";
 
     if (count > 0) {
         // Bulk Delete Mode active:
