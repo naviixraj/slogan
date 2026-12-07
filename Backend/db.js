@@ -474,12 +474,13 @@ async function updateQuestionSetQuestions(id, questionsJson, count) {
     }
 }
 
-async function updateQuestionSetDetails(id, { title, subject, duration }) {
+async function updateQuestionSetDetails(id, { title, subject, duration, status }) {
     const cleanId = String(id || "").trim();
     const updatePayload = {};
     if (title !== undefined && title !== null) updatePayload.title = String(title).trim();
     if (subject !== undefined && subject !== null) updatePayload.subject = String(subject).trim();
     if (duration !== undefined && duration !== null) updatePayload.duration = parseInt(duration, 10) || 180;
+    if (status !== undefined && status !== null) updatePayload.status = String(status).trim();
 
     if (isSupabase) {
         const { data, error } = await supabase
@@ -504,6 +505,10 @@ async function updateQuestionSetDetails(id, { title, subject, duration }) {
         if (updatePayload.duration !== undefined) {
             setClauses.push("duration = ?");
             params.push(updatePayload.duration);
+        }
+        if (updatePayload.status !== undefined) {
+            setClauses.push("status = ?");
+            params.push(updatePayload.status);
         }
         if (setClauses.length > 0) {
             params.push(cleanId.toUpperCase());

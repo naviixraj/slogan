@@ -432,6 +432,36 @@ function renderSets() {
             deleteSet(set.id);
         });
 
+        if (String(set.status || "").toLowerCase() === "testing") {
+            const pubBtn = document.createElement("button");
+            pubBtn.type = "button";
+            pubBtn.textContent = "Publish Live";
+            pubBtn.style.cssText = "padding:6px 12px;border-radius:9px;border:1px solid #16a34a;background:#16a34a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;margin-right:auto;";
+            pubBtn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                if (!confirm(`Publish "${set.title}" live for all students now?`)) return;
+                pubBtn.disabled = true;
+                pubBtn.textContent = "Publishing...";
+                try {
+                    const res = await fetch(`/api/admin/sets/${encodeURIComponent(set.id)}/publish`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ releaseMode: "immediate" })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
+                    if (typeof fetchSets === "function") await fetchSets();
+                    else window.location.reload();
+                } catch (err) {
+                    alert(err.message || "Failed to publish.");
+                    pubBtn.disabled = false;
+                    pubBtn.textContent = "Publish Live";
+                }
+            });
+            row.append(pubBtn);
+        }
+
         row.append(editBtn, delBtn);
         return row;
     };
@@ -470,11 +500,18 @@ function renderSets() {
         codePill.className = "avail-code-pill";
         codePill.textContent = codeLabel;
 
+        const isTesting = String(set.status || "").toLowerCase() === "testing";
         const statusPill = document.createElement("span");
         statusPill.className = "avail-status-pill";
         const dot = document.createElement("span");
         dot.className = "avail-status-dot";
-        statusPill.append(dot, document.createTextNode("AVAILABLE"));
+        if (isTesting) {
+            statusPill.style.cssText = "background:#fef3c7;color:#92400e;border:1px solid #f59e0b;";
+            dot.style.background = "#d97706";
+            statusPill.append(dot, document.createTextNode("TESTING"));
+        } else {
+            statusPill.append(dot, document.createTextNode("AVAILABLE"));
+        }
 
         top.append(codePill, statusPill);
 
@@ -487,7 +524,9 @@ function renderSets() {
 
         const desc = document.createElement("p");
         desc.className = "avail-card-desc";
-        desc.textContent = "Published and live for students. Inspect or manage questions below.";
+        desc.textContent = isTesting
+            ? "Testing Phase (visible only to Admin & Check). Inspect and click Publish Live when ready."
+            : "Published and live for students. Inspect or manage questions below.";
 
         body.append(title, desc);
 
@@ -2830,6 +2869,10 @@ function initAdminMobileTabs() {
     }
 
     // Wire dedicated Upload Question Set Page controls
+    const pageModePublishBtn = document.getElementById("pageModePublishBtn");
+    const pageModeTestingBtn = document.getElementById("pageModeTestingBtn");
+    const pagePublishSubOptions = document.getElementById("pagePublishSubOptions");
+    const pageTestingHintWrap = document.getElementById("pageTestingHintWrap");
     const pageReleaseNowBtn = document.getElementById("pageReleaseNowBtn");
     const pageReleaseScheduleBtn = document.getElementById("pageReleaseScheduleBtn");
     const pageReleaseDatetimeWrap = document.getElementById("pageReleaseDatetimeWrap");
@@ -2839,6 +2882,21 @@ function initAdminMobileTabs() {
     const pageSelectedFileCard = document.getElementById("pageSelectedFileCard");
     const pageChangeFileBtn = document.getElementById("pageChangeFileBtn");
     const pageSubmitUploadButton = document.getElementById("pageSubmitUploadButton");
+
+    if (pageModePublishBtn && pageModeTestingBtn) {
+        pageModePublishBtn.addEventListener("click", () => {
+            pageModePublishBtn.classList.add("active");
+            pageModeTestingBtn.classList.remove("active");
+            if (pagePublishSubOptions) pagePublishSubOptions.style.display = "block";
+            if (pageTestingHintWrap) pageTestingHintWrap.style.display = "none";
+        });
+        pageModeTestingBtn.addEventListener("click", () => {
+            pageModeTestingBtn.classList.add("active");
+            pageModePublishBtn.classList.remove("active");
+            if (pagePublishSubOptions) pagePublishSubOptions.style.display = "none";
+            if (pageTestingHintWrap) pageTestingHintWrap.style.display = "block";
+        });
+    }
 
     if (pageReleaseNowBtn && pageReleaseScheduleBtn && pageReleaseDatetimeWrap) {
         pageReleaseNowBtn.addEventListener("click", () => {
@@ -2947,8 +3005,11 @@ function initAdminMobileTabs() {
             formData.append("subject", subject || "All");
             formData.append("duration", duration || "180");
 
-            const isScheduled = pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
-            if (isScheduled) {
+            const isTestingMode = pageModeTestingBtn && pageModeTestingBtn.classList.contains("active");
+            const isScheduled = !isTestingMode && pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
+            if (isTestingMode) {
+                formData.append("releaseMode", "testing");
+            } else if (isScheduled) {
                 const rawDt = pageUploadReleaseAt ? pageUploadReleaseAt.value : "";
                 const parsedMs = Date.parse(rawDt);
                 if (!rawDt || Number.isNaN(parsedMs) || parsedMs <= Date.now()) {

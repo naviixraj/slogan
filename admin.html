@@ -6278,15 +6278,25 @@
                         </div>
 
                         <div class="release-timer-card" style="margin-bottom: 0;">
-                            <label class="notes-field-label" style="margin-bottom: 0;">When to Release</label>
-                            <div class="release-mode-row">
-                                <button type="button" class="release-mode-btn active" id="pageReleaseNowBtn">Publish Immediately (Live)</button>
-                                <button type="button" class="release-mode-btn" id="pageReleaseScheduleBtn">Schedule Exam Timer</button>
+                            <label class="notes-field-label" style="margin-bottom: 6px;">Release Mode</label>
+                            <div class="release-mode-row" style="margin-bottom: 12px;">
+                                <button type="button" class="release-mode-btn active" id="pageModePublishBtn">Publish</button>
+                                <button type="button" class="release-mode-btn" id="pageModeTestingBtn">Testing</button>
                             </div>
-                            <div class="release-datetime-wrap" id="pageReleaseDatetimeWrap">
-                                <label for="pageUploadReleaseAt" style="text-transform:none; letter-spacing:0; font-weight:700; color:#6E4A4E; margin-top:6px; display:block; font-size:12px;">Select Publish Date &amp; Time</label>
-                                <input type="datetime-local" id="pageUploadReleaseAt" class="notes-input" style="font-size:13px;">
-                                <div class="notes-field-hint" style="margin-top: 5px;">Candidates will see a live countdown clock until this scheduled time arrives.</div>
+                            <div id="pagePublishSubOptions">
+                                <label class="notes-field-label" style="margin-bottom: 0;">When to Release</label>
+                                <div class="release-mode-row">
+                                    <button type="button" class="release-mode-btn active" id="pageReleaseNowBtn">Publish Immediately (Live)</button>
+                                    <button type="button" class="release-mode-btn" id="pageReleaseScheduleBtn">Schedule Exam Timer</button>
+                                </div>
+                                <div class="release-datetime-wrap" id="pageReleaseDatetimeWrap">
+                                    <label for="pageUploadReleaseAt" style="text-transform:none; letter-spacing:0; font-weight:700; color:#6E4A4E; margin-top:6px; display:block; font-size:12px;">Select Publish Date &amp; Time</label>
+                                    <input type="datetime-local" id="pageUploadReleaseAt" class="notes-input" style="font-size:13px;">
+                                    <div class="notes-field-hint" style="margin-top: 5px;">Candidates will see a live countdown clock until this scheduled time arrives.</div>
+                                </div>
+                            </div>
+                            <div id="pageTestingHintWrap" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:10px; padding:10px 12px; font-size:12.5px; color:#92400e; font-weight:600;">
+                                Testing Phase: Visible only to <strong>Admin</strong> &amp; <strong>Check</strong> accounts for inspection. After verifying, click <strong>Publish Live</strong> on the exam card.
                             </div>
                         </div>
 
@@ -7194,7 +7204,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261206-exp2"></script>
-    <script src="admin.js?v=20261206-admin-ranks-v13"></script>
+    <script src="admin.js?v=20261207-testing-v14"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

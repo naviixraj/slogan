@@ -2948,7 +2948,9 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
 
         let initialStatus = "available";
         let scheduledIso = null;
-        if (releaseMode === "scheduled" && releaseAt) {
+        if (releaseMode === "testing") {
+            initialStatus = "testing";
+        } else if (releaseMode === "scheduled" && releaseAt) {
             const parsedMs = Date.parse(releaseAt);
             if (!Number.isNaN(parsedMs) && parsedMs > Date.now()) {
                 scheduledIso = new Date(parsedMs).toISOString();
@@ -2975,17 +2977,64 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
 
         return res.json({
             success: true,
-            status: scheduledIso ? "coming" : "available",
+            status: initialStatus === "testing" ? "testing" : (scheduledIso ? "coming" : "available"),
             releaseAt: scheduledIso,
-            message: scheduledIso
-                ? `Question Set "${title.trim()}" scheduled for release (${questions.length} questions)!`
-                : `Question Set "${title.trim()}" uploaded successfully with ${questions.length} single split questions!`,
+            message: initialStatus === "testing"
+                ? `Uploaded ${questions.length} questions to Testing Phase (visible only to Admin & Check accounts).`
+                : scheduledIso
+                    ? `Question Set "${title.trim()}" scheduled for release (${questions.length} questions)!`
+                    : `Question Set "${title.trim()}" uploaded successfully with ${questions.length} single split questions!`,
             setId: setId,
             questionsCount: questions.length
         });
     } catch (error) {
         console.error("Upload question set error:", error);
         return res.status(500).json({ success: false, message: "Failed to process and save question set: " + error.message });
+    }
+});
+
+// Publish a question set from Testing Phase (Immediate or Scheduled)
+app.post("/api/admin/sets/:id/publish", requireAdmin, async (req, res) => {
+    try {
+        const setId = String(req.params.id || "").trim().toUpperCase();
+        if (!setId) {
+            return res.status(400).json({ success: false, message: "Question set ID is required." });
+        }
+        const existing = await unifiedDb.getQuestionSetById(setId);
+        if (!existing) {
+            return res.status(404).json({ success: false, message: "Question set not found." });
+        }
+
+        const { releaseMode, releaseAt } = req.body || {};
+        let nextStatus = "available";
+        let scheduledIso = null;
+        if (releaseMode === "scheduled" && releaseAt) {
+            const parsedMs = Date.parse(releaseAt);
+            if (Number.isNaN(parsedMs) || parsedMs <= Date.now()) {
+                return res.status(400).json({ success: false, message: "Please select a future date and time." });
+            }
+            scheduledIso = new Date(parsedMs).toISOString();
+            nextStatus = `scheduled:${scheduledIso}`;
+        }
+
+        await unifiedDb.updateQuestionSetDetails(setId, { status: nextStatus });
+        invalidateQuestionSetsCache();
+
+        if (nextStatus === "available") {
+            dispatchExamUnlockPushNotifications({ id: setId, title: existing.title || setId }).catch(() => {});
+        }
+
+        return res.json({
+            success: true,
+            status: scheduledIso ? "coming" : "available",
+            releaseAt: scheduledIso,
+            message: scheduledIso
+                ? `"${existing.title || setId}" scheduled for release.`
+                : `"${existing.title || setId}" is now live for all students!`
+        });
+    } catch (err) {
+        console.error("Publish set error:", err);
+        return res.status(500).json({ success: false, message: "Failed to publish question set." });
     }
 });
 
@@ -3802,6 +3851,7 @@ app.get("/api/student/tests", async (req, res) => {
 
         // Filter tests so students only see questions assigned to their chosen paper stream or 'All'
         const filteredTests = allTests.filter(test => {
+            if (test.status === "testing") return false;
             return isCandidateEligibleForSubject(studentCombo, test.subject);
         });
 
@@ -3829,6 +3879,12 @@ app.get("/api/mock-tests/:testId/meta", async (req, res) => {
         if (row) {
             if (!canBypassExamRestrictions(candidate)) {
                 const resolvedSet = resolveScheduledSetStatus(row);
+                if (resolvedSet.status === "testing") {
+                    return res.status(403).json({
+                        success: false,
+                        message: "This examination is currently under testing."
+                    });
+                }
                 if (resolvedSet.status === "scheduled") {
                     return res.status(403).json({
                         success: false,
@@ -3914,6 +3970,12 @@ app.get("/api/mock-tests/:testId/questions", async (req, res) => {
         const candidate = req.session.candidate;
         if (!canBypassExamRestrictions(candidate) && row) {
             const resolvedSet = resolveScheduledSetStatus(row);
+            if (resolvedSet.status === "testing") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This examination is currently under testing."
+                });
+            }
             if (resolvedSet.status === "scheduled") {
                 return res.status(403).json({
                     success: false,
@@ -3999,6 +4061,12 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
         const candidate = req.session.candidate;
         if (!canBypassExamRestrictions(candidate) && row) {
             const resolvedSet = resolveScheduledSetStatus(row);
+            if (resolvedSet.status === "testing") {
+                return res.status(403).json({
+                    success: false,
+                    message: "This examination is currently under testing."
+                });
+            }
             if (resolvedSet.status === "scheduled") {
                 return res.status(403).json({
                     success: false,
