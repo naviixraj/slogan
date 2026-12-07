@@ -5209,6 +5209,35 @@
             padding-right: 76px;
         }
 
+        .is-testing-card .admin-card-footer-row {
+            justify-content: space-between;
+            padding-right: 42px;
+            gap: 10px;
+        }
+
+        .is-testing-card .admin-publish-live-btn {
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1px solid #15803D;
+            background: #16A34A;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-right: auto;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .is-testing-card .admin-publish-live-btn:hover:not(:disabled) {
+            background: #15803D;
+            transform: translateY(-1px);
+        }
+
+        .is-testing-card .admin-publish-live-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
         .admin-card-icon-btn {
             width: 30px;
             height: 30px;
@@ -5513,10 +5542,10 @@
         .page-heading p {
             color: #475569 !important;
         }
-        .avail-exam-card button:not(.avail-start-btn):hover,
-        .avail-exam-card button:not(.avail-start-btn):focus-visible,
-        .upcoming-exam-card button:not(.upcoming-alert-btn):hover,
-        .upcoming-exam-card button:not(.upcoming-alert-btn):focus-visible {
+        .avail-exam-card button:not(.avail-start-btn):not(.admin-publish-live-btn):hover,
+        .avail-exam-card button:not(.avail-start-btn):not(.admin-publish-live-btn):focus-visible,
+        .upcoming-exam-card button:not(.upcoming-alert-btn):not(.admin-publish-live-btn):hover,
+        .upcoming-exam-card button:not(.upcoming-alert-btn):not(.admin-publish-live-btn):focus-visible {
             background: rgba(124, 27, 52, 0.1) !important;
             color: #4f0a1b !important;
             border-color: rgba(124, 27, 52, 0.25) !important;
@@ -7218,7 +7247,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261206-exp2"></script>
-    <script src="admin.js?v=20261207-testing-v21"></script>
+    <script src="admin.js?v=20261207-testing-card1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

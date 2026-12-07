@@ -435,8 +435,8 @@ function renderSets() {
         if (String(set.status || "").toLowerCase() === "testing") {
             const pubBtn = document.createElement("button");
             pubBtn.type = "button";
+            pubBtn.className = "admin-publish-live-btn";
             pubBtn.textContent = "Publish Live";
-            pubBtn.style.cssText = "padding:6px 12px;border-radius:9px;border:1px solid #16a34a;background:#16a34a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;margin-right:auto;";
             pubBtn.addEventListener("click", async (e) => {
                 e.stopPropagation();
                 if (!confirm(`Publish "${set.title}" live for all students now?`)) return;
@@ -471,9 +471,10 @@ function renderSets() {
         const dur = set.duration || 180;
         const subj = set.subject || "All";
         const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase()}`;
+        const isTesting = String(set.status || "").toLowerCase() === "testing";
 
         const card = document.createElement("article");
-        card.className = "avail-exam-card";
+        card.className = isTesting ? "avail-exam-card is-testing-card" : "avail-exam-card";
         card.setAttribute("role", "button");
         card.setAttribute("tabindex", "0");
         card.setAttribute("title", `Inspect questions in "${set.title}"`);
@@ -500,7 +501,6 @@ function renderSets() {
         codePill.className = "avail-code-pill";
         codePill.textContent = codeLabel;
 
-        const isTesting = String(set.status || "").toLowerCase() === "testing";
         const statusPill = document.createElement("span");
         statusPill.className = "avail-status-pill";
         const dot = document.createElement("span");
