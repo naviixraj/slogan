@@ -2896,9 +2896,10 @@ function initAdminMobileTabs() {
         const hasSchedTime = !isSched || Boolean(pageUploadReleaseAt && pageUploadReleaseAt.value);
         const ready = hasTitle && hasDur && hasFile && (isPublish || isTesting) && hasSchedTime;
 
-        pageSubmitUploadButton.disabled = !ready;
+        pageSubmitUploadButton.disabled = false;
+        pageSubmitUploadButton.setAttribute("aria-disabled", ready ? "false" : "true");
         pageSubmitUploadButton.style.opacity = ready ? "1" : "0.45";
-        pageSubmitUploadButton.style.cursor = ready ? "pointer" : "not-allowed";
+        pageSubmitUploadButton.style.cursor = "pointer";
         pageSubmitUploadButton.style.filter = ready ? "none" : "grayscale(0.25)";
     }
 
