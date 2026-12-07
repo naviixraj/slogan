@@ -2408,7 +2408,7 @@
 
             html,
             body {
-                overflow-x: hidden !important;
+                overflow-x: clip !important;
                 max-width: 100vw !important;
             }
 
@@ -2417,7 +2417,7 @@
                 width: 100% !important;
                 min-width: 0 !important;
                 max-width: 100vw !important;
-                overflow-x: hidden !important;
+                overflow-x: clip !important;
             }
 
             .topbar {
@@ -2617,6 +2617,12 @@
                 box-sizing: border-box !important;
                 gap: 8px !important;
                 margin-bottom: 18px !important;
+            }
+
+            .inspector-topbar.is-bulk-active {
+                position: sticky !important;
+                top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+                z-index: 40 !important;
             }
 
             .inspector-topbar-left {
