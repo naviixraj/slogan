@@ -178,9 +178,186 @@
             dismissReloadLoader();
         }
     }
+    var swRegPromise = null;
     if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-            navigator.serviceWorker.register("/sw.js").catch(function () {});
+            swRegPromise = navigator.serviceWorker.register("/sw.js").catch(function () { return null; });
         }, { once: true });
     }
+
+    // Automatic App Update Detector & Professional Update Modal
+    (function initAppUpdater() {
+        var path = (window.location.pathname || "").toLowerCase();
+        if (path.indexOf("/exam") !== -1 || path.indexOf("exam.html") !== -1) return;
+
+        var VERSION_KEY = "slogon_app_version";
+        var DISMISS_KEY = "slogon_update_dismissed";
+        var lastCheckAt = 0;
+        var modalShown = false;
+
+        function injectUpdateStyles() {
+            if (document.getElementById("slogon-update-styles")) return;
+            var style = document.createElement("style");
+            style.id = "slogon-update-styles";
+            style.textContent = [
+                ".slogon-upd-backdrop{position:fixed;inset:0;z-index:100020;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,4,10,0.58);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:slogonUpdFade .22s ease;}",
+                "@keyframes slogonUpdFade{from{opacity:0}to{opacity:1}}",
+                "@keyframes slogonUpdPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}",
+                ".slogon-upd-card{width:100%;max-width:410px;background:linear-gradient(165deg,#FFFDF9 0%,#FAF0E6 100%);border:1.5px solid #E2B887;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(32,2,10,0.34);font-family:Inter,Arial,sans-serif;color:#3A010D;animation:slogonUpdPop .26s cubic-bezier(.22,1,.36,1);}",
+                ".slogon-upd-head{background:linear-gradient(135deg,#6E1226 0%,#4E0C1D 100%);padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.5px solid rgba(232,192,136,0.45);}",
+                ".slogon-upd-brand{display:flex;align-items:center;gap:11px;}",
+                ".slogon-upd-logo{width:38px;height:38px;border-radius:11px;background:#FDF4EE;padding:4px;border:1.25px solid #E8C088;object-fit:contain;box-shadow:0 4px 10px rgba(0,0,0,0.22);}",
+                ".slogon-upd-kicker{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#FBDEC7;opacity:.92;}",
+                ".slogon-upd-name{font-size:14px;font-weight:800;color:#FFFFFF;letter-spacing:.3px;margin-top:1px;}",
+                ".slogon-upd-ver{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(232,192,136,0.65);color:#FBDEC7;font-size:11px;font-weight:700;white-space:nowrap;}",
+                ".slogon-upd-body{padding:20px 20px 18px;}",
+                ".slogon-upd-title{margin:0 0 8px;font-size:18px;font-weight:800;color:#3A010D;line-height:1.25;}",
+                ".slogon-upd-desc{margin:0 0 14px;font-size:13.5px;line-height:1.55;color:#5D3A3E;}",
+                ".slogon-upd-pill{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:#F5E6D6;border:1px solid rgba(226,184,135,0.65);font-size:12.5px;font-weight:600;color:#4E0C1D;margin-bottom:18px;}",
+                ".slogon-upd-pill svg{flex-shrink:0;color:#7C1B34;}",
+                ".slogon-upd-actions{display:flex;align-items:center;gap:10px;}",
+                ".slogon-upd-later{flex:0 0 auto;height:42px;padding:0 16px;border-radius:999px;border:1.25px solid #D9C3B0;background:#FFFFFF;color:#5D3A3E;font-size:13px;font-weight:700;cursor:pointer;transition:background-color .16s ease,border-color .16s ease;}",
+                ".slogon-upd-later:hover{background:#FAF0E6;border-color:#BD8B7F;}",
+                ".slogon-upd-now{flex:1;height:42px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(232,192,136,0.85);background:linear-gradient(105deg,#7C1B34 0%,#570215 100%);color:#FDF4EE;font-size:13.5px;font-weight:800;letter-spacing:.2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(58,1,13,0.25);transition:filter .16s ease,transform .16s ease;}",
+                ".slogon-upd-now:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);}",
+                ".slogon-upd-now:disabled{opacity:.72;cursor:wait;}",
+                "@media (max-width:520px){.slogon-upd-backdrop{align-items:flex-end;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px));}.slogon-upd-card{border-radius:22px;}}"
+            ].join("");
+            document.head.appendChild(style);
+        }
+
+        function showUpdateModal(info) {
+            if (modalShown || !document.body) return;
+            modalShown = true;
+            injectUpdateStyles();
+
+            var ver = String(info && info.version ? info.version : "New");
+            var titleText = String(info && info.title ? info.title : "New Update Available");
+            var msgText = String(info && info.message ? info.message : "A newer version of SLOGON Academy is ready with the latest features and improvements.");
+
+            var backdrop = document.createElement("div");
+            backdrop.className = "slogon-upd-backdrop";
+            backdrop.setAttribute("role", "dialog");
+            backdrop.setAttribute("aria-modal", "true");
+            backdrop.setAttribute("aria-labelledby", "slogonUpdTitle");
+
+            backdrop.innerHTML = [
+                '<div class="slogon-upd-card">',
+                '  <div class="slogon-upd-head">',
+                '    <div class="slogon-upd-brand">',
+                '      <img class="slogon-upd-logo" src="/assets/images/favicon.png?v=3" alt="SLOGON">',
+                '      <div>',
+                '        <div class="slogon-upd-kicker">Update Available</div>',
+                '        <div class="slogon-upd-name">SLOGON ACADEMY</div>',
+                '      </div>',
+                '    </div>',
+                '    <span class="slogon-upd-ver">v' + ver.replace(/</g, "&lt;") + '</span>',
+                '  </div>',
+                '  <div class="slogon-upd-body">',
+                '    <h2 class="slogon-upd-title" id="slogonUpdTitle">' + titleText.replace(/</g, "&lt;") + '</h2>',
+                '    <p class="slogon-upd-desc">' + msgText.replace(/</g, "&lt;") + '</p>',
+                '    <div class="slogon-upd-pill">',
+                '      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>',
+                '      <span>Includes latest UI refinements, features &amp; stability fixes</span>',
+                '    </div>',
+                '    <div class="slogon-upd-actions">',
+                '      <button type="button" class="slogon-upd-later" id="slogonUpdLaterBtn">Later</button>',
+                '      <button type="button" class="slogon-upd-now" id="slogonUpdNowBtn">',
+                '        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
+                '        <span>Update Now</span>',
+                '      </button>',
+                '    </div>',
+                '  </div>',
+                '</div>'
+            ].join("");
+
+            document.body.appendChild(backdrop);
+
+            var laterBtn = document.getElementById("slogonUpdLaterBtn");
+            var nowBtn = document.getElementById("slogonUpdNowBtn");
+
+            if (laterBtn) {
+                laterBtn.addEventListener("click", function () {
+                    try { sessionStorage.setItem(DISMISS_KEY, ver); } catch (e) {}
+                    backdrop.remove();
+                    modalShown = false;
+                });
+            }
+
+            if (nowBtn) {
+                nowBtn.addEventListener("click", async function () {
+                    nowBtn.disabled = true;
+                    var span = nowBtn.querySelector("span");
+                    if (span) span.textContent = "Updating...";
+                    try {
+                        localStorage.setItem(VERSION_KEY, ver);
+                        sessionStorage.removeItem(DISMISS_KEY);
+                    } catch (e) {}
+
+                    try {
+                        if ("caches" in window) {
+                            var keys = await caches.keys();
+                            await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                        }
+                    } catch (e) {}
+
+                    try {
+                        if ("serviceWorker" in navigator) {
+                            var reg = (swRegPromise ? await swRegPromise : await navigator.serviceWorker.getRegistration("/sw.js"));
+                            if (reg && typeof reg.update === "function") {
+                                await reg.update();
+                            }
+                        }
+                    } catch (e) {}
+
+                    window.location.reload();
+                });
+            }
+        }
+
+        function checkForUpdate() {
+            var now = Date.now();
+            if (now - lastCheckAt < 180000) return;
+            lastCheckAt = now;
+
+            fetch("/version.json?t=" + now, { method: "GET", cache: "no-store" })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (!data || !data.version) return;
+                    var serverVer = String(data.version).trim();
+                    var localVer = null;
+                    var dismissedVer = null;
+                    try {
+                        localVer = localStorage.getItem(VERSION_KEY);
+                        dismissedVer = sessionStorage.getItem(DISMISS_KEY);
+                    } catch (e) {}
+
+                    if (!localVer) {
+                        try { localStorage.setItem(VERSION_KEY, serverVer); } catch (e) {}
+                        return;
+                    }
+
+                    if (localVer !== serverVer && dismissedVer !== serverVer) {
+                        if (document.readyState === "loading") {
+                            document.addEventListener("DOMContentLoaded", function () {
+                                showUpdateModal(data);
+                            }, { once: true });
+                        } else {
+                            showUpdateModal(data);
+                        }
+                    }
+                })
+                .catch(function () {});
+        }
+
+        window.addEventListener("load", function () {
+            setTimeout(checkForUpdate, 1200);
+        }, { once: true });
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible") {
+                checkForUpdate();
+            }
+        });
+    })();
 })();

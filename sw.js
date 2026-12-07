@@ -1,3 +1,5 @@
+const SW_VERSION = "2026.12.07-1";
+
 self.addEventListener("install", () => {
     self.skipWaiting();
 });
