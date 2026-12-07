@@ -3066,10 +3066,8 @@ function initAdminMobileTabs() {
         pageSubmitUploadButton.setAttribute("aria-disabled", isReady ? "false" : "true");
         pageSubmitUploadButton.style.opacity = isReady ? "1" : "0.45";
         pageSubmitUploadButton.style.cursor = isReady ? "pointer" : "not-allowed";
-        if (isReady) {
-            const oldBanner = document.getElementById("pageUploadValidationBanner");
-            if (oldBanner && oldBanner.parentNode) oldBanner.parentNode.removeChild(oldBanner);
-        }
+        const oldBanner = document.getElementById("pageUploadValidationBanner");
+        if (oldBanner && oldBanner.parentNode) oldBanner.parentNode.removeChild(oldBanner);
     }
 
     ["pageUploadExamTitle", "pageUploadSubject", "pageUploadDuration", "pageUploadReleaseAt"].forEach(id => {
