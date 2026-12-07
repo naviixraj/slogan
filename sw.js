@@ -1,4 +1,4 @@
-const SW_VERSION = "2026.12.07-1";
+const SW_VERSION = "2026.12.07-7";
 
 self.addEventListener("install", () => {
     self.skipWaiting();
@@ -36,8 +36,8 @@ self.addEventListener("push", (event) => {
     event.waitUntil(
         self.registration.showNotification(payload.title, {
             body: payload.body,
-            icon: "/assets/images/Logoicon.png",
-            badge: "/assets/images/Logoicon.png",
+            icon: "/assets/images/icon-512.png?v=5",
+            badge: "/assets/images/icon-512.png?v=5",
             tag: payload.tag || "slogon-exam-unlock",
             renotify: true,
             data: { url: payload.url || "/tests" }
