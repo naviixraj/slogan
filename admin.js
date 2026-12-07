@@ -2883,18 +2883,50 @@ function initAdminMobileTabs() {
     const pageChangeFileBtn = document.getElementById("pageChangeFileBtn");
     const pageSubmitUploadButton = document.getElementById("pageSubmitUploadButton");
 
+    function syncPageUploadButtonState() {
+        if (!pageSubmitUploadButton) return;
+        const titleEl = document.getElementById("pageUploadExamTitle");
+        const durEl = document.getElementById("pageUploadDuration");
+        const hasTitle = Boolean(titleEl && titleEl.value.trim().length > 0);
+        const hasDur = Boolean(durEl && Number(durEl.value) > 0);
+        const hasFile = Boolean(pageSetFileInput && pageSetFileInput.files && pageSetFileInput.files.length > 0);
+        const isPublish = Boolean(pageModePublishBtn && pageModePublishBtn.classList.contains("active"));
+        const isTesting = Boolean(pageModeTestingBtn && pageModeTestingBtn.classList.contains("active"));
+        const isSched = isPublish && Boolean(pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active"));
+        const hasSchedTime = !isSched || Boolean(pageUploadReleaseAt && pageUploadReleaseAt.value);
+        const ready = hasTitle && hasDur && hasFile && (isPublish || isTesting) && hasSchedTime;
+
+        pageSubmitUploadButton.disabled = !ready;
+        pageSubmitUploadButton.style.opacity = ready ? "1" : "0.45";
+        pageSubmitUploadButton.style.cursor = ready ? "pointer" : "not-allowed";
+        pageSubmitUploadButton.style.filter = ready ? "none" : "grayscale(0.25)";
+    }
+
+    const pageTitleInputEl = document.getElementById("pageUploadExamTitle");
+    const pageDurInputEl = document.getElementById("pageUploadDuration");
+    if (pageTitleInputEl) pageTitleInputEl.addEventListener("input", syncPageUploadButtonState);
+    if (pageDurInputEl) pageDurInputEl.addEventListener("input", syncPageUploadButtonState);
+    if (pageUploadReleaseAt) {
+        pageUploadReleaseAt.addEventListener("input", syncPageUploadButtonState);
+        pageUploadReleaseAt.addEventListener("change", syncPageUploadButtonState);
+    }
+    if (pageSetFileInput) pageSetFileInput.addEventListener("change", syncPageUploadButtonState);
+    syncPageUploadButtonState();
+
     if (pageModePublishBtn && pageModeTestingBtn) {
         pageModePublishBtn.addEventListener("click", () => {
             pageModePublishBtn.classList.add("active");
             pageModeTestingBtn.classList.remove("active");
             if (pagePublishSubOptions) pagePublishSubOptions.style.display = "block";
             if (pageTestingHintWrap) pageTestingHintWrap.style.display = "none";
+            syncPageUploadButtonState();
         });
         pageModeTestingBtn.addEventListener("click", () => {
             pageModeTestingBtn.classList.add("active");
             pageModePublishBtn.classList.remove("active");
             if (pagePublishSubOptions) pagePublishSubOptions.style.display = "none";
             if (pageTestingHintWrap) pageTestingHintWrap.style.display = "block";
+            syncPageUploadButtonState();
         });
     }
 
@@ -2903,6 +2935,7 @@ function initAdminMobileTabs() {
             pageReleaseNowBtn.classList.add("active");
             pageReleaseScheduleBtn.classList.remove("active");
             pageReleaseDatetimeWrap.classList.remove("show");
+            syncPageUploadButtonState();
         });
         pageReleaseScheduleBtn.addEventListener("click", () => {
             pageReleaseScheduleBtn.classList.add("active");
@@ -2913,6 +2946,7 @@ function initAdminMobileTabs() {
                 const pad = n => String(n).padStart(2, "0");
                 pageUploadReleaseAt.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
             }
+            syncPageUploadButtonState();
         });
     }
 
@@ -2981,6 +3015,37 @@ function initAdminMobileTabs() {
             });
         });
     }
+
+    function updatePagePublishBtnState() {
+        if (!pageSubmitUploadButton) return;
+        const titleEl = document.getElementById("pageUploadExamTitle");
+        const durEl = document.getElementById("pageUploadDuration");
+        const hasTitle = Boolean(titleEl && titleEl.value.trim().length > 0);
+        const hasDur = Boolean(durEl && Number(durEl.value) > 0);
+        const hasFile = Boolean(pageSetFileInput && pageSetFileInput.files && pageSetFileInput.files.length > 0);
+        const isPub = Boolean(pageModePublishBtn && pageModePublishBtn.classList.contains("active"));
+        const isTest = Boolean(pageModeTestingBtn && pageModeTestingBtn.classList.contains("active"));
+        const isSched = isPub && Boolean(pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active"));
+        const hasSchedDt = !isSched || Boolean(pageUploadReleaseAt && pageUploadReleaseAt.value);
+        const isReady = hasTitle && hasDur && hasFile && (isPub || isTest) && hasSchedDt;
+
+        pageSubmitUploadButton.disabled = !isReady;
+        pageSubmitUploadButton.style.opacity = isReady ? "1" : "0.45";
+        pageSubmitUploadButton.style.cursor = isReady ? "pointer" : "not-allowed";
+    }
+
+    ["pageUploadExamTitle", "pageUploadSubject", "pageUploadDuration", "pageUploadReleaseAt"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", updatePagePublishBtnState);
+            el.addEventListener("change", updatePagePublishBtnState);
+        }
+    });
+    if (pageSetFileInput) pageSetFileInput.addEventListener("change", updatePagePublishBtnState);
+    [pageModePublishBtn, pageModeTestingBtn, pageReleaseNowBtn, pageReleaseScheduleBtn, pageChangeFileBtn].forEach(btn => {
+        if (btn) btn.addEventListener("click", () => setTimeout(updatePagePublishBtnState, 0));
+    });
+    updatePagePublishBtnState();
 
     if (pageSubmitUploadButton) {
         pageSubmitUploadButton.addEventListener("click", async () => {
