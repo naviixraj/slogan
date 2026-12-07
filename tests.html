@@ -5550,6 +5550,75 @@
                 margin: 0 auto;
             }
         }
+
+        /* =========================================================
+           GLOBAL UI POLISH & MICRO-INTERACTIONS
+           ========================================================= */
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(124, 27, 52, 0.28) rgba(245, 240, 232, 0.55);
+        }
+
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(245, 240, 232, 0.55);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 27, 52, 0.24);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 27, 52, 0.42);
+        }
+
+        input,
+        select,
+        textarea {
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+        }
+
+        .avail-exam-card,
+        .test-card,
+        .leader-card,
+        .profile-pill-card,
+        .profile-action-card,
+        .study-note-card,
+        .mobile-exam-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        @media (hover: hover) {
+            .avail-exam-card:hover,
+            .test-card:hover,
+            .leader-card:hover,
+            .study-note-card:hover,
+            .mobile-exam-card:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        button:not(:disabled):active {
+            transform: scale(0.985);
+        }
+
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid rgba(212, 175, 55, 0.72);
+            outline-offset: 2px;
+        }
     </style>
 </head>
 

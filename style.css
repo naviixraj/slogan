@@ -7370,12 +7370,19 @@ input:focus-visible,
    ========================================================= */
 html {
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124, 27, 52, 0.28) rgba(245, 240, 232, 0.55);
 }
 
 body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: rgba(124, 27, 52, 0.16);
+    color: #3A010D;
 }
 
 /* Refined thin scrollbars */
@@ -7394,20 +7401,35 @@ body {
     background: rgba(124, 27, 52, 0.42);
 }
 
+/* Smooth form control transitions */
+input,
+select,
+textarea {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
 /* Tactile button & card micro-interactions */
 .avail-exam-card,
 .test-card,
 .leader-card,
 .q-card,
 .profile-pill-card,
-.profile-action-card {
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+.profile-action-card,
+.stat-card,
+.study-note-card,
+.exam-set-card,
+.option-btn,
+.palette-btn {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
 @media (hover: hover) {
     .avail-exam-card:hover,
     .test-card:hover,
-    .leader-card:hover {
+    .leader-card:hover,
+    .stat-card:hover,
+    .study-note-card:hover,
+    .exam-set-card:hover {
         transform: translateY(-2px);
     }
 }
@@ -7421,7 +7443,8 @@ button:not(:disabled):active,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-button:focus-visible {
-    outline: 2px solid rgba(212, 175, 55, 0.7);
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid rgba(212, 175, 55, 0.72);
     outline-offset: 2px;
 }

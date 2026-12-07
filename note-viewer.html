@@ -171,6 +171,36 @@
             font-size: 14px;
             font-weight: 600;
         }
+
+        /* Global UI Polish */
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(124, 27, 52, 0.28) rgba(245, 240, 232, 0.55);
+        }
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(245, 240, 232, 0.55); }
+        ::-webkit-scrollbar-thumb { background: rgba(124, 27, 52, 0.24); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(124, 27, 52, 0.42); }
+        .viewer-close-btn {
+            transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+        }
+        .viewer-close-btn:hover {
+            background: rgba(58, 1, 13, 0.55);
+            border-color: #FBDEC7;
+        }
+        button:not(:disabled):active {
+            transform: scale(0.985);
+        }
+        button:focus-visible {
+            outline: 2px solid rgba(212, 175, 55, 0.72);
+            outline-offset: 2px;
+        }
     </style>
 </head>
 <body>
