@@ -1,8 +1,9 @@
 {
+  "id": "/",
   "name": "SLOGON ACADEMY",
   "short_name": "SLOGON",
   "description": "SLOGON ACADEMY — Online Examination & Study Portal",
-  "start_url": "/tests",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -10,7 +11,7 @@
   "theme_color": "#5B0F23",
   "icons": [
     {
-      "src": "/assets/images/favicon.png?v=2",
+      "src": "/assets/images/favicon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
@@ -19,7 +20,13 @@
       "src": "/assets/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

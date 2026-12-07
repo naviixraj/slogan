@@ -6,6 +6,10 @@ self.addEventListener("activate", (event) => {
     event.waitUntil(self.clients.claim());
 });
 
+self.addEventListener("fetch", () => {
+    // Passive fetch listener for full Chrome WebAPK/PWA installability
+});
+
 self.addEventListener("push", (event) => {
     let payload = {
         title: "Exam Unlocked — SLOGON ACADEMY",
