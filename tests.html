@@ -5663,6 +5663,49 @@
                 scroll-behavior: auto !important;
             }
         }
+
+        /* Mobile Ultra-Smooth Touch & Scroll Performance */
+        html,
+        body,
+        button,
+        a,
+        input,
+        select,
+        textarea,
+        [role="button"],
+        .avail-exam-card,
+        .test-card,
+        .study-note-card,
+        .mobile-exam-card,
+        .nav-link {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (max-width: 900px) {
+            html,
+            body {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-y: contain;
+            }
+
+            .sidebar,
+            .modal-content,
+            .logout-modal-box,
+            .avail-carousel-track,
+            .upcoming-carousel-track {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+            }
+
+            .avail-exam-card,
+            .test-card,
+            .leader-card,
+            .study-note-card,
+            .mobile-exam-card {
+                contain: layout style;
+            }
+        }
     </style>
 </head>
 

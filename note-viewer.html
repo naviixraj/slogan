@@ -201,6 +201,16 @@
             outline: 2px solid rgba(212, 175, 55, 0.72);
             outline-offset: 2px;
         }
+        html, body, button {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (max-width: 900px) {
+            html, body, .viewer-frame {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-y: contain;
+            }
+        }
     </style>
 </head>
 <body>

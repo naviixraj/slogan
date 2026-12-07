@@ -7496,3 +7496,51 @@ tbody tr {
         scroll-behavior: auto !important;
     }
 }
+
+/* =========================================================
+   MOBILE ULTRA-SMOOTH TOUCH & SCROLL PERFORMANCE
+   ========================================================= */
+html,
+body,
+button,
+a,
+input,
+select,
+textarea,
+[role="button"],
+.avail-exam-card,
+.test-card,
+.q-card,
+.option-item,
+.palette-btn,
+.nav-link {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 900px) {
+    html,
+    body {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+
+    .sidebar,
+    .modal-content,
+    .form-modal-box,
+    .logout-modal-box,
+    .avail-carousel-track,
+    .upcoming-carousel-track {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .avail-exam-card,
+    .test-card,
+    .leader-card,
+    .q-card,
+    .study-note-card,
+    .mobile-exam-card {
+        contain: layout style;
+    }
+}

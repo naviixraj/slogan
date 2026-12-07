@@ -39,7 +39,7 @@
                 background-size: cover;
                 background-position: center;
                 background-repeat: no-repeat;
-                background-attachment: fixed;
+                background-attachment: scroll;
             }
         }
 
@@ -1002,6 +1002,24 @@
                 animation-duration: 0.01ms !important;
                 transition-duration: 0.01ms !important;
                 scroll-behavior: auto !important;
+            }
+        }
+
+        html,
+        body,
+        button,
+        a,
+        input,
+        select {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (max-width: 900px) {
+            html,
+            body {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-y: contain;
             }
         }
     </style>
