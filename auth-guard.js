@@ -123,6 +123,9 @@
             // Cache candidate in memory and sessionStorage for instant zero-wait page loads
             window.slogonVerifiedCandidate = candidate;
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
+            if (role !== "admin") {
+                try { localStorage.setItem("slogon_logged_in_hint", "1"); } catch (e) {}
+            }
 
             // Authentication & Authorization passed: Reveal UI
             window.__slogonAuthPending = false;
@@ -134,7 +137,8 @@
             }
         })
         .catch(function () {
-            // Not authenticated: Redirect immediately to clean /login
+            // Not authenticated: Clear hints and redirect immediately to clean /login
+            try { localStorage.removeItem("slogon_logged_in_hint"); } catch (e) {}
             sessionStorage.clear();
             window.location.replace("login");
         });

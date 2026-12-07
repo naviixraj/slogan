@@ -1539,7 +1539,9 @@ if (confirmLogoutButton) {
                 throw new Error(result.message || "Logout failed.");
             }
 
-            window.location.replace("login");
+            try { localStorage.removeItem("slogon_logged_in_hint"); } catch (e) {}
+            sessionStorage.clear();
+            window.location.replace("login?logout=1");
 
         } catch (error) {
             alert("Logout error: " + error.message);

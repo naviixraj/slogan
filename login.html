@@ -18,6 +18,40 @@
     <link rel="prefetch" href="/auth-guard.js?v=20261201-loader5" as="script">
     <link rel="prefetch" href="/tests.js?v=20261202-push-v2" as="script">
     <script src="loader.js?v=20261207-pwa1"></script>
+    <script>
+        (function () {
+            try {
+                var p = new URLSearchParams(window.location.search);
+                if (p.get("logout") === "1") {
+                    localStorage.removeItem("slogon_logged_in_hint");
+                    return;
+                }
+                if (localStorage.getItem("slogon_logged_in_hint") !== "1") return;
+                document.documentElement.style.visibility = "hidden";
+                fetch("/api/me", { method: "GET", credentials: "same-origin", cache: "no-store" })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (data && data.success && data.authenticated && data.candidate) {
+                            var role = String(data.candidate.role || "Student").toLowerCase();
+                            if (role !== "admin" && role !== "master admin") {
+                                sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
+                                sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
+                                window.location.replace("/tests");
+                                return;
+                            }
+                        }
+                        localStorage.removeItem("slogon_logged_in_hint");
+                        document.documentElement.style.visibility = "visible";
+                    })
+                    .catch(function () {
+                        localStorage.removeItem("slogon_logged_in_hint");
+                        document.documentElement.style.visibility = "visible";
+                    });
+            } catch (e) {
+                document.documentElement.style.visibility = "visible";
+            }
+        })();
+    </script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         * {
