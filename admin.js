@@ -3005,8 +3005,13 @@ function initAdminMobileTabs() {
             formData.append("subject", subject || "All");
             formData.append("duration", duration || "180");
 
+            const isPublishMode = pageModePublishBtn && pageModePublishBtn.classList.contains("active");
             const isTestingMode = pageModeTestingBtn && pageModeTestingBtn.classList.contains("active");
-            const isScheduled = !isTestingMode && pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
+            if (!isPublishMode && !isTestingMode) {
+                alert("Please select Publish or Testing under Release Mode.");
+                return;
+            }
+            const isScheduled = isPublishMode && pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
             if (isTestingMode) {
                 formData.append("releaseMode", "testing");
             } else if (isScheduled) {
