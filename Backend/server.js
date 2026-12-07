@@ -3375,21 +3375,90 @@ app.get("/api/notes/:id/view", async (req, res) => {
 <title>${escapeHtml(row.title || payload.fileName || "Study Note")}</title>
 ${extraHead}
 <style>
-* { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+* { box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 html, body { margin: 0; padding: 0; background: #FFFFFF; color: #111827; font-family: Inter, system-ui, -apple-system, sans-serif; }
-@media print { body { display: none !important; } }
+img, canvas { -webkit-user-drag: none; user-drag: none; }
+body.is-privacy-shielded > *:not(#notePrivacyShield) { filter: blur(24px) brightness(0.2) !important; opacity: 0.04 !important; pointer-events: none !important; }
+#notePrivacyShield { position: fixed; inset: 0; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: rgba(24, 3, 8, 0.96); color: #FDF4EE; }
+body.is-privacy-shielded #notePrivacyShield { display: flex; }
+#noteWatermarkLayer { position: fixed; inset: 0; z-index: 9998; pointer-events: none; overflow: hidden; opacity: 0.09; display: grid; grid-template-columns: repeat(2, 1fr); gap: 56px 24px; padding: 36px 12px; align-content: space-around; justify-items: center; }
+.note-wm-item { font-size: 12px; font-weight: 800; letter-spacing: 0.6px; color: #3A010D; transform: rotate(-24deg); white-space: nowrap; text-transform: uppercase; }
+@media print { html, body { display: none !important; visibility: hidden !important; } }
 ${extraStyles}
 </style>
 </head>
-<body oncontextmenu="return false;">
+<body oncontextmenu="return false;" ondragstart="return false;">
+<div id="noteWatermarkLayer" aria-hidden="true"></div>
+<div id="notePrivacyShield" aria-live="polite">
+    <div style="font-size:15px;font-weight:800;letter-spacing:0.4px;color:#E8C088;">SLOGON ACADEMY &bull; PROTECTED VIEW</div>
+    <div style="font-size:12.5px;color:#FBDEC7;max-width:280px;line-height:1.5;">Screenshots, printing, and screen capture are restricted for study notes.</div>
+</div>
 ${bodyHtml}
 <script>
-document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-document.addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(String(e.key || "").toLowerCase())) {
-        e.preventDefault();
+(function () {
+    var shieldTimer = null;
+    function activateShield(durationMs) {
+        document.body.classList.add("is-privacy-shielded");
+        if (shieldTimer) clearTimeout(shieldTimer);
+        if (durationMs) {
+            shieldTimer = setTimeout(function () {
+                if (document.visibilityState === "visible" && document.hasFocus()) {
+                    document.body.classList.remove("is-privacy-shielded");
+                }
+            }, durationMs);
+        }
     }
-});
+    function clearShieldIfActive() {
+        if (document.visibilityState === "visible" && document.hasFocus()) {
+            document.body.classList.remove("is-privacy-shielded");
+        }
+    }
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    document.addEventListener("copy", function (e) { e.preventDefault(); });
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") activateShield();
+        else clearShieldIfActive();
+    });
+    window.addEventListener("blur", function () { activateShield(); });
+    window.addEventListener("focus", clearShieldIfActive);
+    document.addEventListener("keydown", function (e) {
+        var k = String(e.key || "").toLowerCase();
+        if (k === "printscreen" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["s", "3", "4", "5"].includes(k))) {
+            e.preventDefault();
+            activateShield(2500);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText("").catch(function () {});
+            }
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(k)) {
+            e.preventDefault();
+        }
+    });
+    document.addEventListener("keyup", function (e) {
+        if (String(e.key || "").toLowerCase() === "printscreen") {
+            activateShield(2500);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText("").catch(function () {});
+            }
+        }
+    });
+    fetch("/api/me", { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+            var layer = document.getElementById("noteWatermarkLayer");
+            if (!layer) return;
+            var uid = (d && d.candidate && (d.candidate.userId || d.candidate.name)) ? String(d.candidate.userId || d.candidate.name) : "SLOGON";
+            var label = "SLOGON • " + uid;
+            var html = "";
+            for (var i = 0; i < 14; i++) {
+                html += '<span class="note-wm-item">' + label.replace(/</g, "&lt;") + '</span>';
+            }
+            layer.innerHTML = html;
+        })
+        .catch(function () {});
+})();
 </script>
 </body>
 </html>`;
