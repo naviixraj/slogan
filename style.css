@@ -7448,3 +7448,51 @@ a:focus-visible {
     outline: 2px solid rgba(212, 175, 55, 0.72);
     outline-offset: 2px;
 }
+
+input:focus,
+select:focus,
+textarea:focus {
+    box-shadow: 0 0 0 3px rgba(124, 27, 52, 0.08);
+}
+
+/* Subtle table row hover */
+tbody tr {
+    transition: background-color 0.16s ease;
+}
+
+@media (hover: hover) {
+    tbody tr:hover {
+        background-color: rgba(251, 222, 199, 0.24);
+    }
+
+    .palette-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(58, 1, 13, 0.14);
+    }
+}
+
+/* Gentle modal entrance */
+@keyframes slogonModalPop {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.logout-modal-box,
+.form-modal-box,
+.modal-content {
+    animation: slogonModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

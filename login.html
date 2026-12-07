@@ -985,6 +985,25 @@
             outline: 2px solid rgba(245, 197, 66, 0.78);
             outline-offset: 2px;
         }
+
+        .login-card input:focus,
+        .login-card select:focus {
+            box-shadow: 0 0 0 3px rgba(23, 107, 82, 0.14);
+        }
+
+        @media (hover: hover) {
+            .login-card button[type="submit"]:not(:disabled):hover {
+                transform: translateY(-1px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body>
