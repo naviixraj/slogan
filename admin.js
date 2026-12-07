@@ -435,8 +435,8 @@ function renderSets() {
         if (String(set.status || "").toLowerCase() === "testing") {
             const pubBtn = document.createElement("button");
             pubBtn.type = "button";
-            pubBtn.className = "admin-publish-live-btn";
             pubBtn.textContent = "Publish Live";
+            pubBtn.style.cssText = "padding:6px 12px;border-radius:9px;border:1px solid #16a34a;background:#16a34a;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;margin-right:auto;";
             pubBtn.addEventListener("click", async (e) => {
                 e.stopPropagation();
                 if (!confirm(`Publish "${set.title}" live for all students now?`)) return;
@@ -462,10 +462,7 @@ function renderSets() {
             row.append(pubBtn);
         }
 
-        const iconGroup = document.createElement("div");
-        iconGroup.className = "admin-card-icon-group";
-        iconGroup.append(editBtn, delBtn);
-        row.append(iconGroup);
+        row.append(editBtn, delBtn);
         return row;
     };
 
@@ -473,7 +470,7 @@ function renderSets() {
         const qCount = set.questions_count !== undefined ? set.questions_count : (set.questionsCount || (set.questions ? set.questions.length : 0));
         const dur = set.duration || 180;
         const subj = set.subject || "All";
-        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase().replace(/^SET(\d+)/, "SET $1")}`;
+        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase()}`;
 
         const card = document.createElement("article");
         card.className = "avail-exam-card";
@@ -570,9 +567,7 @@ function renderSets() {
         m3Text.className = "avail-metric-text is-subject";
         const m3Strong = document.createElement("strong");
         m3Strong.textContent = subj;
-        const m3Sub = document.createElement("span");
-        m3Sub.textContent = "Subject";
-        m3Text.append(m3Strong, m3Sub);
+        m3Text.appendChild(m3Strong);
         m3.appendChild(m3Text);
 
         metricsGrid.append(m1, m2, m3);
@@ -590,7 +585,7 @@ function renderSets() {
         card.append(top, body, inner, buildAdminActionButtons(set));
 
         card.addEventListener("click", (e) => {
-            if (e.target.closest(".admin-card-icon-btn, .admin-publish-live-btn")) return;
+            if (e.target.closest(".admin-card-icon-btn")) return;
             inspectSet(set.id);
         });
         card.addEventListener("keydown", (e) => {
@@ -606,7 +601,7 @@ function renderSets() {
         const qCount = set.questions_count !== undefined ? set.questions_count : (set.questionsCount || (set.questions ? set.questions.length : 0));
         const dur = set.duration || 180;
         const subj = set.subject || "All";
-        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase().replace(/^SET(\d+)/, "SET $1")}`;
+        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase()}`;
         const indexLabel = String(idx + 1).padStart(2, "0");
 
         const card = document.createElement("article");
