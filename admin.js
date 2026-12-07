@@ -3016,6 +3016,34 @@ function initAdminMobileTabs() {
         });
     }
 
+    function highlightMissingUploadField(el, msg) {
+        let banner = document.getElementById("pageUploadValidationBanner");
+        if (!banner && el) {
+            banner = document.createElement("div");
+            banner.id = "pageUploadValidationBanner";
+            banner.style.cssText = "margin-top:8px;padding:9px 12px;border-radius:10px;background:#fef2f2;border:1.5px solid #dc2626;color:#991b1b;font-size:12.5px;font-weight:700;";
+        }
+        if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            const prevOutline = el.style.outline;
+            const prevShadow = el.style.boxShadow;
+            el.style.outline = "2.5px solid #dc2626";
+            el.style.boxShadow = "0 0 0 4px rgba(220,38,38,0.18)";
+            if (typeof el.focus === "function") el.focus({ preventScroll: true });
+            if (banner && el.parentNode) {
+                banner.textContent = msg;
+                el.parentNode.insertBefore(banner, el.nextSibling);
+            }
+            setTimeout(() => {
+                el.style.outline = prevOutline;
+                el.style.boxShadow = prevShadow;
+            }, 2600);
+        } else {
+            alert(msg);
+        }
+    }
+
     function updatePagePublishBtnState() {
         if (!pageSubmitUploadButton) return;
         const titleEl = document.getElementById("pageUploadExamTitle");
@@ -3029,9 +3057,13 @@ function initAdminMobileTabs() {
         const hasSchedDt = !isSched || Boolean(pageUploadReleaseAt && pageUploadReleaseAt.value);
         const isReady = hasTitle && hasDur && hasFile && (isPub || isTest) && hasSchedDt;
 
-        pageSubmitUploadButton.disabled = !isReady;
+        pageSubmitUploadButton.setAttribute("aria-disabled", isReady ? "false" : "true");
         pageSubmitUploadButton.style.opacity = isReady ? "1" : "0.45";
         pageSubmitUploadButton.style.cursor = isReady ? "pointer" : "not-allowed";
+        if (isReady) {
+            const oldBanner = document.getElementById("pageUploadValidationBanner");
+            if (oldBanner && oldBanner.parentNode) oldBanner.parentNode.removeChild(oldBanner);
+        }
     }
 
     ["pageUploadExamTitle", "pageUploadSubject", "pageUploadDuration", "pageUploadReleaseAt"].forEach(id => {
@@ -3057,11 +3089,15 @@ function initAdminMobileTabs() {
             const duration = durEl ? durEl.value : "180";
 
             if (!title) {
-                alert("Please enter the Examination Display Title.");
+                highlightMissingUploadField(titleEl, "Please fill in the Examination Display Title.");
+                return;
+            }
+            if (!duration || Number(duration) <= 0) {
+                highlightMissingUploadField(durEl, "Please enter a valid Duration (minutes).");
                 return;
             }
             if (!pageSetFileInput || !pageSetFileInput.files || pageSetFileInput.files.length === 0) {
-                alert("Please select a question bank file to upload.");
+                highlightMissingUploadField(pageDropBoxArea || pageSetFileInput, "Please upload a Question Bank File here.");
                 return;
             }
 
@@ -3073,7 +3109,8 @@ function initAdminMobileTabs() {
             const isPublishMode = pageModePublishBtn && pageModePublishBtn.classList.contains("active");
             const isTestingMode = pageModeTestingBtn && pageModeTestingBtn.classList.contains("active");
             if (!isPublishMode && !isTestingMode) {
-                alert("Please select Publish or Testing under Release Mode.");
+                const modeRow = pageModePublishBtn ? pageModePublishBtn.closest(".release-timer-card") || pageModePublishBtn.parentElement : null;
+                highlightMissingUploadField(modeRow, "Please choose Publish or Testing under Release Mode.");
                 return;
             }
             const isScheduled = isPublishMode && pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
@@ -3083,7 +3120,7 @@ function initAdminMobileTabs() {
                 const rawDt = pageUploadReleaseAt ? pageUploadReleaseAt.value : "";
                 const parsedMs = Date.parse(rawDt);
                 if (!rawDt || Number.isNaN(parsedMs) || parsedMs <= Date.now()) {
-                    alert("Please select a future date and time for the scheduled release timer.");
+                    highlightMissingUploadField(pageUploadReleaseAt, "Please select a future Publish Date & Time.");
                     return;
                 }
                 formData.append("releaseMode", "scheduled");
