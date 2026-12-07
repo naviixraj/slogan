@@ -278,6 +278,7 @@
                     if (span) span.textContent = "Updating...";
                     try {
                         localStorage.setItem(VERSION_KEY, ver);
+                        sessionStorage.setItem("slogon_upd_shown_session", "1");
                         sessionStorage.removeItem(DISMISS_KEY);
                     } catch (e) {}
 
@@ -313,18 +314,14 @@
                     if (!data || !data.version) return;
                     var serverVer = String(data.version).trim();
                     var localVer = null;
-                    var dismissedVer = null;
+                    var alreadyShownThisSession = false;
                     try {
                         localVer = localStorage.getItem(VERSION_KEY);
-                        dismissedVer = sessionStorage.getItem(DISMISS_KEY);
+                        alreadyShownThisSession = sessionStorage.getItem("slogon_upd_shown_session") === "1";
                     } catch (e) {}
 
-                    if (!localVer) {
-                        try { localStorage.setItem(VERSION_KEY, serverVer); } catch (e) {}
-                        return;
-                    }
-
-                    if (localVer !== serverVer && dismissedVer !== serverVer) {
+                    var shouldShow = (forceFresh && !alreadyShownThisSession) || (localVer && localVer !== serverVer);
+                    if (shouldShow) {
                         if (document.readyState === "loading") {
                             document.addEventListener("DOMContentLoaded", function () {
                                 showUpdateModal(data);
@@ -332,18 +329,17 @@
                         } else {
                             showUpdateModal(data);
                         }
+                    } else if (!localVer) {
+                        try { localStorage.setItem(VERSION_KEY, serverVer); } catch (e) {}
                     }
                 })
                 .catch(function () {});
         }
 
-        // Check immediately on fresh app/tab entry (e.g. after closing recent apps)
+        // Raise on every fresh app/tab entry (e.g. after closing recent apps/tabs)
         var isFreshLaunch = false;
         try {
-            if (!sessionStorage.getItem("slogon_upd_tab_checked")) {
-                sessionStorage.setItem("slogon_upd_tab_checked", "1");
-                isFreshLaunch = true;
-            }
+            isFreshLaunch = sessionStorage.getItem("slogon_upd_shown_session") !== "1";
         } catch (e) {}
 
         if (document.readyState === "loading") {
