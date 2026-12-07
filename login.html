@@ -27,10 +27,23 @@
                     return;
                 }
                 if (localStorage.getItem("slogon_logged_in_hint") !== "1") return;
-                document.documentElement.style.visibility = "hidden";
+                if (window.SLOGONLoader && typeof window.SLOGONLoader.show === "function") {
+                    window.SLOGONLoader.show("Opening your portal...");
+                }
+                var settled = false;
+                var fallbackReveal = setTimeout(function () {
+                    if (settled) return;
+                    settled = true;
+                    if (window.SLOGONLoader && typeof window.SLOGONLoader.hide === "function") {
+                        window.SLOGONLoader.hide();
+                    }
+                }, 4000);
                 fetch("/api/me", { method: "GET", credentials: "same-origin", cache: "no-store" })
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (data) {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(fallbackReveal);
                         if (data && data.success && data.authenticated && data.candidate) {
                             var role = String(data.candidate.role || "Student").toLowerCase();
                             if (role !== "admin" && role !== "master admin") {
@@ -41,14 +54,23 @@
                             }
                         }
                         localStorage.removeItem("slogon_logged_in_hint");
-                        document.documentElement.style.visibility = "visible";
+                        if (window.SLOGONLoader && typeof window.SLOGONLoader.hide === "function") {
+                            window.SLOGONLoader.hide();
+                        }
                     })
                     .catch(function () {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(fallbackReveal);
                         localStorage.removeItem("slogon_logged_in_hint");
-                        document.documentElement.style.visibility = "visible";
+                        if (window.SLOGONLoader && typeof window.SLOGONLoader.hide === "function") {
+                            window.SLOGONLoader.hide();
+                        }
                     });
             } catch (e) {
-                document.documentElement.style.visibility = "visible";
+                if (window.SLOGONLoader && typeof window.SLOGONLoader.hide === "function") {
+                    window.SLOGONLoader.hide();
+                }
             }
         })();
     </script>
