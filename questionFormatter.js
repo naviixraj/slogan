@@ -334,10 +334,10 @@
             };
         }
 
-        const postMatchRegex = /(?:^|\n\s*|\s{2,}|\.\s+)(?:Which\s+(?:of\s+(?:the\s+)?(?:above|statements?|these)|statements?|one\s+of)|Choose\s+(?:the\s+)?correct|In\s+the\s+light\s+of\s+the\s+above|மேற்கண்டவற்றுள்|கீழ்க்கண்டவற்றுள்|கீழே\s+கொடுக்கப்பட்டுள்ள|சரியான\s*விடை)[\s\S]*$/i;
+        const postMatchRegex = /(?:^|\n\s*|\s{2,}|\.\s+)(?:Which\s+(?:of\s+(?:the\s+)?(?:above|statements?|these)|statements?|one\s+of)|Choose\s+(?:the\s+)?correct|In\s+the\s+light\s+of\s+the\s+above|மேற்கண்டவற்றுள்|கீழ்க்கண்டவற்றுள்|கீழே\s+(?:கொடுக்கப்பட்டுள்ள|தரப்பெற்றுள்ள)|சரியான\s*விடை)[\s\S]*$/i;
 
-        // 1. Letters: A, B, C, D (or A., B., C., D. or (A), (B), (C), (D))
-        const letterRegex = /(?:^|\n|\s{2,}|\s)(?:\(([A-D])\)|([A-D])[\.:\-\)])\s+/g;
+        // 1. Letters: A..F (or A., B., ... or (A), (B), ...)
+        const letterRegex = /(?:^|\n|\s{2,}|\s)(?:\(([A-F])\)|([A-F])[\.:\-\)])\s+/g;
         const lMatches = [];
         let lm;
         while ((lm = letterRegex.exec(text)) !== null) {
@@ -904,7 +904,7 @@
                         const romanMatch = trimmed.match(/^\(?([i|v|x]+)\)[\.\:\-\s]+(.*)/i);
                         const tamilStmtMatch = trimmed.match(/^(கூற்று\s*\(?[A-Za-z0-9]?\)?|காரணம்\s*\(?[A-Za-z0-9]?\)?|பட்டியல்\s+[I|V|X|\d]+)[:\s\-]+(.*)/i);
                         const engStmtMatch = trimmed.match(/^(Statement\s+[I|V|X|\d]+|Assertion\s*\(?[A-Z]?\)?|Reason\s*\(?[A-Z]?\)?|List\s+[I|V|X|\d]+)[:\s\-]+(.*)/i);
-                        const letterMatch = trimmed.match(/^\(([a-d])\)[\.\:\-\s]+(.*)/i);
+                        const letterMatch = trimmed.match(/^\(([a-f])\)[\.\:\-\s]+(.*)/i);
 
                         if (romanMatch) {
                             html += `

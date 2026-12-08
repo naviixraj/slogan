@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.08-1",
+  "version": "2026.12.08-2",
   "title": "New Update Available",
-  "message": "Improved question formatting for Assertion/Reason and Solution explanations."
+  "message": "Fixed Tamil Brief Explanation parsing and (A)-(E) statement formatting."
 }
