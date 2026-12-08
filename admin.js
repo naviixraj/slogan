@@ -1365,6 +1365,103 @@ function resetFileInputUI() {
 // SAVE QUESTION SET (FILE UPLOAD)
 // -----------------------------------------------------
 
+async function parseJsonResponseSafe(res, fallbackMsg) {
+    const rawText = await res.text();
+    try {
+        return JSON.parse(rawText);
+    } catch (e) {
+        if (res.status === 413) {
+            throw new Error("The uploaded file exceeds the server payload limit (4.5 MB). Please try again or upload a smaller file.");
+        }
+        if (res.status === 401 || res.status === 403) {
+            throw new Error("Your session has expired. Please refresh the page and log in again.");
+        }
+        throw new Error(fallbackMsg || `Server returned unexpected response (${res.status}).`);
+    }
+}
+
+function arrayBufferToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const sliceSize = 0x8000;
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += sliceSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + sliceSize));
+    }
+    return btoa(binary);
+}
+
+async function uploadQuestionSetPayload({ file, title, subject, duration, releaseMode, releaseAt, onProgress }) {
+    const DIRECT_LIMIT_BYTES = 3 * 1024 * 1024; // Keep safely under Vercel's 4.5 MB serverless body limit
+    if (file.size <= DIRECT_LIMIT_BYTES) {
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("subject", subject || "All");
+        formData.append("duration", duration || "180");
+        formData.append("releaseMode", releaseMode || "immediate");
+        if (releaseAt) formData.append("releaseAt", releaseAt);
+        formData.append("file", file);
+
+        const res = await fetch("/api/admin/sets/upload", {
+            method: "POST",
+            body: formData,
+            credentials: "same-origin"
+        });
+        const data = await parseJsonResponseSafe(res, "Failed to upload question set.");
+        if (!res.ok || !data.success) {
+            throw new Error((data && data.message) || "Failed to upload question set.");
+        }
+        return data;
+    }
+
+    const CHUNK_BYTES = 1.5 * 1024 * 1024; // ~2 MB base64 JSON per request
+    const buffer = await file.arrayBuffer();
+    const totalChunks = Math.ceil(buffer.byteLength / CHUNK_BYTES);
+    const uploadId = `qset_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+    for (let i = 0; i < totalChunks; i++) {
+        if (typeof onProgress === "function") onProgress(i + 1, totalChunks, false);
+        const slice = buffer.slice(i * CHUNK_BYTES, (i + 1) * CHUNK_BYTES);
+        const chunkRes = await fetch("/api/admin/sets/upload-chunk", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                uploadId,
+                chunkIndex: i,
+                totalChunks,
+                chunkBase64: arrayBufferToBase64(slice)
+            })
+        });
+        const chunkData = await parseJsonResponseSafe(chunkRes, `Failed uploading chunk ${i + 1} of ${totalChunks}.`);
+        if (!chunkRes.ok || !chunkData.success) {
+            throw new Error((chunkData && chunkData.message) || `Failed uploading chunk ${i + 1}.`);
+        }
+    }
+
+    if (typeof onProgress === "function") onProgress(totalChunks, totalChunks, true);
+    const completeRes = await fetch("/api/admin/sets/upload-complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+            uploadId,
+            totalChunks,
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            title,
+            subject: subject || "All",
+            duration: duration || "180",
+            releaseMode: releaseMode || "immediate",
+            releaseAt: releaseAt || null
+        })
+    });
+    const completeData = await parseJsonResponseSafe(completeRes, "Failed to finalize question set upload.");
+    if (!completeRes.ok || !completeData.success) {
+        throw new Error((completeData && completeData.message) || "Failed to upload question set.");
+    }
+    return completeData;
+}
+
 async function handleUploadSetSubmit() {
     const title = uploadExamTitle ? uploadExamTitle.value.trim() : "";
     const subject = uploadSubject ? uploadSubject.value.trim() : "All";
@@ -1382,14 +1479,11 @@ async function handleUploadSetSubmit() {
         return;
     }
 
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("subject", subject || "All");
-    formData.append("duration", duration || "180");
-
     const releaseScheduleBtn = document.getElementById("releaseScheduleBtn");
     const uploadReleaseAt = document.getElementById("uploadReleaseAt");
     const isScheduled = releaseScheduleBtn && releaseScheduleBtn.classList.contains("active");
+    let releaseMode = "immediate";
+    let releaseAt = null;
     if (isScheduled) {
         const rawDt = uploadReleaseAt ? uploadReleaseAt.value : "";
         const parsedMs = Date.parse(rawDt);
@@ -1397,13 +1491,9 @@ async function handleUploadSetSubmit() {
             alert("Please select a future date and time for the scheduled release timer.");
             return;
         }
-        formData.append("releaseMode", "scheduled");
-        formData.append("releaseAt", new Date(parsedMs).toISOString());
-    } else {
-        formData.append("releaseMode", "immediate");
+        releaseMode = "scheduled";
+        releaseAt = new Date(parsedMs).toISOString();
     }
-
-    formData.append("file", setFileInput.files[0]);
 
     if (submitUploadButton) {
         submitUploadButton.disabled = true;
@@ -1411,29 +1501,21 @@ async function handleUploadSetSubmit() {
     }
 
     try {
-        const res = await fetch("/api/admin/sets/upload", {
-            method: "POST",
-            body: formData,
-            credentials: "same-origin"
+        const data = await uploadQuestionSetPayload({
+            file: setFileInput.files[0],
+            title,
+            subject: subject || "All",
+            duration: duration || "180",
+            releaseMode,
+            releaseAt,
+            onProgress: (idx, total, finalizing) => {
+                if (submitUploadButton) {
+                    submitUploadButton.textContent = finalizing
+                        ? "Parsing & Splitting..."
+                        : `Uploading (${idx}/${total})...`;
+                }
+            }
         });
-
-        const rawText = await res.text();
-        let data;
-        try {
-            data = JSON.parse(rawText);
-        } catch (e) {
-            if (res.status === 413) {
-                throw new Error("The uploaded file exceeds the allowed payload size.");
-            }
-            if (res.status === 401 || res.status === 403) {
-                throw new Error("Your session has expired. Please refresh the page and log in again.");
-            }
-            throw new Error(`Server returned unexpected response (${res.status}). Please make sure you are logged in.`);
-        }
-
-        if (!res.ok || !data.success) {
-            throw new Error(data.message || "Failed to upload question set.");
-        }
 
         closeModal(uploadModal);
         alert(`🎉 ${data.message}\nThis set is now immediately active and visible in the student portal!`);
@@ -3101,11 +3183,6 @@ function initAdminMobileTabs() {
                 return;
             }
 
-            const formData = new FormData();
-            formData.append("title", title);
-            formData.append("subject", subject || "All");
-            formData.append("duration", duration || "180");
-
             const isPublishMode = pageModePublishBtn && pageModePublishBtn.classList.contains("active");
             const isTestingMode = pageModeTestingBtn && pageModeTestingBtn.classList.contains("active");
             if (!isPublishMode && !isTestingMode) {
@@ -3114,8 +3191,10 @@ function initAdminMobileTabs() {
                 return;
             }
             const isScheduled = isPublishMode && pageReleaseScheduleBtn && pageReleaseScheduleBtn.classList.contains("active");
+            let releaseMode = "immediate";
+            let releaseAt = null;
             if (isTestingMode) {
-                formData.append("releaseMode", "testing");
+                releaseMode = "testing";
             } else if (isScheduled) {
                 const rawDt = pageUploadReleaseAt ? pageUploadReleaseAt.value : "";
                 const parsedMs = Date.parse(rawDt);
@@ -3123,27 +3202,28 @@ function initAdminMobileTabs() {
                     highlightMissingUploadField(pageUploadReleaseAt, "Please select a future Publish Date & Time.");
                     return;
                 }
-                formData.append("releaseMode", "scheduled");
-                formData.append("releaseAt", new Date(parsedMs).toISOString());
-            } else {
-                formData.append("releaseMode", "immediate");
+                releaseMode = "scheduled";
+                releaseAt = new Date(parsedMs).toISOString();
             }
-            formData.append("file", pageSetFileInput.files[0]);
 
             const origHtml = pageSubmitUploadButton.innerHTML;
             pageSubmitUploadButton.disabled = true;
             pageSubmitUploadButton.textContent = "Uploading & Splitting...";
 
             try {
-                const res = await fetch("/api/admin/sets/upload", {
-                    method: "POST",
-                    body: formData,
-                    credentials: "same-origin"
+                const data = await uploadQuestionSetPayload({
+                    file: pageSetFileInput.files[0],
+                    title,
+                    subject: subject || "All",
+                    duration: duration || "180",
+                    releaseMode,
+                    releaseAt,
+                    onProgress: (idx, total, finalizing) => {
+                        pageSubmitUploadButton.textContent = finalizing
+                            ? "Parsing & Splitting..."
+                            : `Uploading (${idx}/${total})...`;
+                    }
                 });
-                const data = await res.json();
-                if (!res.ok || !data.success) {
-                    throw new Error((data && data.message) || "Failed to upload question set.");
-                }
                 alert(`🎉 ${data.message}`);
                 if (titleEl) titleEl.value = "";
                 if (pageSetFileInput) pageSetFileInput.value = "";
@@ -3452,7 +3532,7 @@ function initAdminMobileTabs() {
                     method: "POST",
                     body: formData
                 });
-                const data = await res.json();
+                const data = await parseJsonResponseSafe(res, "Failed to upload note.");
                 if (!res.ok || !data.success) {
                     throw new Error(data.message || "Failed to upload note.");
                 }

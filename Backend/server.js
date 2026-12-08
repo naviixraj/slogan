@@ -2925,66 +2925,66 @@ app.get("/api/admin/sets/:id", requireAdmin, async (req, res) => {
     }
 });
 
-// Upload and parse file into a Question Set with single split questions
-app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (req, res) => {
-    try {
-        const { title, subject, duration, releaseMode, releaseAt } = req.body;
-        const file = req.file;
+async function saveUploadedQuestionSet({ file, title, subject, duration, releaseMode, releaseAt }) {
+    if (!title || !title.trim()) {
+        return { status: 400, body: { success: false, message: "Please provide a title for the Question Set." } };
+    }
 
-        if (!title || !title.trim()) {
-            return res.status(400).json({ success: false, message: "Please provide a title for the Question Set." });
-        }
+    if (!file) {
+        return { status: 400, body: { success: false, message: "Please select an Excel (.xlsx), CSV, JSON, or PDF file to upload." } };
+    }
 
-        if (!file) {
-            return res.status(400).json({ success: false, message: "Please select an Excel (.xlsx), CSV, JSON, or PDF file to upload." });
-        }
+    const questions = await parseUploadedQuestions(file);
 
-        const questions = await parseUploadedQuestions(file);
-
-        if (!questions || questions.length === 0) {
-            return res.status(400).json({
+    if (!questions || questions.length === 0) {
+        return {
+            status: 400,
+            body: {
                 success: false,
                 message: "Unable to extract single questions from the uploaded file. Please ensure the file contains multiple-choice questions with options (A, B, C, D) and answers."
-            });
-        }
-
-        // Generate collision-free next ID
-        const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
-        const setId = await getNextUniqueSetId();
-
-        const setDuration = parseInt(duration, 10) || 180;
-        const setSubject = subject && subject.trim() ? subject.trim() : "General Paper";
-
-        let initialStatus = "available";
-        let scheduledIso = null;
-        if (releaseMode === "testing") {
-            initialStatus = "testing";
-        } else if (releaseMode === "scheduled" && releaseAt) {
-            const parsedMs = Date.parse(releaseAt);
-            if (!Number.isNaN(parsedMs) && parsedMs > Date.now()) {
-                scheduledIso = new Date(parsedMs).toISOString();
-                initialStatus = `scheduled:${scheduledIso}`;
             }
+        };
+    }
+
+    // Generate collision-free next ID
+    const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
+    const setId = await getNextUniqueSetId();
+
+    const setDuration = parseInt(duration, 10) || 180;
+    const setSubject = subject && subject.trim() ? subject.trim() : "General Paper";
+
+    let initialStatus = "available";
+    let scheduledIso = null;
+    if (releaseMode === "testing") {
+        initialStatus = "testing";
+    } else if (releaseMode === "scheduled" && releaseAt) {
+        const parsedMs = Date.parse(releaseAt);
+        if (!Number.isNaN(parsedMs) && parsedMs > Date.now()) {
+            scheduledIso = new Date(parsedMs).toISOString();
+            initialStatus = `scheduled:${scheduledIso}`;
         }
+    }
 
-        await unifiedDb.createQuestionSet({
-            id: setId,
-            title: title.trim(),
-            subject: setSubject,
-            fileName: file.originalname,
-            fileType: ext,
-            questionsCount: questions.length,
-            duration: setDuration,
-            status: initialStatus,
-            questionsJson: questions
-        });
-        invalidateQuestionSetsCache();
+    await unifiedDb.createQuestionSet({
+        id: setId,
+        title: title.trim(),
+        subject: setSubject,
+        fileName: file.originalname,
+        fileType: ext,
+        questionsCount: questions.length,
+        duration: setDuration,
+        status: initialStatus,
+        questionsJson: questions
+    });
+    invalidateQuestionSetsCache();
 
-        if (initialStatus === "available") {
-            dispatchExamUnlockPushNotifications({ id: setId, title: title.trim() }).catch(() => {});
-        }
+    if (initialStatus === "available") {
+        dispatchExamUnlockPushNotifications({ id: setId, title: title.trim() }).catch(() => {});
+    }
 
-        return res.json({
+    return {
+        status: 200,
+        body: {
             success: true,
             status: initialStatus === "testing" ? "testing" : (scheduledIso ? "coming" : "available"),
             releaseAt: scheduledIso,
@@ -2995,10 +2995,86 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
                     : `Question Set "${title.trim()}" uploaded successfully with ${questions.length} single split questions!`,
             setId: setId,
             questionsCount: questions.length
-        });
+        }
+    };
+}
+
+// Upload and parse file into a Question Set with single split questions
+app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (req, res) => {
+    try {
+        const { title, subject, duration, releaseMode, releaseAt } = req.body;
+        const result = await saveUploadedQuestionSet({ file: req.file, title, subject, duration, releaseMode, releaseAt });
+        return res.status(result.status).json(result.body);
     } catch (error) {
         console.error("Upload question set error:", error);
         return res.status(500).json({ success: false, message: "Failed to process and save question set: " + error.message });
+    }
+});
+
+// Store a single file chunk for large question set uploads (bypasses 4.5 MB serverless body limit)
+app.post("/api/admin/sets/upload-chunk", requireAdmin, async (req, res) => {
+    try {
+        const { uploadId, chunkIndex, totalChunks, chunkBase64 } = req.body || {};
+        if (!uploadId || !/^[a-zA-Z0-9_-]{6,80}$/.test(String(uploadId))) {
+            return res.status(400).json({ success: false, message: "Invalid uploadId." });
+        }
+        const idx = Number(chunkIndex);
+        const total = Number(totalChunks);
+        if (!Number.isInteger(idx) || !Number.isInteger(total) || idx < 0 || total <= 0 || total > 50 || idx >= total) {
+            return res.status(400).json({ success: false, message: "Invalid chunk metadata." });
+        }
+        if (typeof chunkBase64 !== "string" || !chunkBase64.length) {
+            return res.status(400).json({ success: false, message: "Empty chunk payload." });
+        }
+        await unifiedDb.setSession(
+            `upload_chunk:${uploadId}:${idx}`,
+            { data: chunkBase64 },
+            Date.now() + 15 * 60 * 1000
+        );
+        return res.json({ success: true, chunkIndex: idx });
+    } catch (error) {
+        console.error("Upload chunk error:", error);
+        return res.status(500).json({ success: false, message: "Failed to store upload chunk: " + error.message });
+    }
+});
+
+// Assemble chunked upload and parse Question Set
+app.post("/api/admin/sets/upload-complete", requireAdmin, async (req, res) => {
+    try {
+        const { uploadId, totalChunks, fileName, mimeType, title, subject, duration, releaseMode, releaseAt } = req.body || {};
+        if (!uploadId || !/^[a-zA-Z0-9_-]{6,80}$/.test(String(uploadId))) {
+            return res.status(400).json({ success: false, message: "Invalid uploadId." });
+        }
+        const total = Number(totalChunks);
+        if (!Number.isInteger(total) || total <= 0 || total > 50) {
+            return res.status(400).json({ success: false, message: "Invalid totalChunks." });
+        }
+
+        const chunkBuffers = [];
+        for (let i = 0; i < total; i++) {
+            const chunkRecord = await unifiedDb.getSession(`upload_chunk:${uploadId}:${i}`);
+            if (!chunkRecord || typeof chunkRecord.data !== "string") {
+                return res.status(400).json({ success: false, message: `Missing upload chunk ${i + 1} of ${total}. Please retry upload.` });
+            }
+            chunkBuffers.push(Buffer.from(chunkRecord.data, "base64"));
+        }
+
+        // Clean up temporary chunk records
+        Promise.allSettled(
+            Array.from({ length: total }, (_, i) => unifiedDb.destroySession(`upload_chunk:${uploadId}:${i}`))
+        ).catch(() => {});
+
+        const assembledFile = {
+            originalname: String(fileName || "questions.docx"),
+            mimetype: String(mimeType || "application/octet-stream"),
+            buffer: Buffer.concat(chunkBuffers)
+        };
+
+        const result = await saveUploadedQuestionSet({ file: assembledFile, title, subject, duration, releaseMode, releaseAt });
+        return res.status(result.status).json(result.body);
+    } catch (error) {
+        console.error("Upload complete error:", error);
+        return res.status(500).json({ success: false, message: "Failed to assemble and save question set: " + error.message });
     }
 });
 

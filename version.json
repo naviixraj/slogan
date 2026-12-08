@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.08-3",
+  "version": "2026.12.08-4",
   "title": "New Update Available",
-  "message": "Added support for Reason-first (காரணம் ... உறுதிக்கூற்று ...) question formatting."
+  "message": "Fixed large question file upload limit error (413 Request Entity Too Large) with automatic chunked uploads."
 }
