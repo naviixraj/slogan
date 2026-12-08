@@ -217,7 +217,7 @@
             workingText = workingText.slice(headerMatch[0].length);
         }
 
-        const arRegex = /(?:^|\n|\s*)(Assertion(?:\s*\([^)\n]+\))?|கூற்று(?:\s*\([^)\n]+\))?|உறுதிக்கூற்று(?:\s*\([^)\n]+\))?)[:\.\-\s]*:?\s*([\s\S]*?)(?:^|\n|\s*)(Reason(?:\s*\([^)\n]+\))?|காரணம்(?:\s*\([^)\n]+\))?)[:\.\-\s]*:?\s*([\s\S]*?)(?=(?:\n\s*(?:Choose\s+the\s+correct|விருப்பங்கள்|தெரிவுகள்|கீழே\s+தரப்பெற்றுள்ள)|\n\s*\([1-4A-Dஅஆஇஈ]\)|$))/i;
+        const arRegex = /(?:^|\n)\s*(Assertion(?:\s*\([^)\n]+\))?|கூற்று(?:\s*\([^)\n]+\))?|உறுதிக்கூற்று(?:\s*\([^)\n]+\))?)\s*[:\-–—]+\s*([\s\S]*?)(?:\n|\s+)(Reason(?:\s*\([^)\n]+\))?|காரணம்(?:\s*\([^)\n]+\))?)\s*[:\-–—]+\s*([\s\S]*?)(?=(?:\n\s*(?:In\s+the\s+context|Choose\s+the\s+correct|Which\s+one\s+of\s+the\s+following|விருப்பங்கள்|தெரிவுகள்|கீழே\s+தரப்பெற்றுள்ள)|\n\s*\([1-4A-Dஅஆஇஈ]\)|$))/i;
         const match = workingText.match(arRegex);
         if (!match) return null;
 

@@ -2177,7 +2177,7 @@ function splitOptionsSmart(str) {
                 const m3 = matches[i + 3];
 
                 let optD = str.slice(m3.index + m3.len).trim();
-                const trail = optD.match(/\s*(?:SECTION\s+[A-Z]|Directions:|Passage|Faculty\s+Answer|Answer\s+Key|சரியான\s*விடை|விளக்கம்|Explanation|பதில்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு)[\s\S]*$/i);
+                const trail = optD.match(/\s*(?:SECTION\s+[A-Z]|Directions:|Passage|Correct\s*Answer|Faculty\s+Answer|Answer\s+Key|சரியான\s*விடை|Solution\s*(?:\/\s*Explanation)?|விளக்கம்|(?:Short\s*)?Explanation|பதில்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு)[\s\S]*$/i);
                 if (trail) {
                     optD = optD.slice(0, trail.index).trim();
                 }
@@ -2466,7 +2466,7 @@ function parseMcqText(rawText) {
         }
 
         // Inline answer and explanation
-        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
+        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?\.?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
         if (ansExpMatch) {
             const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
             const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
@@ -2476,8 +2476,14 @@ function parseMcqText(rawText) {
             }
             rawChunk = rawChunk.slice(0, ansExpMatch.index).trim();
         } else {
-            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*)))?$/i);
+            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
             if (valAnsMatch) {
+                const leadLetter = valAnsMatch[1].trim().match(/^\(?([1-4A-Da-dஅஆஇஈ])\)?[\.\s\-:]/);
+                if (leadLetter) {
+                    const rawLetter = leadLetter[1].toUpperCase();
+                    const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
+                    answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
+                }
                 if (!explanation && valAnsMatch[2]) {
                     explanation = valAnsMatch[2].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
                 }
