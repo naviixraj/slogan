@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.08-2",
+  "version": "2026.12.08-3",
   "title": "New Update Available",
-  "message": "Fixed Tamil Brief Explanation parsing and (A)-(E) statement formatting."
+  "message": "Added support for Reason-first (காரணம் ... உறுதிக்கூற்று ...) question formatting."
 }

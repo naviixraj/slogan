@@ -211,38 +211,66 @@
         // "[உறுதிக்கூற்று - காரணம்]."
         // "கூற்று – காரணம் வினா"
         // "Assertion - Reason (...)"
-        const headerMatch = workingText.match(/^\s*\[?\s*(?:Assertion|கூற்று|உறுதிக்கூற்று)\s*(?:[-–—:]|\s+மற்றும்\s+|\s+and\s+|&)\s*(?:Reason|காரணம்)[^\]\n]*\]?[\.:\s]*\n?/i);
+        const headerMatch = workingText.match(/^\s*\[?\s*(?:(?:Assertion|கூற்று|உறுதிக்கூற்று)\s*(?:[-–—:]|\s+மற்றும்\s+|\s+and\s+|&)\s*(?:Reason|காரணம்)|(?:Reason|காரணம்)\s*(?:[-–—:]|\s+மற்றும்\s+|\s+and\s+|&)\s*(?:Assertion|கூற்று|உறுதிக்கூற்று))[^\]\n]*\]?[\.:\s]*\n?/i);
         if (headerMatch) {
             preambleParts.push(headerMatch[0].trim());
             workingText = workingText.slice(headerMatch[0].length);
         }
 
-        const arRegex = /(?:^|\n)\s*(Assertion(?:\s*\([^)\n]+\))?|கூற்று(?:\s*\([^)\n]+\))?|உறுதிக்கூற்று(?:\s*\([^)\n]+\))?)\s*[:\-–—]+\s*([\s\S]*?)(?:\n|\s+)(Reason(?:\s*\([^)\n]+\))?|காரணம்(?:\s*\([^)\n]+\))?)\s*[:\-–—]+\s*([\s\S]*?)(?=(?:\n\s*(?:In\s+the\s+context|Choose\s+the\s+correct|Which\s+one\s+of\s+the\s+following|விருப்பங்கள்|தெரிவுகள்|கீழே\s+தரப்பெற்றுள்ள)|\n\s*\([1-4A-Dஅஆஇஈ]\)|$))/i;
-        const match = workingText.match(arRegex);
+        const assertPattern = "(?:Assertion|கூற்று|உறுதிக்கூற்று)(?:\\s*\\([^)\\n]+\\))?";
+        const reasonPattern = "(?:Reason|காரணம்)(?:\\s*\\([^)\\n]+\\))?";
+        const postambleLookahead = "(?=(?:\\n\\s*(?:In\\s+the\\s+context|Choose\\s+the\\s+correct|Which\\s+one\\s+of\\s+the\\s+following|விருப்பங்கள்|தெரிவுகள்|கீழே\\s+(?:கொடுக்கப்பட்டுள்ள|தரப்பெற்றுள்ள))|\\n\\s*\\([1-4A-Dஅஆஇஈ]\\)|$))";
+
+        const arForwardRegex = new RegExp(`(?:^|\\n)\\s*(${assertPattern})\\s*[:\\-–—]+\\s*([\\s\\S]*?)(?:\\n|\\s+)(${reasonPattern})\\s*[:\\-–—]+\\s*([\\s\\S]*?)${postambleLookahead}`, "i");
+        const arReverseRegex = new RegExp(`(?:^|\\n)\\s*(${reasonPattern})\\s*[:\\-–—]+\\s*([\\s\\S]*?)(?:\\n|\\s+)(${assertPattern})\\s*[:\\-–—]+\\s*([\\s\\S]*?)${postambleLookahead}`, "i");
+
+        const fwdMatch = workingText.match(arForwardRegex);
+        const revMatch = workingText.match(arReverseRegex);
+        let match = null;
+        let isReversed = false;
+        if (fwdMatch && revMatch) {
+            if (revMatch.index < fwdMatch.index) {
+                match = revMatch;
+                isReversed = true;
+            } else {
+                match = fwdMatch;
+            }
+        } else if (fwdMatch) {
+            match = fwdMatch;
+        } else if (revMatch) {
+            match = revMatch;
+            isReversed = true;
+        }
         if (!match) return null;
 
-        const assertionText = match[2].trim().replace(/^[:\-\–—\s]+/, "");
-        const reasonText = match[4].trim().replace(/^[:\-\–—\s]+/, "");
+        const firstText = match[2].trim().replace(/^[:\-\–—\s]+/, "");
+        const secondText = match[4].trim().replace(/^[:\-\–—\s]+/, "");
 
         // Safety: Assertion and Reason MUST both have non-empty, meaningful text
-        if (assertionText.replace(/[:\-\–—\s\.\,\;]/g, "").length === 0 ||
-            reasonText.replace(/[:\-\–—\s\.\,\;]/g, "").length === 0) {
+        if (firstText.replace(/[:\-\–—\s\.\,\;]/g, "").length === 0 ||
+            secondText.replace(/[:\-\–—\s\.\,\;]/g, "").length === 0) {
             return null;
         }
 
         const inlinePreamble = workingText.slice(0, match.index).trim();
         if (inlinePreamble) preambleParts.push(inlinePreamble);
 
+        const firstCard = {
+            type: isReversed ? "reason" : "assertion",
+            badge: match[1].trim(),
+            text: firstText
+        };
+        const secondCard = {
+            type: isReversed ? "assertion" : "reason",
+            badge: match[3].trim(),
+            text: secondText
+        };
+
         return {
             preamble: preambleParts.join("\n").trim(),
-            assertion: {
-                badge: match[1].trim(),
-                text: assertionText
-            },
-            reason: {
-                badge: match[3].trim(),
-                text: reasonText
-            },
+            assertion: isReversed ? secondCard : firstCard,
+            reason: isReversed ? firstCard : secondCard,
+            cards: [firstCard, secondCard],
             postamble: workingText.slice(match.index + match[0].length).trim()
         };
     }
@@ -815,16 +843,18 @@
                     if (ar.preamble) {
                         html += `<div class="neat-question-query">${escapeHtml(ar.preamble)}</div>`;
                     }
+                    const arCards = Array.isArray(ar.cards) && ar.cards.length ? ar.cards : [
+                        { type: "assertion", badge: ar.assertion.badge, text: ar.assertion.text },
+                        { type: "reason", badge: ar.reason.badge, text: ar.reason.text }
+                    ];
                     html += `
                         <div class="neat-ar-wrapper">
-                            <div class="neat-ar-card neat-ar-assertion">
-                                <span class="neat-ar-badge">${escapeHtml(ar.assertion.badge)}</span>
-                                <div class="neat-ar-text">${escapeHtml(ar.assertion.text)}</div>
+                            ${arCards.map(c => `
+                            <div class="neat-ar-card neat-ar-${c.type}">
+                                <span class="neat-ar-badge">${escapeHtml(c.badge)}</span>
+                                <div class="neat-ar-text">${escapeHtml(c.text)}</div>
                             </div>
-                            <div class="neat-ar-card neat-ar-reason">
-                                <span class="neat-ar-badge">${escapeHtml(ar.reason.badge)}</span>
-                                <div class="neat-ar-text">${escapeHtml(ar.reason.text)}</div>
-                            </div>
+                            `).join("")}
                         </div>
                     `;
                     if (ar.postamble) {
