@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.08-4",
+  "version": "2026.12.09-1",
   "title": "New Update Available",
-  "message": "Fixed large question file upload limit error (413 Request Entity Too Large) with automatic chunked uploads."
+  "message": "Added root favicon.ico and Google Search logo metadata for SLOGON ACADEMY."
 }
