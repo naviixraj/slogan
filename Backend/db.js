@@ -5,9 +5,91 @@
 require("dotenv").config();
 const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
+const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
 const isSupabase = Boolean(supabaseUrl && supabaseKey);
+
+const r2Configured = Boolean(
+    process.env.S3_BUCKET &&
+    process.env.S3_ACCESS_KEY_ID &&
+    process.env.S3_SECRET_ACCESS_KEY
+);
+
+const r2Client = r2Configured
+    ? new S3Client({
+          region: process.env.S3_REGION || "auto",
+          endpoint: process.env.S3_ENDPOINT || undefined,
+          credentials: {
+              accessKeyId: process.env.S3_ACCESS_KEY_ID,
+              secretAccessKey: process.env.S3_SECRET_ACCESS_KEY
+          }
+      })
+    : null;
+
+function isInternalRecordId(id) {
+    const upper = String(id || "").trim().toUpperCase();
+    return (
+        upper.startsWith("NOTE_") ||
+        upper.startsWith("PUSH_") ||
+        upper.startsWith("PROFILE_LOCK_") ||
+        upper.startsWith("COLONY_STATS_") ||
+        upper.startsWith("AVATAR_")
+    );
+}
+
+function extractR2Pointer(questionsJson) {
+    if (!questionsJson) return null;
+    let parsed = questionsJson;
+    if (typeof parsed === "string") {
+        try {
+            parsed = JSON.parse(parsed);
+        } catch (e) {
+            return null;
+        }
+    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && typeof parsed.r2Key === "string" && parsed.r2Key) {
+        return parsed.r2Key;
+    }
+    return null;
+}
+
+async function putQuestionSetToR2(setId, jsonVal) {
+    const key = `question-sets/${String(setId || "").trim()}.json`;
+    await r2Client.send(
+        new PutObjectCommand({
+            Bucket: process.env.S3_BUCKET,
+            Key: key,
+            Body: Buffer.from(JSON.stringify(jsonVal), "utf8"),
+            ContentType: "application/json; charset=utf-8"
+        })
+    );
+    return key;
+}
+
+async function getQuestionSetFromR2(key) {
+    const resp = await r2Client.send(
+        new GetObjectCommand({
+            Bucket: process.env.S3_BUCKET,
+            Key: key
+        })
+    );
+    const chunks = [];
+    for await (const chunk of resp.Body) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+async function deleteQuestionSetFromR2(key) {
+    if (!r2Client || !key) return;
+    await r2Client.send(
+        new DeleteObjectCommand({
+            Bucket: process.env.S3_BUCKET,
+            Key: key
+        })
+    );
+}
 
 function getEmailAvatarUrl(email, storedPicture) {
     const pic = String(storedPicture || "").trim();
@@ -390,6 +472,7 @@ async function deleteStudyNote(id) {
 
 async function getQuestionSetById(id) {
     const cleanId = String(id || "").trim();
+    let row = null;
     if (isSupabase) {
         const { data, error } = await supabase
             .from("question_sets")
@@ -397,14 +480,25 @@ async function getQuestionSetById(id) {
             .ilike("id", cleanId)
             .maybeSingle();
         if (error) console.error("Supabase getQuestionSet error:", error.message);
-        return data || null;
+        row = data || null;
     } else {
-        return sqliteDb.prepare("SELECT * FROM question_sets WHERE UPPER(id) = ?").get(cleanId.toUpperCase()) || null;
+        row = sqliteDb.prepare("SELECT * FROM question_sets WHERE UPPER(id) = ?").get(cleanId.toUpperCase()) || null;
     }
+    if (!row) return null;
+    const r2Key = extractR2Pointer(row.questions_json);
+    if (r2Key && r2Client) {
+        row.questions_json = await getQuestionSetFromR2(r2Key);
+    }
+    return row;
 }
 
 async function createQuestionSet({ id, title, subject, fileName, fileType, questionsCount, duration, status = "available", questionsJson }) {
     const jsonVal = typeof questionsJson === "string" ? JSON.parse(questionsJson) : questionsJson;
+    let storedJsonVal = jsonVal;
+    if (r2Client && !isInternalRecordId(id)) {
+        const r2Key = await putQuestionSetToR2(id, jsonVal);
+        storedJsonVal = { r2Key };
+    }
     if (isSupabase) {
         const { data, error } = await supabase
             .from("question_sets")
@@ -417,7 +511,7 @@ async function createQuestionSet({ id, title, subject, fileName, fileType, quest
                 questions_count: questionsCount,
                 duration: duration,
                 status: status,
-                questions_json: jsonVal
+                questions_json: storedJsonVal
             }])
             .select()
             .single();
@@ -436,7 +530,7 @@ async function createQuestionSet({ id, title, subject, fileName, fileType, quest
             questionsCount,
             duration,
             status,
-            JSON.stringify(jsonVal)
+            JSON.stringify(storedJsonVal)
         );
         return { id };
     }
@@ -444,6 +538,27 @@ async function createQuestionSet({ id, title, subject, fileName, fileType, quest
 
 async function deleteQuestionSet(id) {
     const cleanId = String(id || "").trim();
+    if (r2Client && !isInternalRecordId(cleanId)) {
+        try {
+            let existing = null;
+            if (isSupabase) {
+                const { data } = await supabase
+                    .from("question_sets")
+                    .select("questions_json")
+                    .ilike("id", cleanId)
+                    .maybeSingle();
+                existing = data || null;
+            } else {
+                existing = sqliteDb.prepare("SELECT questions_json FROM question_sets WHERE UPPER(id) = ?").get(cleanId.toUpperCase()) || null;
+            }
+            const r2Key = extractR2Pointer(existing && existing.questions_json);
+            if (r2Key) {
+                await deleteQuestionSetFromR2(r2Key);
+            }
+        } catch (err) {
+            console.warn("R2 question set delete notice:", err.message);
+        }
+    }
     if (isSupabase) {
         const { error } = await supabase.from("question_sets").delete().ilike("id", cleanId);
         if (error) throw new Error(error.message);
@@ -457,11 +572,16 @@ async function deleteQuestionSet(id) {
 async function updateQuestionSetQuestions(id, questionsJson, count) {
     const cleanId = String(id || "").trim();
     const jsonVal = typeof questionsJson === "string" ? JSON.parse(questionsJson) : questionsJson;
+    let storedJsonVal = jsonVal;
+    if (r2Client && !isInternalRecordId(cleanId)) {
+        const r2Key = await putQuestionSetToR2(cleanId, jsonVal);
+        storedJsonVal = { r2Key };
+    }
     if (isSupabase) {
         const { error } = await supabase
             .from("question_sets")
             .update({
-                questions_json: jsonVal,
+                questions_json: storedJsonVal,
                 questions_count: count
             })
             .ilike("id", cleanId);
@@ -469,7 +589,7 @@ async function updateQuestionSetQuestions(id, questionsJson, count) {
         return true;
     } else {
         sqliteDb.prepare("UPDATE question_sets SET questions_json = ?, questions_count = ? WHERE UPPER(id) = ?")
-            .run(JSON.stringify(jsonVal), count, cleanId.toUpperCase());
+            .run(JSON.stringify(storedJsonVal), count, cleanId.toUpperCase());
         return true;
     }
 }
