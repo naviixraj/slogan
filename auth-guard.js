@@ -54,10 +54,63 @@
         try { cachedCandidate = JSON.parse(cachedCandidateRaw); } catch (e) {}
     }
 
+    function hasCopyPasteFreedom(candidate) {
+        if (!candidate) return false;
+        var role = String(candidate.role || "").trim().toLowerCase();
+        var uid = String(candidate.userId || candidate.user_id || "").trim().toLowerCase();
+        var email = String(candidate.email || "").trim().toLowerCase();
+        return role === "admin" || role === "master admin" || uid === "check" || email === "trail@gmail.com";
+    }
+
+    function isEditableTarget(el) {
+        if (!el || typeof el.closest !== "function") return false;
+        return Boolean(el.closest("input, textarea, select, [contenteditable='true']"));
+    }
+
+    function applyCopyPastePolicy(candidate) {
+        var allowed = hasCopyPasteFreedom(candidate);
+        window.slogonCanCopyPaste = allowed;
+        if (document.documentElement) {
+            if (allowed) {
+                document.documentElement.classList.add("slogon-allow-copy");
+            } else {
+                document.documentElement.classList.remove("slogon-allow-copy");
+            }
+        }
+        if (!document.getElementById("slogon-copy-policy-style")) {
+            var style = document.createElement("style");
+            style.id = "slogon-copy-policy-style";
+            style.textContent =
+                "html.slogon-allow-copy, html.slogon-allow-copy body, html.slogon-allow-copy * {" +
+                " -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default !important;" +
+                " }";
+            (document.head || document.documentElement).appendChild(style);
+        }
+        if (!window.__slogonCopyListenersAttached) {
+            window.__slogonCopyListenersAttached = true;
+            ["copy", "cut", "paste", "selectstart", "contextmenu"].forEach(function (evtName) {
+                document.addEventListener(evtName, function (e) {
+                    if (window.slogonCanCopyPaste) return;
+                    if (isEditableTarget(e.target)) return;
+                    e.preventDefault();
+                }, true);
+            });
+            document.addEventListener("keydown", function (e) {
+                if (window.slogonCanCopyPaste) return;
+                if (isEditableTarget(e.target)) return;
+                if ((e.ctrlKey || e.metaKey) && ["c", "x", "v", "a", "u", "s", "p"].indexOf(String(e.key || "").toLowerCase()) !== -1) {
+                    e.preventDefault();
+                }
+            }, true);
+        }
+    }
+
+    applyCopyPastePolicy(cachedCandidate);
+
     var canFastReveal = false;
     if (cachedCandidate && cachedCandidate.userId) {
         var cachedRole = String(cachedCandidate.role || "Student").toLowerCase();
-        if (isAdminPage && cachedRole === "admin") {
+        if (isAdminPage && (cachedRole === "admin" || cachedRole === "master admin")) {
             canFastReveal = true;
         } else if (!isAdminPage && !isExamPage) {
             canFastReveal = true;
@@ -124,6 +177,7 @@
 
             // Cache candidate in memory and sessionStorage for instant zero-wait page loads
             window.slogonVerifiedCandidate = candidate;
+            applyCopyPastePolicy(candidate);
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
             if (role !== "admin") {
                 try { localStorage.setItem("slogon_logged_in_hint", "1"); } catch (e) {}

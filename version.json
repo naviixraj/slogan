@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.09-1",
+  "version": "2026.12.09-2",
   "title": "New Update Available",
-  "message": "Added root favicon.ico and Google Search logo metadata for SLOGON ACADEMY."
+  "message": "Enabled copy-paste freedom for Admin and Check accounts while keeping it locked for regular student accounts."
 }

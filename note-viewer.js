@@ -1,8 +1,13 @@
 (function () {
-    // Block right-click save/print/copy shortcuts in the protected viewer
-    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Block right-click save/print/copy shortcuts for standard students; allow for Admin & Check accounts
+    document.addEventListener("contextmenu", (e) => {
+        if (window.slogonCanCopyPaste) return;
+        e.preventDefault();
+    });
     document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(String(e.key || "").toLowerCase())) {
+        const key = String(e.key || "").toLowerCase();
+        if (window.slogonCanCopyPaste && key === "c") return;
+        if ((e.ctrlKey || e.metaKey) && ["s", "p", "u", "c"].includes(key)) {
             e.preventDefault();
         }
     });
