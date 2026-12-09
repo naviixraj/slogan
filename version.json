@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.09-3",
+  "version": "2026.12.09-4",
   "title": "New Update Available",
-  "message": "Added Cloudflare R2 storage support for question sets while keeping student details in Supabase."
+  "message": "Fixed horizontal scrolling inside wide table questions on mobile and desktop."
 }

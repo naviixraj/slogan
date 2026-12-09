@@ -604,9 +604,12 @@
         });
         text = text.replace(/^பல்கூற்று\s*\n+\s*த்\s*தேர்வு\s*வினா/im, "பல்கூற்றுத் தேர்வு வினா");
 
-        // If the question already contains clean HTML tables, return wrapped
+        // If the question already contains clean HTML tables, wrap each table for horizontal scrolling
         if (/<table[\s>]/i.test(text) && /<\/table>/i.test(text)) {
-            return `<div class="neat-question-root">${text}</div>`;
+            const wrappedHtml = text.replace(/<table[\s>][\s\S]*?<\/table>/gi, (tbl) => {
+                return `<div class="neat-table-scroll-wrapper">${tbl}</div>`;
+            });
+            return `<div class="neat-question-root">${wrappedHtml}</div>`;
         }
 
         let lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
