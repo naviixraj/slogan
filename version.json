@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-6",
+  "version": "2026.12.10-7",
   "title": "New Update Available",
-  "message": "Preserved question scroll position in Admin Inspector after editing or deleting questions."
+  "message": "Updated Edit Details button style to remove green highlight and pop up on hover/focus."
 }
