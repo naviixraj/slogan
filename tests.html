@@ -1126,41 +1126,162 @@
 
         .help-panel {
             display: none;
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            border: 1px solid rgba(230, 233, 226, 0.9);
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(37, 54, 45, 0.05);
-            padding: 28px;
-            font-size: 14.5px;
-            line-height: 1.8;
-        }
-
-        .help-panel h2 {
-            font-size: 21px;
-            font-weight: 800;
-            color: #0F172A;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .help-panel p {
-            color: var(--charcoal);
-            margin-bottom: 16px;
-            padding: 14px 18px;
-            background: rgba(255, 255, 255, 0.55);
-            border: 1px solid rgba(230, 233, 226, 0.85);
-            border-radius: 8px;
+            background: linear-gradient(180deg, #FFFDFB 0%, #FDF6EE 100%);
+            border: 1.5px solid rgba(212, 165, 116, 0.55);
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(58, 1, 13, 0.08);
+            padding: 24px;
             font-size: 14px;
+            line-height: 1.65;
         }
 
-        .help-panel p strong {
-            display: block;
-            color: #570215;
-            margin-bottom: 4px;
+        .student-help-hero {
+            background: linear-gradient(135deg, #3A010D 0%, #6B142A 62%, #7C1B34 100%);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            color: #FDF4EE;
+            border: 1px solid rgba(245, 200, 120, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .student-help-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #F7D47A;
+            background: rgba(247, 212, 122, 0.14);
+            border: 1px solid rgba(247, 212, 122, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .student-help-hero h2 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0 0 4px 0;
+            border: none;
+            padding: 0;
+        }
+
+        .student-help-hero p {
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: none;
+            color: #FBDEC7;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .student-help-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+        }
+
+        .student-help-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E8D0B7;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 14px rgba(58, 1, 13, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .student-help-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(58, 1, 13, 0.09);
+        }
+
+        .student-help-card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #F4E8DA;
+        }
+
+        .student-help-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #F9EBDD;
+            color: #6B142A;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .student-help-card h3 {
+            margin: 0;
             font-size: 14.5px;
+            font-weight: 800;
+            color: #3A010D;
+        }
+
+        .student-help-card-sub {
+            margin: 2px 0 0;
+            font-size: 11.5px;
+            color: #7D5A5E;
+            font-weight: 500;
+        }
+
+        .student-help-list {
+            margin: 0;
+            padding-left: 18px;
+            color: #3D2427;
+            font-size: 13px;
+            line-height: 1.65;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .student-help-list strong {
+            color: #3A010D;
+        }
+
+        .student-help-note {
+            margin-top: 16px;
+            padding: 14px 18px;
+            background: #FFFDFB;
+            border: 1.5px solid #E5C8A8;
+            border-left: 4px solid #6B142A;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #3D2427;
+        }
+
+        @media (max-width: 600px) {
+            .help-panel {
+                padding: 16px;
+                border-radius: 16px;
+            }
+            .student-help-hero {
+                padding: 18px;
+            }
+            .student-help-hero h2 {
+                font-size: 19px;
+            }
+            .student-help-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         #pageMessage {
@@ -6475,31 +6596,89 @@
             <!-- HELP SECTION -->
 
             <section class="help-panel" id="helpSection">
+                <div class="student-help-hero">
+                    <div>
+                        <span class="student-help-eyebrow">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Candidate Support Guide
+                        </span>
+                        <h2>Candidate Help &amp; Portal Guide</h2>
+                        <p>Everything you need to start examinations, review answers, read study notes, and track rankings.</p>
+                    </div>
+                </div>
 
-                <h2>Candidate Help</h2>
+                <div class="student-help-grid">
+                    <div class="student-help-card">
+                        <div class="student-help-card-head">
+                            <span class="student-help-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            </span>
+                            <div>
+                                <h3>1. Starting an Examination</h3>
+                                <p class="student-help-card-sub">Available &amp; scheduled test workflow</p>
+                            </div>
+                        </div>
+                        <ul class="student-help-list">
+                            <li><strong>Available Tests:</strong> Select any live test under <em>Available Examinations</em> and tap <strong>Start Examination</strong> to review instructions before the timer begins.</li>
+                            <li><strong>Scheduled Releases:</strong> Upcoming tests show their scheduled date and time. Tap <strong>Alert When Unlocked</strong> to receive a notification when the exam opens.</li>
+                            <li><strong>Question Palette:</strong> Use the palette to jump between questions, track answered items, or mark questions for review.</li>
+                        </ul>
+                    </div>
 
-                <p>
-                    <strong>How do I start an examination?</strong><br>
-                    Select an available mock test from the Examinations page.
-                    Test access will be enabled once the examination setup is complete.
-                </p>
+                    <div class="student-help-card">
+                        <div class="student-help-card-head">
+                            <span class="student-help-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </span>
+                            <div>
+                                <h3>2. Exam Pattern &amp; Results</h3>
+                                <p class="student-help-card-sub">UGC NET structure, timer &amp; review</p>
+                            </div>
+                        </div>
+                        <ul class="student-help-list">
+                            <li><strong>Paper Structure:</strong> Mock tests follow the UGC NET pattern (Paper 1: 50 questions; Paper 2: 100 questions; full-length sets: 150 questions).</li>
+                            <li><strong>Automatic Submission:</strong> Your live countdown timer submits automatically when time expires so no answers are lost.</li>
+                            <li><strong>Instant Review:</strong> View your scorecard, accuracy percentage, and full question-by-question solution explanations right after submission.</li>
+                        </ul>
+                    </div>
 
-                <p>
-                    <strong>What is the examination pattern?</strong><br>
-                    Each planned mock test contains 150 questions:
-                    Paper 1 has 50 questions and Paper 2 has 100 questions.
-                </p>
+                    <div class="student-help-card">
+                        <div class="student-help-card-head">
+                            <span class="student-help-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            </span>
+                            <div>
+                                <h3>3. Study Notes &amp; Ranks</h3>
+                                <p class="student-help-card-sub">Materials, strike score &amp; leaderboard</p>
+                            </div>
+                        </div>
+                        <ul class="student-help-list">
+                            <li><strong>Study Notes:</strong> Open the <em>Study Notes</em> tab to read Paper 1 &amp; Paper 2 unit PDFs and reference sheets directly in the built-in viewer.</li>
+                            <li><strong>Colony Leaderboard:</strong> Your first attempt on each exam contributes to your Paper 1 or Paper 2 Colony Strike Score based on accuracy and speed.</li>
+                        </ul>
+                    </div>
 
-                <p>
-                    <strong>Need help with your account?</strong><br>
-                    Contact SLOGON ACADEMY for assistance with your candidate login.
-                </p>
+                    <div class="student-help-card">
+                        <div class="student-help-card-head">
+                            <span class="student-help-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </span>
+                            <div>
+                                <h3>4. Account &amp; Support</h3>
+                                <p class="student-help-card-sub">Credentials, password &amp; assistance</p>
+                            </div>
+                        </div>
+                        <ul class="student-help-list">
+                            <li><strong>Password Reset:</strong> Use <em>Forgot Password</em> on the sign-in page or update your password from your Profile tab.</li>
+                            <li><strong>Stream Access:</strong> Examinations are filtered to match your registered Paper 1 / Paper 2 stream.</li>
+                            <li><strong>Need Assistance?</strong> Contact <strong>SLOGON ACADEMY</strong> administration if you need help with your candidate ID or exam access.</li>
+                        </ul>
+                    </div>
+                </div>
 
-                <p>
-                    <strong>Current status:</strong>
-                    Mock-test sets are being configured.
-                </p>
-
+                <div class="student-help-note">
+                    <strong>Examination Integrity Tip:</strong> Keep your browser tab active during an examination and ensure a stable internet connection before submitting your answers.
+                </div>
             </section>
 
             <!-- SEARCH QUESTION PAPERS SECTION (MOBILE) -->
