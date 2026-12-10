@@ -2746,12 +2746,15 @@ app.get("/api/push/vapid-public-key", async (req, res) => {
 });
 
 app.post("/api/push/subscribe", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in to enable push alerts." });
+    }
     try {
         const { setId, subscription, setTitle } = req.body || {};
         if (!setId || !subscription || !subscription.endpoint) {
             return res.status(400).json({ success: false, message: "Missing setId or push subscription." });
         }
-        const userId = (req.session && req.session.candidate && req.session.candidate.userId) || "";
+        const userId = req.session.candidate.userId || "";
         await unifiedDb.savePushAlertSubscriber(setId, subscription, userId);
 
         let confirmationSent = false;
@@ -2782,6 +2785,9 @@ app.post("/api/push/subscribe", async (req, res) => {
 });
 
 app.post("/api/push/unsubscribe", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in to manage push alerts." });
+    }
     try {
         const { setId, endpoint } = req.body || {};
         if (!setId || !endpoint) {
@@ -3373,6 +3379,9 @@ app.delete("/api/admin/notes/:id", requireAdmin, async (req, res) => {
 });
 
 app.get("/api/notes", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in to access study notes." });
+    }
     try {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const allMeta = await getCachedNotesMeta();
@@ -3402,16 +3411,19 @@ app.get("/api/notes", async (req, res) => {
 });
 
 app.get("/api/notes/:id", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in to access study notes." });
+    }
     try {
         const row = await getCachedNoteRow(req.params.id);
         if (!row) {
             return res.status(404).json({ success: false, message: "Study note not found." });
         }
         const meta = formatStudyNoteMeta(row);
-        if (meta.status !== "published") {
+        if (meta.status !== "published" && !canBypassExamRestrictions(req.session.candidate)) {
             return res.status(403).json({ success: false, message: "This study note is not published yet." });
         }
-        res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+        res.setHeader("Cache-Control", "private, no-store");
         return res.json({ success: true, note: meta });
     } catch (error) {
         return res.status(500).json({ success: false, message: "Failed to load study note." });
@@ -3419,6 +3431,9 @@ app.get("/api/notes/:id", async (req, res) => {
 });
 
 app.get("/api/notes/:id/cover", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).send("Authentication required.");
+    }
     try {
         const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
@@ -3427,7 +3442,7 @@ app.get("/api/notes/:id/cover", async (req, res) => {
         }
         const buf = Buffer.from(payload.coverDataBase64, "base64");
         res.setHeader("Content-Type", payload.coverMime || "image/png");
-        res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400");
+        res.setHeader("Cache-Control", "private, max-age=3600");
         return res.send(buf);
     } catch (error) {
         return res.status(500).send("Failed to load cover");
@@ -3435,6 +3450,9 @@ app.get("/api/notes/:id/cover", async (req, res) => {
 });
 
 app.get("/api/notes/:id/view", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).send("Please log in to view study notes.");
+    }
     try {
         const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
@@ -3442,7 +3460,7 @@ app.get("/api/notes/:id/view", async (req, res) => {
             return res.status(404).send("Note file not found.");
         }
         const meta = formatStudyNoteMeta(row);
-        if (meta.status !== "published") {
+        if (meta.status !== "published" && !canBypassExamRestrictions(req.session.candidate)) {
             return res.status(403).send("This study note is not published yet.");
         }
 
@@ -3597,6 +3615,9 @@ document.addEventListener("keydown", function (e) {
 });
 
 app.get("/api/notes/:id/download", async (req, res) => {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({ success: false, message: "Please log in to download study notes." });
+    }
     try {
         const row = await getCachedNoteRow(req.params.id);
         const payload = parseNotePayload(row);
@@ -3604,7 +3625,7 @@ app.get("/api/notes/:id/download", async (req, res) => {
             return res.status(404).json({ success: false, message: "Note file not found." });
         }
         const meta = formatStudyNoteMeta(row);
-        if (meta.status !== "published" && (!req.session || !req.session.candidate || req.session.candidate.role !== "Admin")) {
+        if (meta.status !== "published" && !canBypassExamRestrictions(req.session.candidate)) {
             return res.status(403).json({ success: false, message: "This study note is not published yet." });
         }
         const buf = await getNoteFileBuffer(payload);
@@ -3615,12 +3636,7 @@ app.get("/api/notes/:id/download", async (req, res) => {
         res.setHeader("Content-Type", payload.fileMime || "application/octet-stream");
         res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.setHeader(
-            "Cache-Control",
-            meta.status === "published"
-                ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
-                : "private, no-store"
-        );
+        res.setHeader("Cache-Control", "private, no-store");
         return res.send(buf);
     } catch (error) {
         return res.status(500).json({ success: false, message: "Failed to download note file." });
