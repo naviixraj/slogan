@@ -19,20 +19,20 @@
             font-family: "Inter", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif;
             background: #EAEAEA;
             color: #111111;
-            line-height: 1.6;
+            line-height: 1.55;
             padding: 28px 16px 56px;
         }
         .guide-shell {
-            max-width: 840px;
+            max-width: 960px;
             margin: 0 auto;
             background: #FFFFFF;
             border: 1px solid #D0D0D0;
-            padding: 40px 44px 48px;
+            padding: 38px 42px 46px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
         }
         .guide-topbar {
             border-bottom: 2px solid #111111;
-            padding-bottom: 18px;
+            padding-bottom: 16px;
             margin-bottom: 26px;
             display: flex;
             align-items: flex-end;
@@ -78,127 +78,150 @@
             border: 1px solid #222222;
             background: #FFFFFF;
             color: #111111;
-            transition: background 0.15s ease;
         }
-        .guide-btn:hover {
-            background: #F2F2F2;
-        }
+        .guide-btn:hover { background: #F2F2F2; }
         .guide-btn-primary {
             background: #111111;
             color: #FFFFFF;
             border-color: #111111;
         }
-        .guide-btn-primary:hover {
-            background: #333333;
-        }
-        .guide-grid {
+        .guide-btn-primary:hover { background: #333333; }
+
+        .pattern-list {
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 26px;
         }
-        .guide-card {
-            background: #FFFFFF;
-            border: 1px solid #CCCCCC;
-            border-radius: 4px;
-            padding: 20px 22px;
+        .pattern-block {
+            border-bottom: 1px solid #DCDCDC;
+            padding-bottom: 24px;
         }
-        .guide-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #E0E0E0;
+        .pattern-block:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
         }
-        .guide-card-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .guide-num {
-            width: 24px;
-            height: 24px;
-            border-radius: 3px;
-            border: 1.5px solid #111111;
-            background: #FFFFFF;
-            color: #111111;
-            font-size: 12px;
+        .pattern-title {
+            font-size: 14.5px;
             font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .guide-card-head h2 {
-            font-size: 15.5px;
-            font-weight: 700;
             color: #111111;
+            margin-bottom: 12px;
         }
-        .guide-tag {
-            font-size: 10px;
-            font-weight: 700;
+        .pattern-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+        .col-label {
+            font-size: 10.5px;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.7px;
-            padding: 2px 8px;
-            border-radius: 3px;
-            background: #F5F5F5;
-            color: #222222;
-            border: 1px solid #BBBBBB;
+            letter-spacing: 0.8px;
+            color: #444444;
+            margin-bottom: 6px;
         }
-        .guide-tag.is-new {
-            background: #111111;
-            color: #FFFFFF;
-            border-color: #111111;
-        }
-        .guide-desc {
-            font-size: 13px;
-            color: #333333;
-            margin-bottom: 10px;
-        }
-        .guide-sample {
+        .structure-box {
             background: #FAFAFA;
-            border: 1px solid #D5D5D5;
-            border-left: 3px solid #222222;
-            border-radius: 2px;
+            border: 1px solid #CCCCCC;
+            border-left: 3px solid #111111;
             padding: 12px 14px;
             font-family: "Noto Sans Tamil", "Inter", monospace;
-            font-size: 12.5px;
+            font-size: 12px;
             line-height: 1.65;
             color: #111111;
             white-space: pre-wrap;
             overflow-x: auto;
         }
-        .guide-notes {
-            margin-top: 10px;
-            padding-left: 18px;
+        .output-box {
+            background: #FFFFFF;
+            border: 1px solid #BBBBBB;
+            padding: 14px 16px;
             font-size: 12.5px;
-            color: #333333;
+            line-height: 1.55;
+            color: #111111;
+        }
+        .out-q {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .out-card {
+            border: 1px solid #D0D0D0;
+            border-left: 3px solid #222222;
+            background: #FAFAFA;
+            padding: 7px 10px;
+            margin: 6px 0;
+            font-size: 12px;
+        }
+        .out-card strong {
+            font-weight: 800;
+        }
+        .out-prompt {
+            font-weight: 700;
+            margin: 8px 0 6px;
+            font-size: 12px;
+        }
+        .out-opts {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
+            margin-top: 6px;
         }
-        .guide-notes code, .guide-desc code {
-            background: #F2F2F2;
-            color: #111111;
-            border: 1px solid #DCDCDC;
-            padding: 1px 5px;
-            border-radius: 3px;
+        .out-opt {
+            border: 1px solid #D4D4D4;
+            padding: 6px 10px;
+            font-size: 12px;
+            background: #FFFFFF;
+        }
+        .out-opt.is-correct {
+            border-color: #111111;
+            font-weight: 700;
+            background: #F4F4F4;
+        }
+        .out-ans {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #CCCCCC;
             font-size: 11.5px;
-            font-weight: 600;
+            color: #222222;
+        }
+        .out-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #CCCCCC;
+            margin: 6px 0 8px;
+        }
+        .out-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            min-width: 360px;
+        }
+        .out-table th, .out-table td {
+            border: 1px solid #CCCCCC;
+            padding: 5px 8px;
+            text-align: left;
+        }
+        .out-table th {
+            background: #F2F2F2;
+            font-weight: 700;
+        }
+        .out-passage {
+            border: 1px solid #CCCCCC;
+            background: #F9F9F9;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            margin-bottom: 8px;
         }
         @media print {
             body { background: #FFFFFF; padding: 0; }
             .guide-shell { border: none; box-shadow: none; padding: 0; max-width: 100%; }
             .guide-actions { display: none !important; }
-            .guide-card { break-inside: avoid; border-color: #999999; }
+            .pattern-block { break-inside: avoid; }
         }
-        @media (max-width: 640px) {
+        @media (max-width: 760px) {
+            .pattern-cols { grid-template-columns: 1fr; }
             body { padding: 12px 8px 36px; }
             .guide-shell { padding: 20px 16px 28px; }
-            .guide-topbar h1 { font-size: 21px; }
-            .guide-card { padding: 14px; }
         }
     </style>
 </head>
@@ -206,7 +229,7 @@
     <div class="guide-shell">
         <header class="guide-topbar">
             <div>
-                <span class="guide-eyebrow">SLOGON Academy • Authoring Standard</span>
+                <span class="guide-eyebrow">SLOGON ACADEMY &bull; AUTHORING STANDARD</span>
                 <h1>Question Authoring Blueprint</h1>
                 <p>Supported question structures, bilingual Tamil &amp; English patterns, and upload rules.</p>
             </div>
@@ -216,42 +239,45 @@
             </div>
         </header>
 
-        <main class="guide-grid">
-            <!-- PATTERN 1 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">1</span>
-                        <h2>Standard MCQ (English &amp; Tamil)</h2>
-                    </div>
-                    <span class="guide-tag">Core Format</span>
-                </div>
-                <p class="guide-desc">Supports numbered headers (<code>Question 1.</code>, <code>Q1.</code>, <code>1.</code>, <code>வினா 1:</code>) and options in <code>(A)–(D)</code>, <code>(1)–(4)</code>, or Tamil <code>(அ)–(ஈ)</code>.</p>
-                <pre class="guide-sample">Q1. Which Article of the Indian Constitution deals with Right to Equality?
+        <main class="pattern-list">
+            <!-- 1. STANDARD MCQ -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">1. Standard MCQ (English &amp; Tamil)</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Q1. Which Article deals with Right to Equality?
 (A) Article 14
 (B) Article 19
 (C) Article 21
 (D) Article 32
 
 Correct Answer: A
-Explanation: Article 14 guarantees equality before the law and equal protection of the laws.</pre>
-                <ul class="guide-notes">
-                    <li><strong>Answer Headers:</strong> <code>Correct Answer:</code>, <code>Answer:</code>, <code>Faculty Answer:</code>, <code>சரியான விடை:</code>, <code>விடை:</code>, <code>பதில்:</code>.</li>
-                    <li><strong>Explanation Headers:</strong> <code>Explanation:</code>, <code>Short Explanation:</code>, <code>Solution:</code>, <code>சுருக்கமான விளக்கம்:</code>, <code>விரிவான விளக்கம்:</code>, <code>குறுகிய விளக்கம்:</code>, <code>விளக்கம்:</code>.</li>
-                </ul>
+Explanation: Article 14 guarantees equality before the law.</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-q">Q1. Which Article deals with Right to Equality?</div>
+                            <div class="out-opts">
+                                <div class="out-opt is-correct">(A) Article 14</div>
+                                <div class="out-opt">(B) Article 19</div>
+                                <div class="out-opt">(C) Article 21</div>
+                                <div class="out-opt">(D) Article 32</div>
+                            </div>
+                            <div class="out-ans"><strong>Answer:</strong> A &nbsp;|&nbsp; <strong>Explanation:</strong> Article 14 guarantees equality before the law.</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 2 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">2</span>
-                        <h2>Multi-Statement &amp; Ordering Lists ((A)–(F))</h2>
-                    </div>
-                    <span class="guide-tag is-new">Updated</span>
-                </div>
-                <p class="guide-desc">Statements labeled <code>(A)</code> through <code>(F)</code> are formatted as distinct statement cards above the closing prompt and answer choices <code>(1)–(4)</code>.</p>
-                <pre class="guide-sample">Question 62.
+            <!-- 2. MULTI-STATEMENT / ORDERING -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">2. Statement Ordering &amp; Multi-Statement ((A)–(F))</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Question 62.
 சீவகசிந்தாமணியின் இலம்பகங்களை முறைப்படுத்துக:
 (A) கோவிந்தையார் இலம்பகம்
 (B) காந்தருவதத்தையார் இலம்பகம்
@@ -266,22 +292,39 @@ Explanation: Article 14 guarantees equality before the law and equal protection 
 (4) (B), (C), (A), (E), (D)
 
 சரியான விடை: (3) (C), (A), (B), (E), (D)
-சுருக்கமான விளக்கம்: சீவகசிந்தாமணி இலம்பக வரிசை: நாமகள் (1) -&gt; கோவிந்தையார் (2) -&gt; காந்தருவதத்தையார் (3) -&gt; குணமாலையார் (4) -&gt; பதுமையார் (5).</pre>
+சுருக்கமான விளக்கம்: நாமகள் (1) -&gt; கோவிந்தையார் (2) -&gt; காந்தருவதத்தையார் (3) -&gt; குணமாலையார் (4) -&gt; பதுமையார் (5).</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-q">சீவகசிந்தாமணியின் இலம்பகங்களை முறைப்படுத்துக:</div>
+                            <div class="out-card"><strong>(A)</strong> கோவிந்தையார் இலம்பகம்</div>
+                            <div class="out-card"><strong>(B)</strong> காந்தருவதத்தையார் இலம்பகம்</div>
+                            <div class="out-card"><strong>(C)</strong> நாமகள் இலம்பகம்</div>
+                            <div class="out-card"><strong>(D)</strong> பதுமையார் இலம்பகம்</div>
+                            <div class="out-card"><strong>(E)</strong> குணமாலையார் இலம்பகம்</div>
+                            <div class="out-prompt">கீழே தரப்பெற்றுள்ள விருப்பங்களிலிருந்து சரியான விடையைத் தேர்ந்தெடுக்க:</div>
+                            <div class="out-opts">
+                                <div class="out-opt">(1) (A), (C), (B), (D), (E)</div>
+                                <div class="out-opt">(2) (C), (B), (A), (D), (E)</div>
+                                <div class="out-opt is-correct">(3) (C), (A), (B), (E), (D)</div>
+                                <div class="out-opt">(4) (B), (C), (A), (E), (D)</div>
+                            </div>
+                            <div class="out-ans"><strong>சரியான விடை:</strong> (3) &nbsp;|&nbsp; <strong>சுருக்கமான விளக்கம்:</strong> நாமகள் (1) &rarr; கோவிந்தையார் (2) &rarr; காந்தருவதத்தையார் (3) &rarr; குணமாலையார் (4) &rarr; பதுமையார் (5).</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 3 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">3</span>
-                        <h2>Assertion–Reason (Standard &amp; Reason-First)</h2>
-                    </div>
-                    <span class="guide-tag is-new">New Pattern</span>
-                </div>
-                <p class="guide-desc">Supports both standard <strong>Assertion → Reason</strong> order and the newly added <strong>Reason-first (<code>காரணம்</code> → <code>உறுதிக்கூற்று</code>)</strong> order, preserving the exact card order from your document.</p>
-                <pre class="guide-sample">Question 68.
-காரணம் (கா): தேம்பாவணி 3 காண்டங்களையும் 36 படலங்களையும் 3,615 விருத்தப் பாடல்களையும் கொண்டக் கிறித்துவ பெருங்காப்பியமாகும்.
-உறுதிக்கூற்று (உ): வீரமாமுனிவர் இயற்றிய தேம்பாவணி காப்பியத்தின் முதன்மைப் பாட்டுடைத் தலைவன் இயேசு பெருமான் ஆவார்.
+            <!-- 3. ASSERTION - REASON -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">3. Assertion–Reason (Standard &amp; Reason-First)</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Question 68.
+காரணம் (கா): தேம்பாவணி 3 காண்டங்களையும் 36 படலங்களையும் 3,615 விருத்தப் பாடல்களையும் கொண்டது.
+உறுதிக்கூற்று (உ): தேம்பாவணி காப்பியத்தின் முதன்மைத் தலைவன் இயேசு பெருமான் ஆவார்.
 
 கீழே தரப்பெற்றுள்ள விருப்பங்களிலிருந்து சரியான பதிலத்தைத் தேர்ந்தெடுக்க:
 (1) (உ) சரி, (கா) சரி; (கா) என்பது (உ)-விற்குச் சரியான விளக்கமாகும்
@@ -290,124 +333,201 @@ Explanation: Article 14 guarantees equality before the law and equal protection 
 (4) (உ) தவறு, (கா) சரி
 
 சரியான விடை: (4) (உ) தவறு, (கா) சரி
-சுருக்கமான விளக்கம்: தேம்பாவணியின் தலைவன் இயேசுவின் வளர்ப்புத் தந்தையாகிய வளன் (சூசையப்பர்) ஆவார் (உறுதிக்கூற்று தவறு). காப்பிய அமைப்பியல் எண்கள் சரி (காரணம் சரி).</pre>
-                <ul class="guide-notes">
-                    <li><strong>Supported Labels:</strong> <code>Assertion (A):</code>, <code>Reason (R):</code>, <code>உறுதிக்கூற்று (உ):</code>, <code>கூற்று (A):</code>, <code>காரணம் (கா):</code>.</li>
-                    <li><strong>Supported Closing Prompts:</strong> <code>கீழே கொடுக்கப்பட்டுள்ள...</code> and <code>கீழே தரப்பெற்றுள்ள...</code>.</li>
-                </ul>
+சுருக்கமான விளக்கம்: முதன்மைத் தலைவன் வளன் ஆவார்.</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-card"><strong>காரணம் (கா):</strong> தேம்பாவணி 3 காண்டங்களையும் 36 படலங்களையும் 3,615 விருத்தப் பாடல்களையும் கொண்டது.</div>
+                            <div class="out-card"><strong>உறுதிக்கூற்று (உ):</strong> தேம்பாவணி காப்பியத்தின் முதன்மைத் தலைவன் இயேசு பெருமான் ஆவார்.</div>
+                            <div class="out-prompt">கீழே தரப்பெற்றுள்ள விருப்பங்களிலிருந்து சரியான பதிலத்தைத் தேர்ந்தெடுக்க:</div>
+                            <div class="out-opts">
+                                <div class="out-opt">(1) (உ) சரி, (கா) சரி; (கா) என்பது (உ)-விற்குச் சரியான விளக்கமாகும்</div>
+                                <div class="out-opt">(2) (உ) சரி, (கா) தவறு</div>
+                                <div class="out-opt">(3) (உ) தவறு, (கா) தவறு</div>
+                                <div class="out-opt is-correct">(4) (உ) தவறு, (கா) சரி</div>
+                            </div>
+                            <div class="out-ans"><strong>சரியான விடை:</strong> (4) &nbsp;|&nbsp; <strong>சுருக்கமான விளக்கம்:</strong> முதன்மைத் தலைவன் வளன் ஆவார்.</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 4 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">4</span>
-                        <h2>Two-Statement Evaluation (Statement I &amp; II)</h2>
-                    </div>
-                    <span class="guide-tag">UGC NET Pattern</span>
-                </div>
-                <p class="guide-desc">Use <code>Statement I:</code> / <code>Statement II:</code> (or <code>Statement 1:</code> / <code>Statement 2:</code>, Tamil <code>கூற்று 1:</code> / <code>கூற்று 2:</code>) to render highlighted statement cards.</p>
-                <pre class="guide-sample">Q12. Given below are two statements:
-Statement I: Formative evaluation is conducted during the teaching-learning process.
-Statement II: Summative evaluation is conducted at the end of a course to assign grades.
+            <!-- 4. TWO STATEMENT -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">4. Two-Statement Evaluation (Statement I &amp; II)</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Q12. Given below are two statements:
+Statement I: Formative evaluation is conducted during learning.
+Statement II: Summative evaluation is conducted at the end of a course.
 
-In light of the above statements, choose the most appropriate answer from the options given below:
 (A) Both Statement I and Statement II are correct
 (B) Both Statement I and Statement II are incorrect
 (C) Statement I is correct but Statement II is incorrect
 (D) Statement I is incorrect but Statement II is correct
 
-Answer: A
-Explanation: Formative assessment monitors ongoing learning, whereas summative assessment evaluates final outcomes.</pre>
+Answer: A</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-q">Given below are two statements:</div>
+                            <div class="out-card"><strong>Statement I:</strong> Formative evaluation is conducted during learning.</div>
+                            <div class="out-card"><strong>Statement II:</strong> Summative evaluation is conducted at the end of a course.</div>
+                            <div class="out-opts">
+                                <div class="out-opt is-correct">(A) Both Statement I and Statement II are correct</div>
+                                <div class="out-opt">(B) Both Statement I and Statement II are incorrect</div>
+                                <div class="out-opt">(C) Statement I is correct but Statement II is incorrect</div>
+                                <div class="out-opt">(D) Statement I is incorrect but Statement II is correct</div>
+                            </div>
+                            <div class="out-ans"><strong>Answer:</strong> A</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 5 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">5</span>
-                        <h2>Match-the-Following (List I &amp; List II)</h2>
-                    </div>
-                    <span class="guide-tag">Structured</span>
-                </div>
-                <p class="guide-desc">Supports Word tables or plain-text <code>List I</code> / <code>List II</code> (<code>பட்டியல் I</code> / <code>பட்டியல் II</code>) blocks with <code>(a)–(d)</code> and <code>(i)–(iv)</code> items.</p>
-                <pre class="guide-sample">Q18. Match List I with List II:
+            <!-- 5. MATCH THE FOLLOWING -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">5. Match-the-Following (List I &amp; List II)</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Q18. Match List I with List II:
 List I                  List II
 (a) Rigveda             (i) Musical chants
 (b) Samaveda            (ii) Hymns and prayers
 (c) Yajurveda           (iii) Magical formulas
 (d) Atharvaveda         (iv) Sacrificial rituals
 
-Choose the correct answer from the options given below:
 (A) (a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)
 (B) (a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)
 (C) (a)-(iv), (b)-(iii), (c)-(ii), (d)-(i)
 (D) (a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)
 
 Correct Answer: A</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-q">Match List I with List II:</div>
+                            <div class="out-table-wrap">
+                                <table class="out-table">
+                                    <thead><tr><th>List I</th><th>List II</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>(a) Rigveda</td><td>(i) Musical chants</td></tr>
+                                        <tr><td>(b) Samaveda</td><td>(ii) Hymns and prayers</td></tr>
+                                        <tr><td>(c) Yajurveda</td><td>(iii) Magical formulas</td></tr>
+                                        <tr><td>(d) Atharvaveda</td><td>(iv) Sacrificial rituals</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="out-opts">
+                                <div class="out-opt is-correct">(A) (a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)</div>
+                                <div class="out-opt">(B) (a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)</div>
+                                <div class="out-opt">(C) (a)-(iv), (b)-(iii), (c)-(ii), (d)-(i)</div>
+                                <div class="out-opt">(D) (a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 6 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">6</span>
-                        <h2>Data Interpretation &amp; Scrollable Tables</h2>
-                    </div>
-                    <span class="guide-tag is-new">Scrollable UI</span>
-                </div>
-                <p class="guide-desc">Native Word (<code>.docx</code>) tables are preserved as clean HTML tables wrapped inside a horizontally scrollable container so wide multi-column DI tables swipe smoothly on mobile and desktop.</p>
-                <pre class="guide-sample">Directions (Questions 21-25): Study the following table carefully and answer the questions below.
+            <!-- 6. DATA INTERPRETATION TABLE -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">6. Data Interpretation &amp; Word Tables (Scrollable)</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure (.docx Table)</div>
+                        <pre class="structure-box">Directions (Questions 21-25): Study the table:
+[Word Table: Year | Dept A | Dept B | Dept C | Total]
 
-[Insert Word .docx Table Here — Year | Dept A | Dept B | Dept C | Dept D | Total]
-
-Q21. What is the percentage increase in Dept B from 2022 to 2024?
+Q21. What is the percentage increase in Dept B?
 (A) 15%
 (B) 20%
 (C) 25%
 (D) 30%
 
 Answer: C</pre>
+                    </div>
+                    <div>
+                        <div class="col-label">Software Output (Horizontal Scroll)</div>
+                        <div class="output-box">
+                            <div class="out-table-wrap">
+                                <table class="out-table">
+                                    <thead><tr><th>Year</th><th>Dept A</th><th>Dept B</th><th>Dept C</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>2022</td><td>120</td><td>160</td><td>140</td><td>420</td></tr>
+                                        <tr><td>2024</td><td>150</td><td>200</td><td>170</td><td>520</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="out-q">Q21. What is the percentage increase in Dept B?</div>
+                            <div class="out-opts">
+                                <div class="out-opt">(A) 15%</div>
+                                <div class="out-opt">(B) 20%</div>
+                                <div class="out-opt is-correct">(C) 25%</div>
+                                <div class="out-opt">(D) 30%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
-            <!-- PATTERN 7 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">7</span>
-                        <h2>Comprehension Passages &amp; Faculty Answer Keys</h2>
+            <!-- 7. COMPREHENSION PASSAGE -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">7. Comprehension Passage</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure</div>
+                        <pre class="structure-box">Directions: Read the passage and answer Questions 26 to 30.
+Digital archives preserve historical manuscripts for future scholars.
+
+Q26. What do digital archives preserve?
+(A) Hardware
+(B) Historical manuscripts
+(C) Printers
+(D) Cables
+
+Answer: B</pre>
                     </div>
-                    <span class="guide-tag">Passage Group</span>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-passage"><strong>Passage:</strong> Digital archives preserve historical manuscripts for future scholars.</div>
+                            <div class="out-q">Q26. What do digital archives preserve?</div>
+                            <div class="out-opts">
+                                <div class="out-opt">(A) Hardware</div>
+                                <div class="out-opt is-correct">(B) Historical manuscripts</div>
+                                <div class="out-opt">(C) Printers</div>
+                                <div class="out-opt">(D) Cables</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p class="guide-desc">Attach a shared reading passage to a range of questions automatically using <code>Directions (Questions 1-5):</code> or <code>Passage (Q1-Q5):</code>. You can place answers inline or in a <code>SECTION B - ANSWER KEY</code> block at the end.</p>
-                <pre class="guide-sample">Directions: Read the following passage and answer Questions 26 to 30.
-[Your English or Tamil comprehension passage paragraph(s) here...]
-
-Q26. According to the passage, what is the primary theme?
-(A) Theme 1
-(B) Theme 2
-(C) Theme 3
-(D) Theme 4
-
-SECTION B - ANSWER KEY
-26. A | Explanation: Stated in the opening paragraph.</pre>
             </section>
 
-            <!-- PATTERN 8 -->
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">8</span>
-                        <h2>Excel / CSV Standard &amp; Upload Workflow</h2>
+            <!-- 8. EXCEL / CSV -->
+            <section class="pattern-block">
+                <h2 class="pattern-title">8. Excel / CSV 7-Column Format</h2>
+                <div class="pattern-cols">
+                    <div>
+                        <div class="col-label">Structure (.xlsx / .csv)</div>
+                        <pre class="structure-box">Question | Option A | Option B | Option C | Option D | Answer | Explanation</pre>
                     </div>
-                    <span class="guide-tag">Workflow</span>
+                    <div>
+                        <div class="col-label">Software Output</div>
+                        <div class="output-box">
+                            <div class="out-table-wrap">
+                                <table class="out-table">
+                                    <thead><tr><th>Question</th><th>Option A</th><th>Option B</th><th>Option C</th><th>Option D</th><th>Answer</th><th>Explanation</th></tr></thead>
+                                    <tbody><tr><td>Capital of India?</td><td>Mumbai</td><td>New Delhi</td><td>Chennai</td><td>Kolkata</td><td>B</td><td>New Delhi is the capital.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <p class="guide-desc">For spreadsheet uploads (<code>.xlsx</code> / <code>.csv</code>), use the 7-column header format below:</p>
-                <pre class="guide-sample">Question | Option A | Option B | Option C | Option D | Answer | Explanation</pre>
-                <ul class="guide-notes">
-                    <li><strong>Supported File Types:</strong> <code>.docx</code>, <code>.pdf</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.json</code>, and <code>.txt</code>. Files over 3 MB are uploaded in chunks automatically.</li>
-                    <li><strong>Testing &amp; Check Account QA:</strong> Upload in <em>Testing</em> mode first, inspect or take a trial test using your <strong>Admin</strong> or <strong>Check</strong> account, then click <em>Publish Live</em> for Immediate or Scheduled release.</li>
-                </ul>
             </section>
         </main>
     </div>
