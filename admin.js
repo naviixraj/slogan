@@ -354,10 +354,7 @@ function openPublishTestingModal(set) {
     if (dtInput) dtInput.value = "";
     const nowBtn = document.getElementById("publishTestingNowBtn");
     const schedBtn = document.getElementById("publishTestingScheduleBtn");
-    if (nowBtn) {
-        nowBtn.disabled = false;
-        nowBtn.textContent = "Publish Now";
-    }
+    if (nowBtn) nowBtn.disabled = false;
     if (schedBtn) schedBtn.disabled = false;
     setPublishTestingMode("none");
     openModal(modal);

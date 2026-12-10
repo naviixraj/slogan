@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-2",
+  "version": "2026.12.10-3",
   "title": "New Update Available",
-  "message": "Updated Testing Mode publish dialog: select Publish Now or Schedule, then click Publish or Cancel."
+  "message": "Styled the Publish Question Set dialog to match SLOGON Academy's royal burgundy & champagne gold theme."
 }
