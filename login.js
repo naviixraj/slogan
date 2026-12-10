@@ -41,6 +41,7 @@ function redirectStudentToPortal(reqPage, allowed, fallbackPage) {
     sessionStorage.removeItem("slogon_published_notes_cache");
     sessionStorage.setItem("slogonShowMobileIntro", "1");
     sessionStorage.removeItem("slogonMobileIntroDismissed");
+    if (window.SLOGONLoader) window.SLOGONLoader.show("Opening your portal...");
     window.location.replace(targetPage);
 }
 
@@ -430,6 +431,7 @@ async function handleGoogleCredentialResponse(response) {
 
         const userRole = (data.candidate && data.candidate.role) || "Student";
         if (userRole === "Admin" || userRole === "Master Admin") {
+            if (window.SLOGONLoader) window.SLOGONLoader.show("Opening Admin Console...");
             window.location.replace("admin");
         } else {
             redirectStudentToPortal(requestedPage, allowedPages, redirectPage);
@@ -453,6 +455,7 @@ function triggerGoogleAuth() {
         // Opens the standard Google account selection UI on both mobile and desktop
         sessionStorage.setItem("slogonShowMobileIntro", "1");
         sessionStorage.removeItem("slogonMobileIntroDismissed");
+        if (window.SLOGONLoader) window.SLOGONLoader.show("Connecting to Google...");
         window.location.href = "/api/auth/google/start";
     } else {
         // Graceful inline notice if Google credentials are being configured in .env / Vercel
@@ -744,6 +747,7 @@ if (loginForm) {
 
             const userRole = (candidate && candidate.role) || "Student";
             if (userRole === "Admin" || userRole === "Master Admin") {
+                if (window.SLOGONLoader) window.SLOGONLoader.show("Opening Admin Console...");
                 window.location.replace("admin");
             } else {
                 redirectStudentToPortal(requestedPage, allowedPages, redirectPage);

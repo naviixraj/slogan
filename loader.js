@@ -18,6 +18,10 @@
             ".slogon-loader-ring{position:absolute;inset:0;border-radius:50%;border:2.5px solid rgba(120,25,49,0.14);border-top-color:#781931;border-right-color:#C59B43;animation:slogonSpin .85s linear infinite;}",
             ".slogon-loader-logo{width:40px;height:40px;object-fit:contain;border-radius:50%;}",
             ".slogon-loader-text{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:600;letter-spacing:0.01em;color:#5B0F23;}",
+            ".slogon-action-lock{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;background:rgba(250,240,230,0.36);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);cursor:progress;pointer-events:all;animation:slogonLockFade .14s ease;}",
+            "@keyframes slogonLockFade{from{opacity:0}to{opacity:1}}",
+            ".slogon-action-lock-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:rgba(58,1,13,0.92);border:1px solid rgba(232,192,136,0.65);color:#FDF4EE;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(58,1,13,0.28);pointer-events:none;}",
+            ".slogon-action-lock-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(253,244,238,0.28);border-top-color:#F7D47A;animation:slogonSpin .75s linear infinite;flex-shrink:0;}",
             "@keyframes slogonSpin{to{transform:rotate(360deg);}}",
             ".slogon-skeleton{position:relative;overflow:hidden;background:#EFE3D5;border-radius:8px;display:block;}",
             ".slogon-skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent);animation:slogonShimmer 1.45s ease-in-out infinite;}",
@@ -142,9 +146,165 @@
         return items.join("");
     }
 
+    var ACTION_LOCK_ID = "slogonActionLock";
+    var actionLockCount = 0;
+    var actionLockSafetyTimer = null;
+
+    function lock(message) {
+        ensureBaseStyles();
+        actionLockCount++;
+        if (document.documentElement) {
+            document.documentElement.classList.add("slogon-is-locked");
+        }
+        try {
+            if (document.activeElement && typeof document.activeElement.blur === "function") {
+                document.activeElement.blur();
+            }
+        } catch (e) {}
+
+        if (actionLockSafetyTimer) clearTimeout(actionLockSafetyTimer);
+        actionLockSafetyTimer = setTimeout(function () {
+            actionLockCount = 0;
+            var el = document.getElementById(ACTION_LOCK_ID);
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            if (document.documentElement) {
+                document.documentElement.classList.remove("slogon-is-locked");
+            }
+        }, 45000);
+
+        if (document.getElementById(LOADER_ID)) {
+            return null;
+        }
+        var existing = document.getElementById(ACTION_LOCK_ID);
+        var labelText = message || "Processing...";
+        if (existing) {
+            var span = existing.querySelector(".slogon-action-lock-text");
+            if (span) span.textContent = labelText;
+            return existing;
+        }
+
+        var shield = document.createElement("div");
+        shield.id = ACTION_LOCK_ID;
+        shield.className = "slogon-action-lock";
+        shield.setAttribute("role", "status");
+        shield.setAttribute("aria-live", "polite");
+        shield.setAttribute("aria-busy", "true");
+
+        var pill = document.createElement("div");
+        pill.className = "slogon-action-lock-pill";
+
+        var spin = document.createElement("span");
+        spin.className = "slogon-action-lock-spin";
+
+        var textEl = document.createElement("span");
+        textEl.className = "slogon-action-lock-text";
+        textEl.textContent = labelText;
+
+        pill.appendChild(spin);
+        pill.appendChild(textEl);
+        shield.appendChild(pill);
+        (document.body || document.documentElement).appendChild(shield);
+        return shield;
+    }
+
+    function unlock() {
+        actionLockCount = Math.max(0, actionLockCount - 1);
+        if (actionLockCount > 0) return;
+        if (actionLockSafetyTimer) {
+            clearTimeout(actionLockSafetyTimer);
+            actionLockSafetyTimer = null;
+        }
+        var el = document.getElementById(ACTION_LOCK_ID);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        if (document.documentElement) {
+            document.documentElement.classList.remove("slogon-is-locked");
+        }
+    }
+
+    function isLocked() {
+        return actionLockCount > 0;
+    }
+
+    // Block accidental clicks, form submits, and keyboard activations while locked
+    ["click", "submit"].forEach(function (evtName) {
+        document.addEventListener(evtName, function (e) {
+            if (actionLockCount <= 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        }, true);
+    });
+    document.addEventListener("keydown", function (e) {
+        if (actionLockCount <= 0) return;
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        }
+    }, true);
+
+    function inferActionLabel(urlStr) {
+        var u = String(urlStr || "").toLowerCase();
+        if (u.indexOf("/api/login") !== -1) return "Signing in...";
+        if (u.indexOf("/api/register/send-otp") !== -1) return "Sending verification code...";
+        if (u.indexOf("/api/register") !== -1) return "Creating account...";
+        if (u.indexOf("/api/auth/google") !== -1) return "Completing sign-in...";
+        if (u.indexOf("send-otp") !== -1) return "Sending verification code...";
+        if (u.indexOf("password") !== -1) return "Updating password...";
+        if (u.indexOf("/submit") !== -1) return "Submitting examination...";
+        if (u.indexOf("/api/admin/sets/upload") !== -1) return "Uploading question set...";
+        if (u.indexOf("/api/admin/notes/upload") !== -1) return "Uploading study note...";
+        if (u.indexOf("/publish") !== -1) return "Publishing...";
+        if (u.indexOf("/api/logout") !== -1) return "Signing out...";
+        return "Processing...";
+    }
+
+    function shouldLockFetch(input, init) {
+        var urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+        var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+        if (method !== "POST" && method !== "PUT" && method !== "PATCH" && method !== "DELETE") {
+            return false;
+        }
+        if (init && init.keepalive) return false;
+        if (urlStr.indexOf("/api/") === -1) return false;
+        if (/\/questions\/reorder|\/api\/colony\/record-attempt|\/api\/push\//i.test(urlStr)) {
+            return false;
+        }
+        if (init && init.headers) {
+            try {
+                if (typeof init.headers.get === "function" && init.headers.get("X-No-UI-Lock")) return false;
+                if (init.headers["X-No-UI-Lock"] || init.headers["x-no-ui-lock"]) return false;
+            } catch (e) {}
+        }
+        return true;
+    }
+
+    if (typeof window.fetch === "function" && !window.__slogonFetchWrapped) {
+        window.__slogonFetchWrapped = true;
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+            if (!shouldLockFetch(input, init)) {
+                return origFetch(input, init);
+            }
+            var urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+            lock(inferActionLabel(urlStr));
+            try {
+                return Promise.resolve(origFetch(input, init)).finally(function () {
+                    unlock();
+                });
+            } catch (err) {
+                unlock();
+                throw err;
+            }
+        };
+    }
+
     window.SLOGONLoader = {
         show: show,
         hide: hide,
+        lock: lock,
+        unlock: unlock,
+        isLocked: isLocked,
         skeletons: skeletons
     };
 

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-11",
+  "version": "2026.12.10-12",
   "title": "New Update Available",
-  "message": "Applied security hardening across exam review, colony scoring, study notes, push alerts, and HTML sanitization."
+  "message": "Added global page lock during sign-in, registration, exam submission, and admin actions to prevent accidental double clicks."
 }
