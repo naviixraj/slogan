@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.09-4",
+  "version": "2026.12.10-1",
   "title": "New Update Available",
-  "message": "Fixed horizontal scrolling inside wide table questions on mobile and desktop."
+  "message": "Added Publish Now or Schedule release modal when publishing Testing Mode question sets."
 }
