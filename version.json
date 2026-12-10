@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-25",
+  "version": "2026.12.10-26",
   "title": "New Update Available",
-  "message": "Added desktop-only top-right profile picture avatar for Admin, Student, and Check accounts."
+  "message": "Removed desktop notification bell on Student portal and hid top-right profile icon on Profile page."
 }

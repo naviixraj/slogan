@@ -1861,7 +1861,7 @@ function applyAdminProfile(candidate) {
     if (desktopTopAvatarBtn && !desktopTopAvatarBtn.dataset.bound) {
         desktopTopAvatarBtn.dataset.bound = "1";
         desktopTopAvatarBtn.addEventListener("click", () => {
-            const pNav = document.getElementById("profileNav");
+            const pNav = document.getElementById("desktopProfileNav");
             if (pNav) pNav.click();
         });
     }
@@ -2974,6 +2974,7 @@ function initAdminMobileTabs() {
         if (ranksSection) ranksSection.style.display = "none";
         if (profileSection) profileSection.style.display = "none";
         if (studentsSection) studentsSection.style.display = "none";
+        document.body.classList.remove("in-profile-tab");
     }
 
     // -----------------------------------------------------
@@ -3528,6 +3529,7 @@ function initAdminMobileTabs() {
             if (pageTitle) pageTitle.textContent = "Admin Profile";
             if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
+            document.body.classList.add("in-profile-tab");
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
@@ -3541,6 +3543,7 @@ function initAdminMobileTabs() {
             if (pageTitle) pageTitle.textContent = "Admin Profile";
             if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
+            document.body.classList.add("in-profile-tab");
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
