@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-28",
+  "version": "2026.12.10-29",
   "title": "New Update Available",
-  "message": "Refreshed Admin and Student script cache so desktop profile picture opens Profile page reliably."
+  "message": "Fixed Admin top-right profile icon reappearing when switching back from Profile to Examinations or other tabs."
 }

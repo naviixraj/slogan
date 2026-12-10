@@ -154,6 +154,7 @@ function hideAllAdminSections() {
     if (ranksSectionEl) ranksSectionEl.style.display = "none";
     if (profileSectionEl) profileSectionEl.style.display = "none";
     if (studentsSectionEl) studentsSectionEl.style.display = "none";
+    document.body.classList.remove("in-profile-tab");
 }
 
 function setActiveNav(activeBtn) {
