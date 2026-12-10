@@ -604,9 +604,15 @@
         });
         text = text.replace(/^பல்கூற்று\s*\n+\s*த்\s*தேர்வு\s*வினா/im, "பல்கூற்றுத் தேர்வு வினா");
 
-        // If the question already contains clean HTML tables, wrap each table for horizontal scrolling
+        // If the question already contains clean HTML tables, sanitize and wrap each table for horizontal scrolling
         if (/<table[\s>]/i.test(text) && /<\/table>/i.test(text)) {
-            const wrappedHtml = text.replace(/<table[\s>][\s\S]*?<\/table>/gi, (tbl) => {
+            const sanitized = text
+                .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+                .replace(/<(?:iframe|object|embed|link|meta|style)[\s\S]*?>[\s\S]*?<\/(?:iframe|object|embed|style)>/gi, "")
+                .replace(/<(?:iframe|object|embed|link|meta)\b[^>]*\/?>/gi, "")
+                .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+                .replace(/javascript\s*:/gi, "");
+            const wrappedHtml = sanitized.replace(/<table[\s>][\s\S]*?<\/table>/gi, (tbl) => {
                 return `<div class="neat-table-scroll-wrapper">${tbl}</div>`;
             });
             return `<div class="neat-question-root">${wrappedHtml}</div>`;

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-10",
+  "version": "2026.12.10-11",
   "title": "New Update Available",
-  "message": "Removed placeholder upcoming mock tests so only real scheduled question sets appear."
+  "message": "Applied security hardening across exam review, colony scoring, study notes, push alerts, and HTML sanitization."
 }

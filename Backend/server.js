@@ -289,6 +289,14 @@ app.use((req, res, next) => {
 // Clean URL Page Routes & Guards
 app.get("/api/health", async (req, res) => {
     try {
+        const isAdmin = Boolean(
+            req.session &&
+            req.session.candidate &&
+            ["admin", "master admin"].includes(String(req.session.candidate.role || "").trim().toLowerCase())
+        );
+        if (!isAdmin) {
+            return res.json({ status: "ok", timestamp: new Date().toISOString() });
+        }
         const isSupabaseActive = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY);
         const sets = await unifiedDb.listQuestionSets();
         return res.json({
@@ -301,7 +309,6 @@ app.get("/api/health", async (req, res) => {
     } catch (err) {
         return res.status(500).json({
             status: "error",
-            message: err.message,
             timestamp: new Date().toISOString()
         });
     }
@@ -310,7 +317,8 @@ app.get(["/admin", "/admin.html"], (req, res, next) => {
     if (!req.session.candidate) {
         return res.redirect("/login?next=admin");
     }
-    if (req.session.candidate.role !== "Admin") {
+    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
+    if (adminRole !== "admin" && adminRole !== "master admin") {
         return res.redirect("/tests");
     }
     res.sendFile(path.join(ROOT, "admin.html"));
@@ -2040,7 +2048,8 @@ function requireAdmin(req, res, next) {
             message: "Authentication required. Please log in."
         });
     }
-    if (String(req.session.candidate.role || "").toLowerCase() !== "admin") {
+    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
+    if (adminRole !== "admin" && adminRole !== "master admin") {
         return res.status(403).json({
             success: false,
             message: "Access denied. Master Administrator privileges required."
