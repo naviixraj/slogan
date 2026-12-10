@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-9",
+  "version": "2026.12.10-10",
   "title": "New Update Available",
-  "message": "Enabled Check and Admin accounts to start and write exams for Testing Mode question sets."
+  "message": "Removed placeholder upcoming mock tests so only real scheduled question sets appear."
 }

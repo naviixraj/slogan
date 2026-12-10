@@ -61,30 +61,23 @@ const pageSubtitle = document.getElementById("pageSubtitle");
    MOCK TEST DATA
    ----------------------------------------------------- */
 
-let mockTests = Array.from({ length: 10 }, (_, i) => ({
-    id: `MOCK${String(i + 1).padStart(2, "0")}`,
-    title: `UGC NET Full-Length Mock Test ${String(i + 1).padStart(2, "0")}`,
-    status: "coming"
-}));
+let mockTests = [];
 
 function applyStudentTestsData(testsArray) {
     if (!Array.isArray(testsArray)) return;
-    const dbTests = testsArray.map(t => ({
-        id: t.id,
-        title: t.title,
-        status: t.status || "available",
-        releaseAt: t.releaseAt || null,
-        subject: t.subject || "All",
-        questionsCount: t.questions_count,
-        duration: t.duration,
-        isDb: true
-    }));
-    const existingIds = new Set(dbTests.map(t => t.id.toUpperCase()));
-    existingIds.add("MOCK01");
-    const upcoming = mockTests
-        .filter(m => !existingIds.has(m.id.toUpperCase()))
-        .map(m => ({ ...m, status: "coming" }));
-    mockTests = [...dbTests, ...upcoming];
+    const dbTests = testsArray
+        .map(t => ({
+            id: t.id,
+            title: t.title,
+            status: t.status || "available",
+            releaseAt: t.releaseAt || null,
+            subject: t.subject || "All",
+            questionsCount: t.questions_count,
+            duration: t.duration,
+            isDb: true
+        }))
+        .filter(t => t.status === "available" || t.status === "testing" || Boolean(t.releaseAt));
+    mockTests = dbTests;
     renderTests();
     if (typeof performQuestionPaperSearch === "function") {
         performQuestionPaperSearch();
