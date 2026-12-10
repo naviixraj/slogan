@@ -160,6 +160,11 @@
       "source": "/note-viewer.html",
       "destination": "/note-viewer",
       "permanent": true
+    },
+    {
+      "source": "/authoring-guide.html",
+      "destination": "/authoring-guide",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -202,6 +207,10 @@
     {
       "source": "/note-viewer",
       "destination": "/note-viewer.html"
+    },
+    {
+      "source": "/authoring-guide",
+      "destination": "/authoring-guide.html"
     }
   ]
 }

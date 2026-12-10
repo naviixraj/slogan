@@ -324,6 +324,20 @@ app.get(["/admin", "/admin.html"], (req, res, next) => {
     res.sendFile(path.join(ROOT, "admin.html"));
 });
 
+app.get(["/authoring-guide", "/authoring-guide.html", "/assets/docs/QUESTION_AUTHORING_BLUEPRINT.pdf"], (req, res) => {
+    if (!req.session.candidate) {
+        return res.redirect("/login?next=admin");
+    }
+    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
+    if (adminRole !== "admin" && adminRole !== "master admin") {
+        return res.redirect("/tests");
+    }
+    if (req.path === "/assets/docs/QUESTION_AUTHORING_BLUEPRINT.pdf") {
+        return res.redirect("/authoring-guide");
+    }
+    res.sendFile(path.join(ROOT, "authoring-guide.html"));
+});
+
 app.get(["/tests", "/tests.html"], (req, res, next) => {
     if (!req.session.candidate) {
         return res.redirect("/login?next=tests");

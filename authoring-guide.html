@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>document.documentElement.style.visibility = 'hidden';</script>
+    <script src="loader.js?v=20261210-lock2"></script>
+    <script src="auth-guard.js?v=20261209-cp1"></script>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Question Authoring Blueprint | SLOGON ACADEMY</title>
+    <link rel="icon" href="/favicon.ico" sizes="192x192">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Inter", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #FAF0E6;
+            color: #2E1416;
+            line-height: 1.65;
+            padding: 24px 16px 56px;
+        }
+        .guide-shell {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+        .guide-topbar {
+            background: linear-gradient(135deg, #3A010D 0%, #6B142A 62%, #7C1B34 100%);
+            border: 1.5px solid rgba(245, 200, 120, 0.4);
+            border-radius: 20px;
+            padding: 24px 26px;
+            color: #FDF4EE;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 16px 36px rgba(58, 1, 13, 0.18);
+            margin-bottom: 24px;
+        }
+        .guide-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #F7D47A;
+            background: rgba(247, 212, 122, 0.14);
+            border: 1px solid rgba(247, 212, 122, 0.38);
+            padding: 4px 11px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .guide-topbar h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 25px;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+        .guide-topbar p {
+            font-size: 13px;
+            color: #FBDEC7;
+        }
+        .guide-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .guide-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid rgba(247, 212, 122, 0.45);
+            background: rgba(255, 255, 255, 0.12);
+            color: #FDF4EE;
+            transition: all 0.18s ease;
+        }
+        .guide-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
+        }
+        .guide-btn-primary {
+            background: #F7D47A;
+            color: #3A010D;
+            border-color: #F7D47A;
+        }
+        .guide-btn-primary:hover {
+            background: #FCE39E;
+        }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+        .guide-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E5C8A8;
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: 0 6px 20px rgba(58, 1, 13, 0.05);
+        }
+        .guide-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #F3E5D5;
+        }
+        .guide-card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .guide-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #6B142A;
+            color: #F7D47A;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .guide-card-head h2 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #3A010D;
+        }
+        .guide-tag {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #F9EBDD;
+            color: #6B142A;
+            border: 1px solid #E5C8A8;
+        }
+        .guide-tag.is-new {
+            background: #3A010D;
+            color: #F7D47A;
+            border-color: #3A010D;
+        }
+        .guide-desc {
+            font-size: 13.5px;
+            color: #4A2C30;
+            margin-bottom: 12px;
+        }
+        .guide-sample {
+            background: #FFFDFB;
+            border: 1.5px solid #E8D0B7;
+            border-left: 4px solid #6B142A;
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-family: "Noto Sans Tamil", "Inter", monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #24080E;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        .guide-notes {
+            margin-top: 12px;
+            padding-left: 18px;
+            font-size: 12.8px;
+            color: #5C3A3E;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .guide-notes code {
+            background: #F9EBDD;
+            color: #5B0F23;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        @media print {
+            body { background: #FFFFFF; padding: 0; }
+            .guide-actions { display: none !important; }
+            .guide-card { break-inside: avoid; box-shadow: none; }
+        }
+        @media (max-width: 600px) {
+            .guide-topbar { padding: 18px; }
+            .guide-topbar h1 { font-size: 20px; }
+            .guide-card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="guide-shell">
+        <header class="guide-topbar">
+            <div>
+                <span class="guide-eyebrow">SLOGON Academy • Authoring Standard</span>
+                <h1>Question Authoring Blueprint</h1>
+                <p>Supported question structures, bilingual Tamil &amp; English patterns, and upload rules.</p>
+            </div>
+            <div class="guide-actions">
+                <a class="guide-btn" href="/admin">Back to Admin</a>
+                <button type="button" class="guide-btn guide-btn-primary" id="printGuideBtn">Print / Save PDF</button>
+            </div>
+        </header>
+
+        <main class="guide-grid">
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">1</span>
+                        <h2>Standard MCQ &amp; Tamil Explanation Labels</h2>
+                    </div>
+                    <span class="guide-tag is-new">Updated</span>
+                </div>
+                <p class="guide-desc">Supports numbered questions (<code>Question 1.</code> / <code>Q1.</code> / <code>1.</code>), options in <code>(1)–(4)</code>, <code>(A)–(D)</code>, or <code>(அ)–(ஈ)</code>, and both brief and detailed Tamil explanation labels.</p>
+                <pre class="guide-sample">Question 62.
+சீவகசிந்தாமணியின் இலம்பகங்களை முறைப்படுத்துக:
+(A) கோவிந்தையார் இலம்பகம்
+(B) காந்தருவதத்தையார் இலம்பகம்
+(C) நாமகள் இலம்பகம்
+(D) பதுமையார் இலம்பகம்
+(E) குணமாலையார் இலம்பகம்
+
+கீழே தரப்பெற்றுள்ள விருப்பங்களிலிருந்து சரியான விடையைத் தேர்ந்தெடுக்க:
+(1) (A), (C), (B), (D), (E)
+(2) (C), (B), (A), (D), (E)
+(3) (C), (A), (B), (E), (D)
+(4) (B), (C), (A), (E), (D)
+
+சரியான விடை: (3) (C), (A), (B), (E), (D)
+சுருக்கமான விளக்கம்: சீவகசிந்தாமணி இலம்பக வரிசை: நாமகள் (1) -&gt; கோவிந்தையார் (2) -&gt; காந்தருவதத்தையார் (3) -&gt; குணமாலையார் (4) -&gt; பதுமையார் (5).</pre>
+                <ul class="guide-notes">
+                    <li>Statements from <code>(A)</code> up to <code>(F)</code> are formatted as individual statement cards automatically.</li>
+                    <li>Recognized answer headers: <code>Correct Answer:</code>, <code>Answer:</code>, <code>சரியான விடை:</code>, <code>விடை:</code>, <code>பதில்:</code>.</li>
+                    <li>Recognized explanation headers: <code>Explanation:</code>, <code>Short Explanation:</code>, <code>சுருக்கமான விளக்கம்:</code>, <code>விரிவான விளக்கம்:</code>, <code>குறுகிய விளக்கம்:</code>, <code>விளக்கம்:</code>.</li>
+                </ul>
+            </section>
+
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">2</span>
+                        <h2>Assertion–Reason (Standard &amp; Reason-First)</h2>
+                    </div>
+                    <span class="guide-tag is-new">New Pattern</span>
+                </div>
+                <p class="guide-desc">Supports both standard <strong>Assertion → Reason</strong> order and the newly added <strong>Reason-first (<code>காரணம்</code> → <code>உறுதிக்கூற்று</code>)</strong> order, preserving the exact card order from your document.</p>
+                <pre class="guide-sample">Question 68.
+காரணம் (கா): தேம்பாவணி 3 காண்டங்களையும் 36 படலங்களையும் 3,615 விருத்தப் பாடல்களையும் கொண்டக் கிறித்துவ பெருங்காப்பியமாகும்.
+உறுதிக்கூற்று (உ): வீரமாமுனிவர் இயற்றிய தேம்பாவணி காப்பியத்தின் முதன்மைப் பாட்டுடைத் தலைவன் இயேசு பெருமான் ஆவார்.
+
+கீழே தரப்பெற்றுள்ள விருப்பங்களிலிருந்து சரியான பதிலத்தைத் தேர்ந்தெடுக்க:
+(1) (உ) சரி, (கா) சரி; (கா) என்பது (உ)-விற்குச் சரியான விளக்கமாகும்
+(2) (உ) சரி, (கா) தவறு
+(3) (உ) தவறு, (கா) தவறு
+(4) (உ) தவறு, (கா) சரி
+
+சரியான விடை: (4) (உ) தவறு, (கா) சரி
+சுருக்கமான விளக்கம்: தேம்பாவணியின் தலைவன் இயேசுவின் வளர்ப்புத் தந்தையாகிய வளன் (சூசையப்பர்) ஆவார் (உறுதிக்கூற்று தவறு). காப்பிய அமைப்பியல் எண்கள் சரி (காரணம் சரி).</pre>
+                <ul class="guide-notes">
+                    <li>Supported labels: <code>Assertion (A):</code>, <code>Reason (R):</code>, <code>உறுதிக்கூற்று (உ):</code>, <code>கூற்று (A):</code>, <code>காரணம் (கா):</code>.</li>
+                    <li>Supported closing prompts: <code>கீழே கொடுக்கப்பட்டுள்ள...</code> and <code>கீழே தரப்பெற்றுள்ள...</code>.</li>
+                </ul>
+            </section>
+
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">3</span>
+                        <h2>Match-the-Following &amp; Data Interpretation Tables</h2>
+                    </div>
+                    <span class="guide-tag">Structured</span>
+                </div>
+                <p class="guide-desc">Word (<code>.docx</code>) tables and structured <code>List I</code> / <code>List II</code> (<code>பட்டியல் I</code> / <code>பட்டியல் II</code>) blocks render as responsive tables with horizontal swipe/scroll on mobile and desktop.</p>
+                <pre class="guide-sample">Match List I with List II:
+List I                  List II
+(a) Item One            (i) Match A
+(b) Item Two            (ii) Match B
+(c) Item Three          (iii) Match C
+(d) Item Four           (iv) Match D</pre>
+            </section>
+
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">4</span>
+                        <h2>Comprehension Passages &amp; Upload Tips</h2>
+                    </div>
+                    <span class="guide-tag">Workflow</span>
+                </div>
+                <ul class="guide-notes">
+                    <li><strong>Passages:</strong> Prefix a reading passage with <code>Passage (Q1-Q5):</code> or <code>Directions (Questions 1-5):</code> to attach it automatically to those questions.</li>
+                    <li><strong>Supported Files:</strong> <code>.docx</code>, <code>.pdf</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.json</code>, and <code>.txt</code>. Files above 3 MB are uploaded automatically in chunks.</li>
+                    <li><strong>Testing Before Release:</strong> Upload under <em>Testing</em> mode first, verify rendering in the Inspector or with a <strong>Check</strong> account, then use <em>Publish Live</em> to choose Immediate or Scheduled Release.</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        var printBtn = document.getElementById("printGuideBtn");
+        if (printBtn) {
+            printBtn.addEventListener("click", function () {
+                window.print();
+            });
+        }
+    </script>
+</body>
+</html>
