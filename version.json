@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-3",
+  "version": "2026.12.10-4",
   "title": "New Update Available",
-  "message": "Styled the Publish Question Set dialog to match SLOGON Academy's royal burgundy & champagne gold theme."
+  "message": "Made the Publish Question Set dialog mobile-friendly with bottom-sheet layout and larger touch targets."
 }
