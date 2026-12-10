@@ -4338,6 +4338,11 @@ app.post("/api/exams/:testId/submit", async (req, res) => {
             console.warn("Colony strike record warning:", strikeErr);
         }
 
+        if (req.session) {
+            req.session.submittedTests = req.session.submittedTests || {};
+            req.session.submittedTests[rawId] = true;
+        }
+
         return res.json({ success: true, result: examResult });
     } catch (error) {
         console.error("Exam submission error:", error);
@@ -4399,12 +4404,34 @@ app.get("/api/exams/:testId/review", async (req, res) => {
         return res.status(401).json({ success: false, message: "Please log in." });
     }
     try {
+        const candidate = req.session.candidate;
         const exactId = String(req.params.testId || "").trim();
         const upperId = exactId.toUpperCase();
         let row = await unifiedDb.getQuestionSetById(exactId);
         if (!row && upperId !== exactId) {
             row = await unifiedDb.getQuestionSetById(upperId);
         }
+
+        if (!canBypassExamRestrictions(candidate)) {
+            if (row) {
+                const resolvedSet = resolveScheduledSetStatus(row);
+                if (resolvedSet.status === "testing" || resolvedSet.status === "scheduled") {
+                    return res.status(403).json({
+                        success: false,
+                        message: "Answer review is not available for unreleased examinations."
+                    });
+                }
+            }
+            const hasSessionSubmit = Boolean(req.session.submittedTests && req.session.submittedTests[upperId]);
+            const hasDbSubmit = hasSessionSubmit ? true : await unifiedDb.hasAttemptForTest(candidate.userId, upperId);
+            if (!hasDbSubmit) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Answer review is only available after submitting this examination."
+                });
+            }
+        }
+
         let questions = null;
         if (row && row.questions_json) {
             questions = typeof row.questions_json === "string" ? JSON.parse(row.questions_json) : row.questions_json;
@@ -4419,6 +4446,7 @@ app.get("/api/exams/:testId/review", async (req, res) => {
             q.id = idx + 1;
             q.number = idx + 1;
         });
+        res.set("Cache-Control", "no-store");
         return res.json({ success: true, testId: exactId, questions });
     } catch (error) {
         console.error("Error loading review questions:", error);
