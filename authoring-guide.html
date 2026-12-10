@@ -30,7 +30,6 @@
             border: 1px solid #D0D0D0;
             padding: 38px 42px 46px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
         }
         .paper-watermark {
             position: fixed;
@@ -39,11 +38,13 @@
             transform: translate(-50%, -50%);
             width: 340px;
             max-width: 60vw;
-            opacity: 0.09;
+            opacity: 0.085;
             pointer-events: none;
             user-select: none;
-            z-index: 0;
+            z-index: 99;
             filter: grayscale(100%);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
         .guide-topbar,
         .pattern-list {
@@ -263,8 +264,8 @@
     </style>
 </head>
 <body>
+    <img src="/assets/images/Logoicon.png" alt="" aria-hidden="true" class="paper-watermark">
     <div class="guide-shell">
-        <img src="/assets/images/Logoicon.png" alt="" aria-hidden="true" class="paper-watermark">
         <header class="guide-topbar">
             <div>
                 <span class="guide-eyebrow">SLOGON ACADEMY &bull; AUTHORING STANDARD</span>

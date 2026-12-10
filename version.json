@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-22",
+  "version": "2026.12.10-23",
   "title": "New Update Available",
-  "message": "Fixed faded SLOGON watermark layering on Authoring Guide paper pages."
+  "message": "Ensured faded SLOGON watermark logo renders on every page of the exported Authoring Guide PDF."
 }
