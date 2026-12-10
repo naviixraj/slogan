@@ -1,4 +1,4 @@
-const SW_VERSION = "2026.12.07-7";
+const SW_VERSION = "2026.12.10-1";
 
 self.addEventListener("install", () => {
     self.skipWaiting();
@@ -14,10 +14,11 @@ self.addEventListener("fetch", () => {
 
 self.addEventListener("push", (event) => {
     let payload = {
-        title: "Exam Unlocked — SLOGON ACADEMY",
-        body: "Your scheduled examination is now available. Tap to begin.",
+        title: "SLOGON ACADEMY • Examination Live",
+        body: "Your scheduled examination is now open for candidates.",
         url: "/tests",
-        tag: "slogon-exam-unlock"
+        tag: "slogon-exam-unlock",
+        actions: [{ action: "open", title: "Open Portal" }]
     };
 
     try {
@@ -36,10 +37,14 @@ self.addEventListener("push", (event) => {
     event.waitUntil(
         self.registration.showNotification(payload.title, {
             body: payload.body,
-            icon: "/assets/images/icon-512.png?v=5",
-            badge: "/assets/images/icon-512.png?v=5",
+            icon: "/assets/images/icon-512.png",
+            badge: "/assets/images/favicon.png",
             tag: payload.tag || "slogon-exam-unlock",
             renotify: true,
+            timestamp: Date.now(),
+            vibrate: [120, 60, 120],
+            requireInteraction: Boolean(payload.requireInteraction),
+            actions: Array.isArray(payload.actions) ? payload.actions : [{ action: "open", title: "Open Portal" }],
             data: { url: payload.url || "/tests" }
         })
     );
@@ -47,6 +52,9 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
+    if (event.action === "dismiss") {
+        return;
+    }
     const targetUrl = (event.notification.data && event.notification.data.url) || "/tests";
 
     event.waitUntil(

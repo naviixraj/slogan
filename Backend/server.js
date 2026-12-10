@@ -2716,10 +2716,15 @@ async function dispatchExamUnlockPushNotifications(setRow) {
         if (!subscribers || subscribers.length === 0) return;
 
         const payload = JSON.stringify({
-            title: "Exam Unlocked — SLOGON ACADEMY",
-            body: `${setRow.title || setId} is now live! Tap to start your examination.`,
+            title: "SLOGON ACADEMY • Examination Live",
+            body: `${setRow.title || setId} is now open for candidates. Select Open Portal to begin.`,
             url: "/tests",
-            tag: `slogon-unlock-${setId}`
+            tag: `slogon-unlock-${setId}`,
+            requireInteraction: true,
+            actions: [
+                { action: "open", title: "Open Portal" },
+                { action: "dismiss", title: "Dismiss" }
+            ]
         });
 
         await Promise.allSettled(
@@ -2774,10 +2779,11 @@ app.post("/api/push/subscribe", async (req, res) => {
                 await wp.sendNotification(
                     { endpoint: subscription.endpoint, keys: subscription.keys },
                     JSON.stringify({
-                        title: "Alert Enabled — SLOGON ACADEMY",
-                        body: `You will be notified on your phone as soon as ${label} unlocks.`,
+                        title: "SLOGON ACADEMY • Reminder Scheduled",
+                        body: `Notification confirmed for ${label}. You will be alerted when the examination opens.`,
                         url: "/tests",
-                        tag: `slogon-confirm-${setId}`
+                        tag: `slogon-confirm-${setId}`,
+                        actions: [{ action: "open", title: "View Schedule" }]
                     })
                 );
                 confirmationSent = true;

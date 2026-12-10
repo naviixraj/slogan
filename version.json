@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-13",
+  "version": "2026.12.10-14",
   "title": "New Update Available",
-  "message": "Simplified the page action lock to a clean screen fade without extra status text."
+  "message": "Upgraded Chrome push notifications with formal SLOGON Academy branding and quick action buttons."
 }
