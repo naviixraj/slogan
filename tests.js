@@ -1295,6 +1295,16 @@ function applyCandidateProfile(cand) {
     renderAvatar(candidateAvatar, picture, tag);
     renderAvatar(topAvatar, picture, tag);
     renderAvatar(dropdownAvatar, picture, tag);
+    renderAvatar(document.getElementById("desktopTopAvatar"), picture, tag);
+
+    const desktopTopAvatarBtn = document.getElementById("desktopTopAvatarBtn");
+    if (desktopTopAvatarBtn && !desktopTopAvatarBtn.dataset.bound) {
+        desktopTopAvatarBtn.dataset.bound = "1";
+        desktopTopAvatarBtn.addEventListener("click", () => {
+            const pNav = document.getElementById("desktopProfileNav");
+            if (pNav) pNav.click();
+        });
+    }
 
     if (dropdownCandidateName) dropdownCandidateName.textContent = name;
     if (dropdownUserId) dropdownUserId.textContent = userId;

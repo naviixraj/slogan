@@ -1855,6 +1855,16 @@ function applyAdminProfile(candidate) {
     renderAvatar(sidebarAvatar, picture, inits);
     renderAvatar(topAvatar, picture, inits);
     renderAvatar(dropdownAvatar, picture, inits);
+    renderAvatar(document.getElementById("desktopTopAvatar"), picture, inits);
+
+    const desktopTopAvatarBtn = document.getElementById("desktopTopAvatarBtn");
+    if (desktopTopAvatarBtn && !desktopTopAvatarBtn.dataset.bound) {
+        desktopTopAvatarBtn.dataset.bound = "1";
+        desktopTopAvatarBtn.addEventListener("click", () => {
+            const pNav = document.getElementById("profileNav");
+            if (pNav) pNav.click();
+        });
+    }
 
     const adminMobileName = document.getElementById("adminMobileName");
     const adminMobileEmail = document.getElementById("adminMobileEmail");
