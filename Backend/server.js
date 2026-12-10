@@ -4461,15 +4461,26 @@ app.post("/api/colony/record-attempt", async (req, res) => {
     try {
         const candidate = req.session.candidate;
         const body = req.body || {};
-        const totalQuestions = Number(body.totalQuestions) || 50;
-        const paperId = body.paperId === "paper2" || totalQuestions > 60 ? "paper2" : "paper1";
+        const examId = String(body.examId || "MOCK01").trim().toUpperCase();
+
+        const latest = await unifiedDb.getLatestExamAttemptByUser(candidate.userId);
+        if (!latest || String(latest.test_id || "").trim().toUpperCase() !== examId) {
+            return res.status(403).json({
+                success: false,
+                message: "No verified exam submission found for this examination."
+            });
+        }
+
+        const totalQuestions = Number(latest.total_questions) || 50;
+        const isPaper2 = String(latest.subject || "").toLowerCase().includes("paper 2") || totalQuestions > 60;
+        const paperId = isPaper2 ? "paper2" : "paper1";
         const spec = strikeEngine.PAPER_SPECS[paperId];
-        const examId = String(body.examId || "MOCK01").trim();
+        const remainingSec = Math.max(0, spec.totalDurationSeconds - (Number(latest.time_taken_seconds) || 0));
 
         const strikeData = strikeEngine.computeExamStrike({
-            correct: Number(body.correct) || 0,
-            totalQuestions: spec.totalQuestions,
-            remainingSeconds: Number(body.remainingSec) || 0,
+            correct: Number(latest.correct) || 0,
+            totalQuestions: totalQuestions || spec.totalQuestions,
+            remainingSeconds: remainingSec,
             totalDurationSeconds: spec.totalDurationSeconds
         });
 
