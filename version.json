@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-21",
+  "version": "2026.12.10-22",
   "title": "New Update Available",
-  "message": "Added faded SLOGON watermark on every page, removed Back to Admin, and upgraded Export PDF button."
+  "message": "Fixed faded SLOGON watermark layering on Authoring Guide paper pages."
 }
