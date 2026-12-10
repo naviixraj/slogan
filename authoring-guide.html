@@ -23,12 +23,32 @@
             padding: 28px 16px 56px;
         }
         .guide-shell {
+            position: relative;
             max-width: 960px;
             margin: 0 auto;
             background: #FFFFFF;
             border: 1px solid #D0D0D0;
             padding: 38px 42px 46px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .paper-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 360px;
+            max-width: 65vw;
+            opacity: 0.055;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            filter: grayscale(100%);
+        }
+        .guide-topbar,
+        .pattern-list {
+            position: relative;
+            z-index: 1;
         }
         .guide-topbar {
             border-bottom: 2px solid #111111;
@@ -65,27 +85,39 @@
             gap: 8px;
             flex-wrap: wrap;
         }
-        .guide-btn {
+        .guide-export-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
             cursor: pointer;
-            border: 1px solid #222222;
-            background: #FFFFFF;
-            color: #111111;
-        }
-        .guide-btn:hover { background: #F2F2F2; }
-        .guide-btn-primary {
+            border: 1.5px solid #111111;
             background: #111111;
             color: #FFFFFF;
-            border-color: #111111;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+            transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
         }
-        .guide-btn-primary:hover { background: #333333; }
+        .guide-export-btn:hover {
+            background: #2B2B2B;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .guide-export-btn:active {
+            transform: translateY(0);
+        }
+        .guide-export-badge {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+        }
 
         .pattern-list {
             display: flex;
@@ -121,7 +153,7 @@
             margin-bottom: 6px;
         }
         .structure-box {
-            background: #FAFAFA;
+            background: rgba(250, 250, 250, 0.88);
             border: 1px solid #CCCCCC;
             border-left: 3px solid #111111;
             padding: 12px 14px;
@@ -133,7 +165,7 @@
             overflow-x: auto;
         }
         .output-box {
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.88);
             border: 1px solid #BBBBBB;
             padding: 14px 16px;
             font-size: 12.5px;
@@ -147,7 +179,7 @@
         .out-card {
             border: 1px solid #D0D0D0;
             border-left: 3px solid #222222;
-            background: #FAFAFA;
+            background: rgba(250, 250, 250, 0.9);
             padding: 7px 10px;
             margin: 6px 0;
             font-size: 12px;
@@ -170,12 +202,12 @@
             border: 1px solid #D4D4D4;
             padding: 6px 10px;
             font-size: 12px;
-            background: #FFFFFF;
+            background: rgba(255, 255, 255, 0.9);
         }
         .out-opt.is-correct {
             border-color: #111111;
             font-weight: 700;
-            background: #F4F4F4;
+            background: rgba(244, 244, 244, 0.92);
         }
         .out-ans {
             margin-top: 8px;
@@ -207,15 +239,20 @@
         }
         .out-passage {
             border: 1px solid #CCCCCC;
-            background: #F9F9F9;
+            background: rgba(249, 249, 249, 0.9);
             padding: 8px 10px;
             font-size: 11.5px;
             margin-bottom: 8px;
+        }
+        @page {
+            size: A4;
+            margin: 14mm 12mm;
         }
         @media print {
             body { background: #FFFFFF; padding: 0; }
             .guide-shell { border: none; box-shadow: none; padding: 0; max-width: 100%; }
             .guide-actions { display: none !important; }
+            .paper-watermark { opacity: 0.07; width: 320px; }
             .pattern-block { break-inside: avoid; }
         }
         @media (max-width: 760px) {
@@ -226,6 +263,7 @@
     </style>
 </head>
 <body>
+    <img src="/assets/images/Logoicon.png" alt="" aria-hidden="true" class="paper-watermark">
     <div class="guide-shell">
         <header class="guide-topbar">
             <div>
@@ -234,8 +272,15 @@
                 <p>Supported question structures, bilingual Tamil &amp; English patterns, and upload rules.</p>
             </div>
             <div class="guide-actions">
-                <a class="guide-btn" href="/admin">Back to Admin</a>
-                <button type="button" class="guide-btn guide-btn-primary" id="printGuideBtn">Print / Save PDF</button>
+                <button type="button" class="guide-export-btn" id="printGuideBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Export PDF</span>
+                    <span class="guide-export-badge">A4</span>
+                </button>
             </div>
         </header>
 

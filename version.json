@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-20",
+  "version": "2026.12.10-21",
   "title": "New Update Available",
-  "message": "Streamlined Authoring Guide to show Structure and Software Output previews for all question patterns."
+  "message": "Added faded SLOGON watermark on every page, removed Back to Admin, and upgraded Export PDF button."
 }
