@@ -321,7 +321,7 @@ function formatLocalDatetimeInput(dateObj) {
 }
 
 function setPublishTestingMode(mode) {
-    activePublishTestingMode = mode === "scheduled" ? "scheduled" : "immediate";
+    activePublishTestingMode = mode === "scheduled" ? "scheduled" : (mode === "immediate" ? "immediate" : "none");
     const nowBtn = document.getElementById("publishTestingNowBtn");
     const schedBtn = document.getElementById("publishTestingScheduleBtn");
     const dtWrap = document.getElementById("publishTestingDatetimeWrap");
@@ -331,8 +331,11 @@ function setPublishTestingMode(mode) {
     if (nowBtn) nowBtn.classList.toggle("active", activePublishTestingMode === "immediate");
     if (schedBtn) schedBtn.classList.toggle("active", activePublishTestingMode === "scheduled");
     if (dtWrap) dtWrap.style.display = activePublishTestingMode === "scheduled" ? "block" : "none";
-    if (confirmBtn && !confirmBtn.disabled) {
-        confirmBtn.textContent = activePublishTestingMode === "scheduled" ? "Schedule & Publish" : "Publish Now";
+    if (confirmBtn) {
+        confirmBtn.style.display = activePublishTestingMode === "scheduled" ? "inline-flex" : "none";
+        if (!confirmBtn.disabled) {
+            confirmBtn.textContent = "Publish";
+        }
     }
 
     if (activePublishTestingMode === "scheduled" && dtInput) {
@@ -351,9 +354,16 @@ function openPublishTestingModal(set) {
     if (titleEl) titleEl.textContent = set.title || set.id;
     const dtInput = document.getElementById("publishTestingReleaseAt");
     if (dtInput) dtInput.value = "";
+    const nowBtn = document.getElementById("publishTestingNowBtn");
+    const schedBtn = document.getElementById("publishTestingScheduleBtn");
     const confirmBtn = document.getElementById("confirmPublishTestingBtn");
+    if (nowBtn) {
+        nowBtn.disabled = false;
+        nowBtn.textContent = "Publish Now";
+    }
+    if (schedBtn) schedBtn.disabled = false;
     if (confirmBtn) confirmBtn.disabled = false;
-    setPublishTestingMode("immediate");
+    setPublishTestingMode("none");
     openModal(modal);
 }
 
@@ -366,52 +376,70 @@ function openPublishTestingModal(set) {
     const schedBtn = document.getElementById("publishTestingScheduleBtn");
     const confirmBtn = document.getElementById("confirmPublishTestingBtn");
 
+    async function submitPublishTesting(mode) {
+        if (!activePublishTestingSet) return;
+        const payload = { releaseMode: mode };
+        if (mode === "scheduled") {
+            const dtInput = document.getElementById("publishTestingReleaseAt");
+            const rawDt = dtInput ? dtInput.value : "";
+            const parsedMs = Date.parse(rawDt);
+            if (!rawDt || Number.isNaN(parsedMs) || parsedMs <= Date.now()) {
+                alert("Please select a future date and time to schedule.");
+                return;
+            }
+            payload.releaseAt = new Date(parsedMs).toISOString();
+        }
+
+        if (nowBtn) nowBtn.disabled = true;
+        if (schedBtn) schedBtn.disabled = true;
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (mode === "immediate" && nowBtn) {
+            nowBtn.textContent = "Publishing...";
+        } else if (confirmBtn) {
+            confirmBtn.textContent = "Scheduling...";
+        }
+
+        try {
+            const res = await fetch(`/api/admin/sets/${encodeURIComponent(activePublishTestingSet.id)}/publish`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                body: JSON.stringify(payload)
+            });
+            const data = await parseJsonResponseSafe(res, "Failed to publish.");
+            if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
+            closeModal(modal);
+            alert(`🎉 ${data.message}`);
+            if (typeof fetchSets === "function") await fetchSets();
+            else window.location.reload();
+        } catch (err) {
+            alert(err.message || "Failed to publish.");
+        } finally {
+            if (nowBtn) {
+                nowBtn.disabled = false;
+                nowBtn.textContent = "Publish Now";
+            }
+            if (schedBtn) schedBtn.disabled = false;
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "Publish";
+            }
+        }
+    }
+
     if (closeBtn) closeBtn.addEventListener("click", () => closeModal(modal));
     if (cancelBtn) cancelBtn.addEventListener("click", () => closeModal(modal));
     modal.addEventListener("click", (e) => {
         if (e.target === modal) closeModal(modal);
     });
-    if (nowBtn) nowBtn.addEventListener("click", () => setPublishTestingMode("immediate"));
-    if (schedBtn) schedBtn.addEventListener("click", () => setPublishTestingMode("scheduled"));
-
-    if (confirmBtn) {
-        confirmBtn.addEventListener("click", async () => {
-            if (!activePublishTestingSet) return;
-            const payload = { releaseMode: activePublishTestingMode };
-            if (activePublishTestingMode === "scheduled") {
-                const dtInput = document.getElementById("publishTestingReleaseAt");
-                const rawDt = dtInput ? dtInput.value : "";
-                const parsedMs = Date.parse(rawDt);
-                if (!rawDt || Number.isNaN(parsedMs) || parsedMs <= Date.now()) {
-                    alert("Please select a future date and time to schedule.");
-                    return;
-                }
-                payload.releaseAt = new Date(parsedMs).toISOString();
-            }
-
-            confirmBtn.disabled = true;
-            confirmBtn.textContent = activePublishTestingMode === "scheduled" ? "Scheduling..." : "Publishing...";
-            try {
-                const res = await fetch(`/api/admin/sets/${encodeURIComponent(activePublishTestingSet.id)}/publish`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "same-origin",
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
-                closeModal(modal);
-                alert(`🎉 ${data.message}`);
-                if (typeof fetchSets === "function") await fetchSets();
-                else window.location.reload();
-            } catch (err) {
-                alert(err.message || "Failed to publish.");
-            } finally {
-                confirmBtn.disabled = false;
-                setPublishTestingMode(activePublishTestingMode);
-            }
+    if (nowBtn) {
+        nowBtn.addEventListener("click", () => {
+            setPublishTestingMode("immediate");
+            submitPublishTesting("immediate");
         });
     }
+    if (schedBtn) schedBtn.addEventListener("click", () => setPublishTestingMode("scheduled"));
+    if (confirmBtn) confirmBtn.addEventListener("click", () => submitPublishTesting("scheduled"));
 })();
 
 // -----------------------------------------------------
