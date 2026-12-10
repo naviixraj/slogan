@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-4",
+  "version": "2026.12.10-5",
   "title": "New Update Available",
-  "message": "Made the Publish Question Set dialog mobile-friendly with bottom-sheet layout and larger touch targets."
+  "message": "Refined the Examination Release dialog copy, icons, and confirmation flow."
 }

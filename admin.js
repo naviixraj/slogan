@@ -333,7 +333,7 @@ function setPublishTestingMode(mode) {
     if (dtWrap) dtWrap.style.display = activePublishTestingMode === "scheduled" ? "block" : "none";
     if (confirmBtn) {
         confirmBtn.disabled = activePublishTestingMode === "none";
-        confirmBtn.textContent = "Publish";
+        confirmBtn.textContent = "Confirm Release";
     }
 
     if (activePublishTestingMode === "scheduled" && dtInput) {
@@ -372,7 +372,7 @@ function openPublishTestingModal(set) {
     async function submitPublishTesting() {
         if (!activePublishTestingSet) return;
         if (activePublishTestingMode !== "immediate" && activePublishTestingMode !== "scheduled") {
-            alert("Please choose Publish Now or Schedule.");
+            alert("Please select Immediate Release or Scheduled Release.");
             return;
         }
         const mode = activePublishTestingMode;
@@ -405,7 +405,7 @@ function openPublishTestingModal(set) {
             const data = await parseJsonResponseSafe(res, "Failed to publish.");
             if (!res.ok || !data.success) throw new Error(data.message || "Failed to publish.");
             closeModal(modal);
-            alert(`🎉 ${data.message}`);
+            alert(data.message);
             if (typeof fetchSets === "function") await fetchSets();
             else window.location.reload();
         } catch (err) {
