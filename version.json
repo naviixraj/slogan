@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-26",
+  "version": "2026.12.10-27",
   "title": "New Update Available",
-  "message": "Removed desktop notification bell on Student portal and hid top-right profile icon on Profile page."
+  "message": "Connected Get help ? button on login page to contactslogonacademy@gmail.com."
 }

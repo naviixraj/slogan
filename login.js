@@ -323,12 +323,11 @@ if (toggleRegConfirmPassword && regConfirmPassword) {
     });
 }
 
-// Help Link: currently configured to take no action on click as requested
+// Help Link: opens official SLOGON Academy support email
 if (topbarHelpLink) {
     topbarHelpLink.addEventListener("click", (e) => {
         e.preventDefault();
-        e.stopPropagation();
-        // No action taken
+        window.location.href = "mailto:contactslogonacademy@gmail.com?subject=SLOGON%20Academy%20Support";
     });
 }
 
