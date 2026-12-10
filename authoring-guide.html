@@ -17,98 +17,90 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: "Inter", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #FAF0E6;
-            color: #2E1416;
-            line-height: 1.65;
-            padding: 24px 16px 56px;
+            background: #EAEAEA;
+            color: #111111;
+            line-height: 1.6;
+            padding: 28px 16px 56px;
         }
         .guide-shell {
-            max-width: 980px;
+            max-width: 840px;
             margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #D0D0D0;
+            padding: 40px 44px 48px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
         }
         .guide-topbar {
-            background: linear-gradient(135deg, #3A010D 0%, #6B142A 62%, #7C1B34 100%);
-            border: 1.5px solid rgba(245, 200, 120, 0.4);
-            border-radius: 20px;
-            padding: 24px 26px;
-            color: #FDF4EE;
+            border-bottom: 2px solid #111111;
+            padding-bottom: 18px;
+            margin-bottom: 26px;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 16px;
-            box-shadow: 0 16px 36px rgba(58, 1, 13, 0.18);
-            margin-bottom: 24px;
         }
         .guide-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 10.5px;
-            font-weight: 800;
-            letter-spacing: 1px;
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
-            color: #F7D47A;
-            background: rgba(247, 212, 122, 0.14);
-            border: 1px solid rgba(247, 212, 122, 0.38);
-            padding: 4px 11px;
-            border-radius: 999px;
-            margin-bottom: 10px;
+            color: #444444;
+            margin-bottom: 6px;
         }
         .guide-topbar h1 {
             font-family: "Playfair Display", Georgia, serif;
-            font-size: 25px;
+            font-size: 26px;
             font-weight: 700;
-            color: #FFFFFF;
+            color: #111111;
             margin-bottom: 4px;
         }
         .guide-topbar p {
             font-size: 13px;
-            color: #FBDEC7;
+            color: #444444;
         }
         .guide-actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
         .guide-btn {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 9px 16px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
-            border: 1px solid rgba(247, 212, 122, 0.45);
-            background: rgba(255, 255, 255, 0.12);
-            color: #FDF4EE;
-            transition: all 0.18s ease;
+            border: 1px solid #222222;
+            background: #FFFFFF;
+            color: #111111;
+            transition: background 0.15s ease;
         }
         .guide-btn:hover {
-            background: rgba(255, 255, 255, 0.22);
-            transform: translateY(-1px);
+            background: #F2F2F2;
         }
         .guide-btn-primary {
-            background: #F7D47A;
-            color: #3A010D;
-            border-color: #F7D47A;
+            background: #111111;
+            color: #FFFFFF;
+            border-color: #111111;
         }
         .guide-btn-primary:hover {
-            background: #FCE39E;
+            background: #333333;
         }
         .guide-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
         }
         .guide-card {
             background: #FFFFFF;
-            border: 1.5px solid #E5C8A8;
-            border-radius: 18px;
-            padding: 22px 24px;
-            box-shadow: 0 6px 20px rgba(58, 1, 13, 0.05);
+            border: 1px solid #CCCCCC;
+            border-radius: 4px;
+            padding: 20px 22px;
         }
         .guide-card-head {
             display: flex;
@@ -116,9 +108,9 @@
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid #F3E5D5;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #E0E0E0;
         }
         .guide-card-title {
             display: flex;
@@ -126,12 +118,13 @@
             gap: 10px;
         }
         .guide-num {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            background: #6B142A;
-            color: #F7D47A;
-            font-size: 13px;
+            width: 24px;
+            height: 24px;
+            border-radius: 3px;
+            border: 1.5px solid #111111;
+            background: #FFFFFF;
+            color: #111111;
+            font-size: 12px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
@@ -139,70 +132,73 @@
             flex-shrink: 0;
         }
         .guide-card-head h2 {
-            font-size: 16px;
-            font-weight: 800;
-            color: #3A010D;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #111111;
         }
         .guide-tag {
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: #F9EBDD;
-            color: #6B142A;
-            border: 1px solid #E5C8A8;
+            letter-spacing: 0.7px;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #F5F5F5;
+            color: #222222;
+            border: 1px solid #BBBBBB;
         }
         .guide-tag.is-new {
-            background: #3A010D;
-            color: #F7D47A;
-            border-color: #3A010D;
+            background: #111111;
+            color: #FFFFFF;
+            border-color: #111111;
         }
         .guide-desc {
-            font-size: 13.5px;
-            color: #4A2C30;
-            margin-bottom: 12px;
+            font-size: 13px;
+            color: #333333;
+            margin-bottom: 10px;
         }
         .guide-sample {
-            background: #FFFDFB;
-            border: 1.5px solid #E8D0B7;
-            border-left: 4px solid #6B142A;
-            border-radius: 10px;
-            padding: 14px 16px;
+            background: #FAFAFA;
+            border: 1px solid #D5D5D5;
+            border-left: 3px solid #222222;
+            border-radius: 2px;
+            padding: 12px 14px;
             font-family: "Noto Sans Tamil", "Inter", monospace;
-            font-size: 13px;
-            line-height: 1.7;
-            color: #24080E;
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: #111111;
             white-space: pre-wrap;
             overflow-x: auto;
         }
         .guide-notes {
-            margin-top: 12px;
+            margin-top: 10px;
             padding-left: 18px;
-            font-size: 12.8px;
-            color: #5C3A3E;
+            font-size: 12.5px;
+            color: #333333;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
-        .guide-notes code {
-            background: #F9EBDD;
-            color: #5B0F23;
-            padding: 1px 6px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: 700;
+        .guide-notes code, .guide-desc code {
+            background: #F2F2F2;
+            color: #111111;
+            border: 1px solid #DCDCDC;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 11.5px;
+            font-weight: 600;
         }
         @media print {
             body { background: #FFFFFF; padding: 0; }
+            .guide-shell { border: none; box-shadow: none; padding: 0; max-width: 100%; }
             .guide-actions { display: none !important; }
-            .guide-card { break-inside: avoid; box-shadow: none; }
+            .guide-card { break-inside: avoid; border-color: #999999; }
         }
-        @media (max-width: 600px) {
-            .guide-topbar { padding: 18px; }
-            .guide-topbar h1 { font-size: 20px; }
-            .guide-card { padding: 16px; }
+        @media (max-width: 640px) {
+            body { padding: 12px 8px 36px; }
+            .guide-shell { padding: 20px 16px 28px; }
+            .guide-topbar h1 { font-size: 21px; }
+            .guide-card { padding: 14px; }
         }
     </style>
 </head>
