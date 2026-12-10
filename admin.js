@@ -914,6 +914,155 @@ function renderSets() {
 // INSPECT SPLIT QUESTIONS
 // -----------------------------------------------------
 
+let currentInspectedSetMeta = null;
+
+function buildInspectorQuestionCardHtml(q, idx, setId) {
+    const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    const qNum = esc(q.number || q.id || (idx + 1));
+    const setIdSafe = esc(setId);
+    const qText = q.question || q.text || "";
+    const optA = esc(q.options?.A || "");
+    const optB = esc(q.options?.B || "");
+    const optC = esc(q.options?.C || "");
+    const optD = esc(q.options?.D || "");
+    const correct = String(q.correctAnswer || q.answer || "A").trim().toUpperCase();
+    const exp = esc(q.explanation || "No solution explanation provided.");
+    const sectionSafe = esc(q.section || "Paper 1");
+    const isSelected = selectedQuestionNumbers.has(Number(q.number || q.id || (idx + 1)));
+
+    const labelA = esc(q.optionLabels?.A || "A");
+    const labelB = esc(q.optionLabels?.B || "B");
+    const labelC = esc(q.optionLabels?.C || "C");
+    const labelD = esc(q.optionLabels?.D || "D");
+
+    return `
+        <div class="question-card ${isSelected ? 'is-selected' : ''}" data-qnum="${qNum}" data-original-qnum="${qNum}" data-setid="${setIdSafe}" draggable="true">
+            <div class="q-header">
+                <div class="q-header-left">
+                    <div class="q-drag-handle" title="Hold and drag to reorder questions" aria-label="Hold and drag to reorder">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="9" cy="5" r="2"></circle>
+                            <circle cx="15" cy="5" r="2"></circle>
+                            <circle cx="9" cy="12" r="2"></circle>
+                            <circle cx="15" cy="12" r="2"></circle>
+                            <circle cx="9" cy="19" r="2"></circle>
+                            <circle cx="15" cy="19" r="2"></circle>
+                        </svg>
+                    </div>
+                    <div class="q-select-indicator" title="Click to select for bulk deletion">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="q-badge" title="Question ${qNum}">
+                        <span class="q-badge-prefix">Question </span><span class="q-badge-num">${qNum}</span>
+                    </span>
+                </div>
+                <span class="q-section-tag"><span class="q-section-full">Single Split Question • </span>${sectionSafe}</span>
+            </div>
+            <div class="q-title">${typeof window.renderNeatQuestion === "function" ? window.renderNeatQuestion(qText, q.options || { A: q.options?.A || "", B: q.options?.B || "", C: q.options?.C || "", D: q.options?.D || "" }) : esc(qText)}</div>
+            <div class="options-grid">
+                <div class="option-box ${correct === 'A' ? 'is-correct' : ''}">
+                    <span class="opt-circle">${labelA}</span>
+                    <span class="opt-text">${optA}</span>
+                    ${correct === 'A' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
+                </div>
+                <div class="option-box ${correct === 'B' ? 'is-correct' : ''}">
+                    <span class="opt-circle">${labelB}</span>
+                    <span class="opt-text">${optB}</span>
+                    ${correct === 'B' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
+                </div>
+                <div class="option-box ${correct === 'C' ? 'is-correct' : ''}">
+                    <span class="opt-circle">${labelC}</span>
+                    <span class="opt-text">${optC}</span>
+                    ${correct === 'C' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
+                </div>
+                <div class="option-box ${correct === 'D' ? 'is-correct' : ''}">
+                    <span class="opt-circle">${labelD}</span>
+                    <span class="opt-text">${optD}</span>
+                    ${correct === 'D' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
+                </div>
+            </div>
+            <div class="q-explanation">
+                <strong>💡 Solution Explanation:</strong>
+                ${window.renderNeatExplanation && q.explanation ? window.renderNeatExplanation(q.explanation) : exp}
+            </div>
+            <div class="q-footer">
+                <button type="button" class="btn-edit-single-q" data-setid="${setIdSafe}" data-qnum="${qNum}" title="Edit Question ${qNum}" aria-label="Edit Question ${qNum}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </button>
+                <button type="button" class="bin-btn btn-delete-single-q" data-setid="${setIdSafe}" data-qnum="${qNum}" title="Delete Question ${qNum}" aria-label="Delete Question ${qNum}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        <line x1="10" y1="11" x2="10" y2="17"></line>
+                        <line x1="14" y1="11" x2="14" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function updateInspectorMetaInPlace(count) {
+    const setMeta = currentInspectedSetMeta || {};
+    const fName = setMeta.file_name || setMeta.fileName || "mock01.json";
+    const badge = (setMeta.file_type || setMeta.fileType || "JSON").toUpperCase();
+    if (pageSubtitle) {
+        pageSubtitle.textContent = `File: ${fName} • ${count} single split questions. (Click to select for bulk delete, or hold & drag to reorder)`;
+    }
+    if (inspectorMetaBadge) {
+        inspectorMetaBadge.textContent = `${badge} • Duration: ${setMeta.duration || 180} Mins • Total ${count} Questions`;
+    }
+    if (currentInspectedSetId) {
+        const setEntry = activeSets.find(s => String(s.id).toUpperCase() === String(currentInspectedSetId).toUpperCase());
+        if (setEntry) {
+            setEntry.questions_count = count;
+            setEntry.questionsCount = count;
+        }
+    }
+}
+
+function reindexInspectorCardsInPlace() {
+    currentInspectedQuestions.forEach((q, idx) => {
+        q.id = idx + 1;
+        q.number = idx + 1;
+    });
+    if (!inspectorQuestionsContainer) return;
+    const cards = inspectorQuestionsContainer.querySelectorAll(".question-card");
+    cards.forEach((card, idx) => {
+        const newNum = String(idx + 1);
+        card.setAttribute("data-qnum", newNum);
+        card.setAttribute("data-original-qnum", newNum);
+        const badge = card.querySelector(".q-badge");
+        if (badge) badge.setAttribute("title", `Question ${newNum}`);
+        const badgeNum = card.querySelector(".q-badge-num");
+        if (badgeNum) badgeNum.textContent = newNum;
+        const editBtn = card.querySelector(".btn-edit-single-q");
+        if (editBtn) {
+            editBtn.setAttribute("data-qnum", newNum);
+            editBtn.setAttribute("title", `Edit Question ${newNum}`);
+            editBtn.setAttribute("aria-label", `Edit Question ${newNum}`);
+        }
+        const delBtn = card.querySelector(".btn-delete-single-q");
+        if (delBtn) {
+            delBtn.setAttribute("data-qnum", newNum);
+            delBtn.setAttribute("title", `Delete Question ${newNum}`);
+            delBtn.setAttribute("aria-label", `Delete Question ${newNum}`);
+        }
+    });
+}
+
 async function inspectSet(setId, options = {}) {
     try {
         currentInspectedSetId = setId;
@@ -966,116 +1115,18 @@ async function inspectSet(setId, options = {}) {
 
         if (!set) return;
 
+        currentInspectedSetMeta = set;
         const qList = set.questions || [];
         currentInspectedQuestions = qList;
-        const fName = set.file_name || set.fileName || "mock01.json";
-        const badge = (set.file_type || set.fileType || "JSON").toUpperCase();
 
         if (pageTitle) pageTitle.textContent = set.title;
-        if (pageSubtitle) pageSubtitle.textContent = `File: ${fName} • ${qList.length} single split questions. (Click to select for bulk delete, or hold & drag to reorder)`;
-        if (inspectorMetaBadge) inspectorMetaBadge.textContent = `${badge} • Duration: ${set.duration || 180} Mins • Total ${qList.length} Questions`;
+        updateInspectorMetaInPlace(qList.length);
 
         if (inspectorQuestionsContainer) {
             if (qList.length === 0) {
                 inspectorQuestionsContainer.innerHTML = '<div style="padding: 30px; text-align: center; color: var(--muted);">No split questions found in this set.</div>';
             } else {
-                inspectorQuestionsContainer.innerHTML = qList.map((q, idx) => {
-                    const esc = (v) => String(v ?? "")
-                        .replace(/&/g, "&amp;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;")
-                        .replace(/"/g, "&quot;")
-                        .replace(/'/g, "&#039;");
-
-                    const qNum = esc(q.number || q.id || (idx + 1));
-                    const setIdSafe = esc(set.id);
-                    const qText = q.question || q.text || "";
-                    const optA = esc(q.options?.A || "");
-                    const optB = esc(q.options?.B || "");
-                    const optC = esc(q.options?.C || "");
-                    const optD = esc(q.options?.D || "");
-                    const correct = String(q.correctAnswer || q.answer || "A").trim().toUpperCase();
-                    const exp = esc(q.explanation || "No solution explanation provided.");
-                    const sectionSafe = esc(q.section || "Paper 1");
-                    const isSelected = selectedQuestionNumbers.has(Number(q.number || q.id || (idx + 1)));
-
-                    const labelA = esc(q.optionLabels?.A || "A");
-                    const labelB = esc(q.optionLabels?.B || "B");
-                    const labelC = esc(q.optionLabels?.C || "C");
-                    const labelD = esc(q.optionLabels?.D || "D");
-
-                    return `
-                        <div class="question-card ${isSelected ? 'is-selected' : ''}" data-qnum="${qNum}" data-original-qnum="${qNum}" data-setid="${setIdSafe}" draggable="true">
-                            <div class="q-header">
-                                <div class="q-header-left">
-                                    <div class="q-drag-handle" title="Hold and drag to reorder questions" aria-label="Hold and drag to reorder">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                            <circle cx="9" cy="5" r="2"></circle>
-                                            <circle cx="15" cy="5" r="2"></circle>
-                                            <circle cx="9" cy="12" r="2"></circle>
-                                            <circle cx="15" cy="12" r="2"></circle>
-                                            <circle cx="9" cy="19" r="2"></circle>
-                                            <circle cx="15" cy="19" r="2"></circle>
-                                        </svg>
-                                    </div>
-                                    <div class="q-select-indicator" title="Click to select for bulk deletion">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                    </div>
-                                    <span class="q-badge" title="Question ${qNum}">
-                                        <span class="q-badge-prefix">Question </span><span class="q-badge-num">${qNum}</span>
-                                    </span>
-                                </div>
-                                <span class="q-section-tag"><span class="q-section-full">Single Split Question • </span>${sectionSafe}</span>
-                            </div>
-                            <div class="q-title">${typeof window.renderNeatQuestion === "function" ? window.renderNeatQuestion(qText, q.options || { A: q.options?.A || "", B: q.options?.B || "", C: q.options?.C || "", D: q.options?.D || "" }) : esc(qText)}</div>
-                            <div class="options-grid">
-                                <div class="option-box ${correct === 'A' ? 'is-correct' : ''}">
-                                    <span class="opt-circle">${labelA}</span>
-                                    <span class="opt-text">${optA}</span>
-                                    ${correct === 'A' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
-                                </div>
-                                <div class="option-box ${correct === 'B' ? 'is-correct' : ''}">
-                                    <span class="opt-circle">${labelB}</span>
-                                    <span class="opt-text">${optB}</span>
-                                    ${correct === 'B' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
-                                </div>
-                                <div class="option-box ${correct === 'C' ? 'is-correct' : ''}">
-                                    <span class="opt-circle">${labelC}</span>
-                                    <span class="opt-text">${optC}</span>
-                                    ${correct === 'C' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
-                                </div>
-                                <div class="option-box ${correct === 'D' ? 'is-correct' : ''}">
-                                    <span class="opt-circle">${labelD}</span>
-                                    <span class="opt-text">${optD}</span>
-                                    ${correct === 'D' ? '<strong class="correct-badge-tag">(Correct Answer ✓)</strong>' : ''}
-                                </div>
-                            </div>
-                            <div class="q-explanation">
-                                <strong>💡 Solution Explanation:</strong>
-                                ${window.renderNeatExplanation && q.explanation ? window.renderNeatExplanation(q.explanation) : exp}
-                            </div>
-                            <div class="q-footer">
-                                <button type="button" class="btn-edit-single-q" data-setid="${setIdSafe}" data-qnum="${qNum}" title="Edit Question ${qNum}" aria-label="Edit Question ${qNum}">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                    </svg>
-                                </button>
-                                <button type="button" class="bin-btn btn-delete-single-q" data-setid="${setIdSafe}" data-qnum="${qNum}" title="Delete Question ${qNum}" aria-label="Delete Question ${qNum}">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M3 6h18"></path>
-                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
+                inspectorQuestionsContainer.innerHTML = qList.map((q, idx) => buildInspectorQuestionCardHtml(q, idx, set.id)).join("");
             }
         }
 
@@ -1240,12 +1291,46 @@ async function deleteSelectedQuestions() {
         return minIdx;
     }, currentInspectedQuestions.length);
 
+    const deleteSet = new Set(Array.from(selectedQuestionNumbers).map(n => Number(n)));
+    const deletedNums = Array.from(deleteSet);
+
+    // Optimistic in-place DOM removal for instant feedback
+    currentInspectedQuestions = currentInspectedQuestions.filter((q, idx) => {
+        const currentNum = Number(q.number !== undefined ? q.number : (q.id !== undefined ? q.id : idx + 1));
+        return !deleteSet.has(currentNum) && !deleteSet.has(idx + 1);
+    });
+    if (inspectorQuestionsContainer) {
+        const cards = inspectorQuestionsContainer.querySelectorAll(".question-card");
+        cards.forEach((card, idx) => {
+            const cNum = Number(card.getAttribute("data-qnum") || (idx + 1));
+            if (deleteSet.has(cNum) || deleteSet.has(idx + 1)) {
+                card.remove();
+            }
+        });
+        if (currentInspectedQuestions.length === 0) {
+            inspectorQuestionsContainer.innerHTML = '<div style="padding: 30px; text-align: center; color: var(--muted);">No split questions found in this set.</div>';
+        } else {
+            reindexInspectorCardsInPlace();
+        }
+    }
+    selectedQuestionNumbers.clear();
+    updateBulkActionBar();
+    updateInspectorMetaInPlace(currentInspectedQuestions.length);
+
+    if (inspectorQuestionsContainer && currentInspectedQuestions.length > 0) {
+        const remainingCards = inspectorQuestionsContainer.querySelectorAll(".question-card");
+        if (remainingCards.length) {
+            const targetIdx = Math.max(0, Math.min(Number.isFinite(minDeletedIdx) ? minDeletedIdx : 0, remainingCards.length - 1));
+            remainingCards[targetIdx].scrollIntoView({ behavior: "auto", block: "center" });
+        }
+    }
+
     try {
         const res = await fetch(`/api/admin/sets/${encodeURIComponent(currentInspectedSetId)}/questions/bulk-delete`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
-            body: JSON.stringify({ questionNumbers: Array.from(selectedQuestionNumbers) })
+            body: JSON.stringify({ questionNumbers: deletedNums })
         });
 
         const data = await res.json();
@@ -1253,16 +1338,11 @@ async function deleteSelectedQuestions() {
             throw new Error(data.message || "Failed to bulk delete questions.");
         }
 
-        selectedQuestionNumbers.clear();
-        updateBulkActionBar();
-
-        await inspectSet(currentInspectedSetId, {
-            skipSkeleton: true,
-            focusIndex: Number.isFinite(minDeletedIdx) ? minDeletedIdx : 0
-        });
-        await fetchSets();
+        showReorderToast(`Deleted ${deletedNums.length} question${deletedNums.length > 1 ? "s" : ""} ✓`);
+        fetchSets().catch(() => {});
     } catch (err) {
         alert("Bulk delete failed: " + err.message);
+        await inspectSet(currentInspectedSetId, { skipSkeleton: true, focusIndex: Number.isFinite(minDeletedIdx) ? minDeletedIdx : 0 });
     } finally {
         if (bulkDeleteBinButton) {
             bulkDeleteBinButton.disabled = false;
@@ -1685,6 +1765,34 @@ async function deleteSingleQuestion(setId, qNum) {
         return Number(num) === Number(qNum) || idx + 1 === Number(qNum);
     });
 
+    // Optimistic in-place DOM removal for instant feedback
+    const targetNum = Number(qNum);
+    currentInspectedQuestions = currentInspectedQuestions.filter((q, idx) => {
+        const currentNum = Number(q.number !== undefined ? q.number : (q.id !== undefined ? q.id : idx + 1));
+        return currentNum !== targetNum && (idx + 1) !== targetNum;
+    });
+    if (inspectorQuestionsContainer) {
+        const card = inspectorQuestionsContainer.querySelector(`.question-card[data-qnum="${targetNum}"]`)
+            || (deletedIdx >= 0 ? inspectorQuestionsContainer.querySelectorAll(".question-card")[deletedIdx] : null);
+        if (card) card.remove();
+        if (currentInspectedQuestions.length === 0) {
+            inspectorQuestionsContainer.innerHTML = '<div style="padding: 30px; text-align: center; color: var(--muted);">No split questions found in this set.</div>';
+        } else {
+            reindexInspectorCardsInPlace();
+        }
+    }
+    selectedQuestionNumbers.delete(targetNum);
+    updateBulkActionBar();
+    updateInspectorMetaInPlace(currentInspectedQuestions.length);
+
+    if (inspectorQuestionsContainer && currentInspectedQuestions.length > 0) {
+        const remainingCards = inspectorQuestionsContainer.querySelectorAll(".question-card");
+        if (remainingCards.length) {
+            const targetIdx = Math.max(0, Math.min(deletedIdx >= 0 ? deletedIdx : 0, remainingCards.length - 1));
+            remainingCards[targetIdx].scrollIntoView({ behavior: "auto", block: "center" });
+        }
+    }
+
     try {
         const res = await fetch(`/api/admin/sets/${encodeURIComponent(setId)}/questions/${qNum}`, {
             method: "DELETE",
@@ -1696,13 +1804,11 @@ async function deleteSingleQuestion(setId, qNum) {
             throw new Error(data.message || "Failed to delete question.");
         }
 
-        await inspectSet(setId, {
-            skipSkeleton: true,
-            focusIndex: deletedIdx >= 0 ? deletedIdx : 0
-        });
-        await fetchSets();
+        showReorderToast(`Question ${targetNum} deleted ✓`);
+        fetchSets().catch(() => {});
     } catch (err) {
         alert("Failed to delete question: " + err.message);
+        await inspectSet(setId, { skipSkeleton: true, focusIndex: deletedIdx >= 0 ? deletedIdx : 0 });
     }
 }
 
@@ -2048,11 +2154,29 @@ async function handleSaveQuestion() {
         }
 
         closeEditQuestionModal();
-        await inspectSet(setId, {
-            skipSkeleton: true,
-            focusQNum: qNum,
-            focusIndex: qIndex >= 0 ? qIndex : undefined
-        });
+
+        let replacedInPlace = false;
+        if (inspectorQuestionsContainer && data.question) {
+            const existingCard = inspectorQuestionsContainer.querySelector(`.question-card[data-qnum="${qNum}"]`)
+                || (qIndex !== -1 ? inspectorQuestionsContainer.querySelectorAll(".question-card")[qIndex] : null);
+            if (existingCard) {
+                const wrapper = document.createElement("div");
+                wrapper.innerHTML = buildInspectorQuestionCardHtml(data.question, qIndex >= 0 ? qIndex : 0, setId).trim();
+                const newCard = wrapper.firstElementChild;
+                if (newCard) {
+                    existingCard.replaceWith(newCard);
+                    newCard.scrollIntoView({ behavior: "auto", block: "center" });
+                    replacedInPlace = true;
+                }
+            }
+        }
+        if (!replacedInPlace) {
+            await inspectSet(setId, {
+                skipSkeleton: true,
+                focusQNum: qNum,
+                focusIndex: qIndex >= 0 ? qIndex : undefined
+            });
+        }
         showReorderToast(`Question ${qNum} updated successfully ✓`);
     } catch (err) {
         alert("Failed to save question: " + err.message);

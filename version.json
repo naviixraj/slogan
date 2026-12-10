@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-7",
+  "version": "2026.12.10-8",
   "title": "New Update Available",
-  "message": "Updated Edit Details button style to remove green highlight and pop up on hover/focus."
+  "message": "Made editing and deleting questions in Admin Inspector instant with in-place DOM updates."
 }
