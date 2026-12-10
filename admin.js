@@ -3548,6 +3548,14 @@ function initAdminMobileTabs() {
         });
     }
 
+    const desktopTopAvatarBtnInit = document.getElementById("desktopTopAvatarBtn");
+    if (desktopTopAvatarBtnInit && !desktopTopAvatarBtnInit.dataset.bound) {
+        desktopTopAvatarBtnInit.dataset.bound = "1";
+        desktopTopAvatarBtnInit.addEventListener("click", () => {
+            if (desktopProfileNavBtn) desktopProfileNavBtn.click();
+        });
+    }
+
     const adminNoteTabAddBtn = document.getElementById("adminNoteTabAddBtn");
     const adminNoteTabListBtn = document.getElementById("adminNoteTabListBtn");
     const adminAddNotePanel = document.getElementById("adminAddNotePanel");
