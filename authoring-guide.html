@@ -221,15 +221,40 @@
         </header>
 
         <main class="guide-grid">
+            <!-- PATTERN 1 -->
             <section class="guide-card">
                 <div class="guide-card-head">
                     <div class="guide-card-title">
                         <span class="guide-num">1</span>
-                        <h2>Standard MCQ &amp; Tamil Explanation Labels</h2>
+                        <h2>Standard MCQ (English &amp; Tamil)</h2>
+                    </div>
+                    <span class="guide-tag">Core Format</span>
+                </div>
+                <p class="guide-desc">Supports numbered headers (<code>Question 1.</code>, <code>Q1.</code>, <code>1.</code>, <code>வினா 1:</code>) and options in <code>(A)–(D)</code>, <code>(1)–(4)</code>, or Tamil <code>(அ)–(ஈ)</code>.</p>
+                <pre class="guide-sample">Q1. Which Article of the Indian Constitution deals with Right to Equality?
+(A) Article 14
+(B) Article 19
+(C) Article 21
+(D) Article 32
+
+Correct Answer: A
+Explanation: Article 14 guarantees equality before the law and equal protection of the laws.</pre>
+                <ul class="guide-notes">
+                    <li><strong>Answer Headers:</strong> <code>Correct Answer:</code>, <code>Answer:</code>, <code>Faculty Answer:</code>, <code>சரியான விடை:</code>, <code>விடை:</code>, <code>பதில்:</code>.</li>
+                    <li><strong>Explanation Headers:</strong> <code>Explanation:</code>, <code>Short Explanation:</code>, <code>Solution:</code>, <code>சுருக்கமான விளக்கம்:</code>, <code>விரிவான விளக்கம்:</code>, <code>குறுகிய விளக்கம்:</code>, <code>விளக்கம்:</code>.</li>
+                </ul>
+            </section>
+
+            <!-- PATTERN 2 -->
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">2</span>
+                        <h2>Multi-Statement &amp; Ordering Lists ((A)–(F))</h2>
                     </div>
                     <span class="guide-tag is-new">Updated</span>
                 </div>
-                <p class="guide-desc">Supports numbered questions (<code>Question 1.</code> / <code>Q1.</code> / <code>1.</code>), options in <code>(1)–(4)</code>, <code>(A)–(D)</code>, or <code>(அ)–(ஈ)</code>, and both brief and detailed Tamil explanation labels.</p>
+                <p class="guide-desc">Statements labeled <code>(A)</code> through <code>(F)</code> are formatted as distinct statement cards above the closing prompt and answer choices <code>(1)–(4)</code>.</p>
                 <pre class="guide-sample">Question 62.
 சீவகசிந்தாமணியின் இலம்பகங்களை முறைப்படுத்துக:
 (A) கோவிந்தையார் இலம்பகம்
@@ -246,17 +271,13 @@
 
 சரியான விடை: (3) (C), (A), (B), (E), (D)
 சுருக்கமான விளக்கம்: சீவகசிந்தாமணி இலம்பக வரிசை: நாமகள் (1) -&gt; கோவிந்தையார் (2) -&gt; காந்தருவதத்தையார் (3) -&gt; குணமாலையார் (4) -&gt; பதுமையார் (5).</pre>
-                <ul class="guide-notes">
-                    <li>Statements from <code>(A)</code> up to <code>(F)</code> are formatted as individual statement cards automatically.</li>
-                    <li>Recognized answer headers: <code>Correct Answer:</code>, <code>Answer:</code>, <code>சரியான விடை:</code>, <code>விடை:</code>, <code>பதில்:</code>.</li>
-                    <li>Recognized explanation headers: <code>Explanation:</code>, <code>Short Explanation:</code>, <code>சுருக்கமான விளக்கம்:</code>, <code>விரிவான விளக்கம்:</code>, <code>குறுகிய விளக்கம்:</code>, <code>விளக்கம்:</code>.</li>
-                </ul>
             </section>
 
+            <!-- PATTERN 3 -->
             <section class="guide-card">
                 <div class="guide-card-head">
                     <div class="guide-card-title">
-                        <span class="guide-num">2</span>
+                        <span class="guide-num">3</span>
                         <h2>Assertion–Reason (Standard &amp; Reason-First)</h2>
                     </div>
                     <span class="guide-tag is-new">New Pattern</span>
@@ -275,40 +296,121 @@
 சரியான விடை: (4) (உ) தவறு, (கா) சரி
 சுருக்கமான விளக்கம்: தேம்பாவணியின் தலைவன் இயேசுவின் வளர்ப்புத் தந்தையாகிய வளன் (சூசையப்பர்) ஆவார் (உறுதிக்கூற்று தவறு). காப்பிய அமைப்பியல் எண்கள் சரி (காரணம் சரி).</pre>
                 <ul class="guide-notes">
-                    <li>Supported labels: <code>Assertion (A):</code>, <code>Reason (R):</code>, <code>உறுதிக்கூற்று (உ):</code>, <code>கூற்று (A):</code>, <code>காரணம் (கா):</code>.</li>
-                    <li>Supported closing prompts: <code>கீழே கொடுக்கப்பட்டுள்ள...</code> and <code>கீழே தரப்பெற்றுள்ள...</code>.</li>
+                    <li><strong>Supported Labels:</strong> <code>Assertion (A):</code>, <code>Reason (R):</code>, <code>உறுதிக்கூற்று (உ):</code>, <code>கூற்று (A):</code>, <code>காரணம் (கா):</code>.</li>
+                    <li><strong>Supported Closing Prompts:</strong> <code>கீழே கொடுக்கப்பட்டுள்ள...</code> and <code>கீழே தரப்பெற்றுள்ள...</code>.</li>
                 </ul>
             </section>
 
-            <section class="guide-card">
-                <div class="guide-card-head">
-                    <div class="guide-card-title">
-                        <span class="guide-num">3</span>
-                        <h2>Match-the-Following &amp; Data Interpretation Tables</h2>
-                    </div>
-                    <span class="guide-tag">Structured</span>
-                </div>
-                <p class="guide-desc">Word (<code>.docx</code>) tables and structured <code>List I</code> / <code>List II</code> (<code>பட்டியல் I</code> / <code>பட்டியல் II</code>) blocks render as responsive tables with horizontal swipe/scroll on mobile and desktop.</p>
-                <pre class="guide-sample">Match List I with List II:
-List I                  List II
-(a) Item One            (i) Match A
-(b) Item Two            (ii) Match B
-(c) Item Three          (iii) Match C
-(d) Item Four           (iv) Match D</pre>
-            </section>
-
+            <!-- PATTERN 4 -->
             <section class="guide-card">
                 <div class="guide-card-head">
                     <div class="guide-card-title">
                         <span class="guide-num">4</span>
-                        <h2>Comprehension Passages &amp; Upload Tips</h2>
+                        <h2>Two-Statement Evaluation (Statement I &amp; II)</h2>
+                    </div>
+                    <span class="guide-tag">UGC NET Pattern</span>
+                </div>
+                <p class="guide-desc">Use <code>Statement I:</code> / <code>Statement II:</code> (or <code>Statement 1:</code> / <code>Statement 2:</code>, Tamil <code>கூற்று 1:</code> / <code>கூற்று 2:</code>) to render highlighted statement cards.</p>
+                <pre class="guide-sample">Q12. Given below are two statements:
+Statement I: Formative evaluation is conducted during the teaching-learning process.
+Statement II: Summative evaluation is conducted at the end of a course to assign grades.
+
+In light of the above statements, choose the most appropriate answer from the options given below:
+(A) Both Statement I and Statement II are correct
+(B) Both Statement I and Statement II are incorrect
+(C) Statement I is correct but Statement II is incorrect
+(D) Statement I is incorrect but Statement II is correct
+
+Answer: A
+Explanation: Formative assessment monitors ongoing learning, whereas summative assessment evaluates final outcomes.</pre>
+            </section>
+
+            <!-- PATTERN 5 -->
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">5</span>
+                        <h2>Match-the-Following (List I &amp; List II)</h2>
+                    </div>
+                    <span class="guide-tag">Structured</span>
+                </div>
+                <p class="guide-desc">Supports Word tables or plain-text <code>List I</code> / <code>List II</code> (<code>பட்டியல் I</code> / <code>பட்டியல் II</code>) blocks with <code>(a)–(d)</code> and <code>(i)–(iv)</code> items.</p>
+                <pre class="guide-sample">Q18. Match List I with List II:
+List I                  List II
+(a) Rigveda             (i) Musical chants
+(b) Samaveda            (ii) Hymns and prayers
+(c) Yajurveda           (iii) Magical formulas
+(d) Atharvaveda         (iv) Sacrificial rituals
+
+Choose the correct answer from the options given below:
+(A) (a)-(ii), (b)-(i), (c)-(iv), (d)-(iii)
+(B) (a)-(i), (b)-(ii), (c)-(iii), (d)-(iv)
+(C) (a)-(iv), (b)-(iii), (c)-(ii), (d)-(i)
+(D) (a)-(iii), (b)-(iv), (c)-(i), (d)-(ii)
+
+Correct Answer: A</pre>
+            </section>
+
+            <!-- PATTERN 6 -->
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">6</span>
+                        <h2>Data Interpretation &amp; Scrollable Tables</h2>
+                    </div>
+                    <span class="guide-tag is-new">Scrollable UI</span>
+                </div>
+                <p class="guide-desc">Native Word (<code>.docx</code>) tables are preserved as clean HTML tables wrapped inside a horizontally scrollable container so wide multi-column DI tables swipe smoothly on mobile and desktop.</p>
+                <pre class="guide-sample">Directions (Questions 21-25): Study the following table carefully and answer the questions below.
+
+[Insert Word .docx Table Here — Year | Dept A | Dept B | Dept C | Dept D | Total]
+
+Q21. What is the percentage increase in Dept B from 2022 to 2024?
+(A) 15%
+(B) 20%
+(C) 25%
+(D) 30%
+
+Answer: C</pre>
+            </section>
+
+            <!-- PATTERN 7 -->
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">7</span>
+                        <h2>Comprehension Passages &amp; Faculty Answer Keys</h2>
+                    </div>
+                    <span class="guide-tag">Passage Group</span>
+                </div>
+                <p class="guide-desc">Attach a shared reading passage to a range of questions automatically using <code>Directions (Questions 1-5):</code> or <code>Passage (Q1-Q5):</code>. You can place answers inline or in a <code>SECTION B - ANSWER KEY</code> block at the end.</p>
+                <pre class="guide-sample">Directions: Read the following passage and answer Questions 26 to 30.
+[Your English or Tamil comprehension passage paragraph(s) here...]
+
+Q26. According to the passage, what is the primary theme?
+(A) Theme 1
+(B) Theme 2
+(C) Theme 3
+(D) Theme 4
+
+SECTION B - ANSWER KEY
+26. A | Explanation: Stated in the opening paragraph.</pre>
+            </section>
+
+            <!-- PATTERN 8 -->
+            <section class="guide-card">
+                <div class="guide-card-head">
+                    <div class="guide-card-title">
+                        <span class="guide-num">8</span>
+                        <h2>Excel / CSV Standard &amp; Upload Workflow</h2>
                     </div>
                     <span class="guide-tag">Workflow</span>
                 </div>
+                <p class="guide-desc">For spreadsheet uploads (<code>.xlsx</code> / <code>.csv</code>), use the 7-column header format below:</p>
+                <pre class="guide-sample">Question | Option A | Option B | Option C | Option D | Answer | Explanation</pre>
                 <ul class="guide-notes">
-                    <li><strong>Passages:</strong> Prefix a reading passage with <code>Passage (Q1-Q5):</code> or <code>Directions (Questions 1-5):</code> to attach it automatically to those questions.</li>
-                    <li><strong>Supported Files:</strong> <code>.docx</code>, <code>.pdf</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.json</code>, and <code>.txt</code>. Files above 3 MB are uploaded automatically in chunks.</li>
-                    <li><strong>Testing Before Release:</strong> Upload under <em>Testing</em> mode first, verify rendering in the Inspector or with a <strong>Check</strong> account, then use <em>Publish Live</em> to choose Immediate or Scheduled Release.</li>
+                    <li><strong>Supported File Types:</strong> <code>.docx</code>, <code>.pdf</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.json</code>, and <code>.txt</code>. Files over 3 MB are uploaded in chunks automatically.</li>
+                    <li><strong>Testing &amp; Check Account QA:</strong> Upload in <em>Testing</em> mode first, inspect or take a trial test using your <strong>Admin</strong> or <strong>Check</strong> account, then click <em>Publish Live</em> for Immediate or Scheduled release.</li>
                 </ul>
             </section>
         </main>
