@@ -150,9 +150,11 @@ function renderTests() {
     const term = searchInput.value.trim().toLowerCase();
     const filter = currentHomeFilter || "all";
 
+    const isTestPlayable = (t) => Boolean(t && (t.status === "available" || t.status === "testing"));
+
     // Dynamic stats for Hero Card & Chips
-    const activeTotal = mockTests.filter(t => t.status === "available").length;
-    const upcomingTotal = mockTests.filter(t => t.status !== "available").length;
+    const activeTotal = mockTests.filter(isTestPlayable).length;
+    const upcomingTotal = mockTests.filter(t => !isTestPlayable(t)).length;
     const allTotal = mockTests.length;
 
     const heroActive = document.getElementById("heroActiveCount");
@@ -185,19 +187,19 @@ function renderTests() {
 
         const matchesFilter =
             filter === "all" ||
-            (filter === "coming" && test.status !== "available") ||
-            (filter === "available" && test.status === "available");
+            (filter === "coming" && !isTestPlayable(test)) ||
+            (filter === "available" && isTestPlayable(test));
 
         return matchesSearch && matchesFilter;
     });
 
     // Sort examinations:
-    // 1. Currently AVAILABLE questions/tests ALWAYS show on the TOP
+    // 1. Currently AVAILABLE / TESTING questions/tests ALWAYS show on the TOP
     // 2. Database question sets uploaded by admin show before static mock tests
     // 3. Within each group, clean sequential order (SET01, SET02... / MOCK01, MOCK02...)
     matches.sort((a, b) => {
-        const isAvailA = a.status === "available" ? 1 : 0;
-        const isAvailB = b.status === "available" ? 1 : 0;
+        const isAvailA = isTestPlayable(a) ? 1 : 0;
+        const isAvailB = isTestPlayable(b) ? 1 : 0;
         if (isAvailA !== isAvailB) {
             return isAvailB - isAvailA;
         }
@@ -217,8 +219,8 @@ function renderTests() {
         resultCount.textContent = `Showing ${matches.length} of ${mockTests.length} examinations`;
     }
 
-    const availableList = matches.filter(t => t.status === "available");
-    const upcomingList = matches.filter(t => t.status !== "available");
+    const availableList = matches.filter(isTestPlayable);
+    const upcomingList = matches.filter(t => !isTestPlayable(t));
 
     if (availableCountBadge) {
         availableCountBadge.textContent = `${availableList.length} ${availableList.length === 1 ? "EXAM" : "EXAMS"}`;
@@ -283,7 +285,7 @@ function renderTests() {
         statusPill.className = "avail-status-pill";
         const dot = document.createElement("span");
         dot.className = "avail-status-dot";
-        statusPill.append(dot, document.createTextNode("AVAILABLE"));
+        statusPill.append(dot, document.createTextNode(test.status === "testing" ? "TESTING" : "AVAILABLE"));
 
         top.append(codePill, statusPill);
 

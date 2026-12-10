@@ -3909,7 +3909,7 @@ function canBypassExamRestrictions(candidate) {
     const role = String(candidate.role || "").trim().toLowerCase();
     const uid = String(candidate.userId || candidate.user_id || "").trim().toLowerCase();
     const email = String(candidate.email || "").trim().toLowerCase();
-    return role === "admin" || uid === "check" || email === "trail@gmail.com";
+    return role === "admin" || role === "master admin" || uid === "check" || email === "trail@gmail.com";
 }
 
 function isCandidateEligibleForSubject(studentCombo, testSubject) {
@@ -3973,10 +3973,8 @@ app.get("/api/student/tests", async (req, res) => {
             .map(resolveScheduledSetStatus);
         const candidate = req.session.candidate;
 
-        // Admins and check account see all tests
-        const isCheckAccount = String(candidate.userId || candidate.user_id || "").trim().toLowerCase() === "check" ||
-            String(candidate.email || "").trim().toLowerCase() === "trail@gmail.com";
-        if (candidate.role === "Admin" || isCheckAccount) {
+        // Admins and check account see all tests (including testing phase)
+        if (canBypassExamRestrictions(candidate)) {
             return res.json({ success: true, tests: allTests, studentCombo: "All" });
         }
 

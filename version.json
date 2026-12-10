@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-8",
+  "version": "2026.12.10-9",
   "title": "New Update Available",
-  "message": "Made editing and deleting questions in Admin Inspector instant with in-place DOM updates."
+  "message": "Enabled Check and Admin accounts to start and write exams for Testing Mode question sets."
 }
