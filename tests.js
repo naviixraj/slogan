@@ -1794,7 +1794,7 @@ if (mobileProfileLogoutBtn) {
 const profileContactUsBtn = document.getElementById("profileContactUsBtn");
 if (profileContactUsBtn) {
     profileContactUsBtn.addEventListener("click", () => {
-        window.location.href = "mailto:contact@slogonacademy.com?subject=SLOGON%20Academy%20Candidate%20Support";
+        window.location.href = "mailto:contactslogonacademy@gmail.com?subject=SLOGON%20Academy%20Candidate%20Support";
     });
 }
 
