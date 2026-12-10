@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-1",
+  "version": "2026.12.10-2",
   "title": "New Update Available",
-  "message": "Added Publish Now or Schedule release modal when publishing Testing Mode question sets."
+  "message": "Updated Testing Mode publish dialog: select Publish Now or Schedule, then click Publish or Cancel."
 }

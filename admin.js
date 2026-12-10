@@ -332,10 +332,8 @@ function setPublishTestingMode(mode) {
     if (schedBtn) schedBtn.classList.toggle("active", activePublishTestingMode === "scheduled");
     if (dtWrap) dtWrap.style.display = activePublishTestingMode === "scheduled" ? "block" : "none";
     if (confirmBtn) {
-        confirmBtn.style.display = activePublishTestingMode === "scheduled" ? "inline-flex" : "none";
-        if (!confirmBtn.disabled) {
-            confirmBtn.textContent = "Publish";
-        }
+        confirmBtn.disabled = activePublishTestingMode === "none";
+        confirmBtn.textContent = "Publish";
     }
 
     if (activePublishTestingMode === "scheduled" && dtInput) {
@@ -356,13 +354,11 @@ function openPublishTestingModal(set) {
     if (dtInput) dtInput.value = "";
     const nowBtn = document.getElementById("publishTestingNowBtn");
     const schedBtn = document.getElementById("publishTestingScheduleBtn");
-    const confirmBtn = document.getElementById("confirmPublishTestingBtn");
     if (nowBtn) {
         nowBtn.disabled = false;
         nowBtn.textContent = "Publish Now";
     }
     if (schedBtn) schedBtn.disabled = false;
-    if (confirmBtn) confirmBtn.disabled = false;
     setPublishTestingMode("none");
     openModal(modal);
 }
@@ -376,8 +372,13 @@ function openPublishTestingModal(set) {
     const schedBtn = document.getElementById("publishTestingScheduleBtn");
     const confirmBtn = document.getElementById("confirmPublishTestingBtn");
 
-    async function submitPublishTesting(mode) {
+    async function submitPublishTesting() {
         if (!activePublishTestingSet) return;
+        if (activePublishTestingMode !== "immediate" && activePublishTestingMode !== "scheduled") {
+            alert("Please choose Publish Now or Schedule.");
+            return;
+        }
+        const mode = activePublishTestingMode;
         const payload = { releaseMode: mode };
         if (mode === "scheduled") {
             const dtInput = document.getElementById("publishTestingReleaseAt");
@@ -392,11 +393,9 @@ function openPublishTestingModal(set) {
 
         if (nowBtn) nowBtn.disabled = true;
         if (schedBtn) schedBtn.disabled = true;
-        if (confirmBtn) confirmBtn.disabled = true;
-        if (mode === "immediate" && nowBtn) {
-            nowBtn.textContent = "Publishing...";
-        } else if (confirmBtn) {
-            confirmBtn.textContent = "Scheduling...";
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = mode === "scheduled" ? "Scheduling..." : "Publishing...";
         }
 
         try {
@@ -415,15 +414,9 @@ function openPublishTestingModal(set) {
         } catch (err) {
             alert(err.message || "Failed to publish.");
         } finally {
-            if (nowBtn) {
-                nowBtn.disabled = false;
-                nowBtn.textContent = "Publish Now";
-            }
+            if (nowBtn) nowBtn.disabled = false;
             if (schedBtn) schedBtn.disabled = false;
-            if (confirmBtn) {
-                confirmBtn.disabled = false;
-                confirmBtn.textContent = "Publish";
-            }
+            setPublishTestingMode(activePublishTestingMode);
         }
     }
 
@@ -432,14 +425,9 @@ function openPublishTestingModal(set) {
     modal.addEventListener("click", (e) => {
         if (e.target === modal) closeModal(modal);
     });
-    if (nowBtn) {
-        nowBtn.addEventListener("click", () => {
-            setPublishTestingMode("immediate");
-            submitPublishTesting("immediate");
-        });
-    }
+    if (nowBtn) nowBtn.addEventListener("click", () => setPublishTestingMode("immediate"));
     if (schedBtn) schedBtn.addEventListener("click", () => setPublishTestingMode("scheduled"));
-    if (confirmBtn) confirmBtn.addEventListener("click", () => submitPublishTesting("scheduled"));
+    if (confirmBtn) confirmBtn.addEventListener("click", submitPublishTesting);
 })();
 
 // -----------------------------------------------------
