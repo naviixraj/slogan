@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-5",
+  "version": "2026.12.10-6",
   "title": "New Update Available",
-  "message": "Refined the Examination Release dialog copy, icons, and confirmation flow."
+  "message": "Preserved question scroll position in Admin Inspector after editing or deleting questions."
 }

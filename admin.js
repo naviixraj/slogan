@@ -914,7 +914,7 @@ function renderSets() {
 // INSPECT SPLIT QUESTIONS
 // -----------------------------------------------------
 
-async function inspectSet(setId) {
+async function inspectSet(setId, options = {}) {
     try {
         currentInspectedSetId = setId;
         clearSelection();
@@ -926,7 +926,7 @@ async function inspectSet(setId) {
 
         if (pageTitle) pageTitle.textContent = (set && set.title) || "Examination Questions";
         if (pageSubtitle) pageSubtitle.textContent = "";
-        if (inspectorQuestionsContainer) {
+        if (inspectorQuestionsContainer && !options.skipSkeleton) {
             inspectorQuestionsContainer.innerHTML = window.SLOGONLoader
                 ? window.SLOGONLoader.skeletons("question", 3)
                 : '<div style="padding: 40px; text-align: center; color: var(--muted); font-size: 13px;">Loading questions...</div>';
@@ -1079,7 +1079,25 @@ async function inspectSet(setId) {
             }
         }
 
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (options && (options.focusQNum !== undefined || options.focusIndex !== undefined) && inspectorQuestionsContainer) {
+            requestAnimationFrame(() => {
+                const cards = inspectorQuestionsContainer.querySelectorAll(".question-card");
+                if (!cards.length) return;
+                let targetCard = null;
+                if (options.focusQNum !== undefined && options.focusQNum !== null) {
+                    targetCard = inspectorQuestionsContainer.querySelector(`.question-card[data-qnum="${options.focusQNum}"]`);
+                }
+                if (!targetCard && typeof options.focusIndex === "number" && !Number.isNaN(options.focusIndex)) {
+                    const clampedIdx = Math.max(0, Math.min(options.focusIndex, cards.length - 1));
+                    targetCard = cards[clampedIdx];
+                }
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: "auto", block: "center" });
+                }
+            });
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
     } catch (err) {
         alert("Could not load questions: " + err.message);
         backToSets();
@@ -1216,6 +1234,12 @@ async function deleteSelectedQuestions() {
         bulkDeleteBinButton.style.opacity = "0.5";
     }
 
+    const minDeletedIdx = currentInspectedQuestions.reduce((minIdx, q, idx) => {
+        const num = Number(q.number !== undefined ? q.number : (q.id !== undefined ? q.id : idx + 1));
+        if (selectedQuestionNumbers.has(num) && idx < minIdx) return idx;
+        return minIdx;
+    }, currentInspectedQuestions.length);
+
     try {
         const res = await fetch(`/api/admin/sets/${encodeURIComponent(currentInspectedSetId)}/questions/bulk-delete`, {
             method: "POST",
@@ -1232,7 +1256,10 @@ async function deleteSelectedQuestions() {
         selectedQuestionNumbers.clear();
         updateBulkActionBar();
 
-        await inspectSet(currentInspectedSetId);
+        await inspectSet(currentInspectedSetId, {
+            skipSkeleton: true,
+            focusIndex: Number.isFinite(minDeletedIdx) ? minDeletedIdx : 0
+        });
         await fetchSets();
     } catch (err) {
         alert("Bulk delete failed: " + err.message);
@@ -1653,6 +1680,11 @@ async function deleteSingleQuestion(setId, qNum) {
         return;
     }
 
+    const deletedIdx = currentInspectedQuestions.findIndex((q, idx) => {
+        const num = q.number !== undefined ? q.number : (q.id !== undefined ? q.id : idx + 1);
+        return Number(num) === Number(qNum) || idx + 1 === Number(qNum);
+    });
+
     try {
         const res = await fetch(`/api/admin/sets/${encodeURIComponent(setId)}/questions/${qNum}`, {
             method: "DELETE",
@@ -1664,7 +1696,10 @@ async function deleteSingleQuestion(setId, qNum) {
             throw new Error(data.message || "Failed to delete question.");
         }
 
-        await inspectSet(setId);
+        await inspectSet(setId, {
+            skipSkeleton: true,
+            focusIndex: deletedIdx >= 0 ? deletedIdx : 0
+        });
         await fetchSets();
     } catch (err) {
         alert("Failed to delete question: " + err.message);
@@ -2013,7 +2048,11 @@ async function handleSaveQuestion() {
         }
 
         closeEditQuestionModal();
-        await inspectSet(setId);
+        await inspectSet(setId, {
+            skipSkeleton: true,
+            focusQNum: qNum,
+            focusIndex: qIndex >= 0 ? qIndex : undefined
+        });
         showReorderToast(`Question ${qNum} updated successfully ✓`);
     } catch (err) {
         alert("Failed to save question: " + err.message);
