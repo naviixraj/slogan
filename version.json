@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.13-2",
+  "version": "2026.12.13-3",
   "title": "New Update Available",
-  "message": "Added தடயவியல் பகுப்பாய்வு as a supported Tamil explanation header."
+  "message": "Fixed dot-lettered option boundary matching for A.-F. statement questions."
 }

@@ -2231,8 +2231,8 @@ function splitOptionsSmart(str) {
     // 2. Lettered options: (A)... (B)... (C)... (D)...
     findSeq(/(?:^|\n|\s)\(([A-D])\)\s+/gi, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => k.toUpperCase());
 
-    // 2a. Dot-lettered options: A. ... B. ... C. ... D. ...
-    findSeq(/(?:^|\n|\s)([A-D])\.\s+/g, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => k.toUpperCase());
+    // 2a. Dot-lettered options: A. ... B. ... C. ... D. ... (must start a line or follow 2+ spaces, never 'and D.')
+    findSeq(/(?:^|\n|\s{2,})([A-D])\.\s+/g, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => k.toUpperCase());
 
     // 2b. Tamil lettered options: (அ)... (ஆ)... (இ)... (ஈ)...
     findSeq(/(?:^|\n|\s)\(([அஆஇஈ])\)\s+/gi, ["A", "B", "C", "D"], ["அ", "ஆ", "இ", "ஈ"], k => k === "அ" ? "A" : k === "ஆ" ? "B" : k === "இ" ? "C" : "D");
