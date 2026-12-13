@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.13-3",
+  "version": "2026.12.13-4",
   "title": "New Update Available",
-  "message": "Fixed dot-lettered option boundary matching for A.-F. statement questions."
+  "message": "Prevented math equations like 100(4 + x) inside Solution from splitting into a new question."
 }

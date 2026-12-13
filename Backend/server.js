@@ -2366,7 +2366,7 @@ function parseMcqText(rawText) {
     const cleanDoc = rawText.replace(facultyBlockRegex, "\n\n");
 
     // 3. Match question headers (supports Q1., Question 1:, வினா 1:, வினா எண்: 68, 68 [உறுதிக்கூற்று], 1: தலைப்பு, 1. கேள்வி)
-    const qHeaderRegex = /(?:^|\n)\s*(?:Q\s*[:\.]?\s*(\d+)[\.:\)]?|Question\s*[:\.]?\s*(\d+)[\.:\)]?|(?:வினா(?:\s*எண்)?)\s*[:\.]?\s*(\d+)(?:\s*(?:\[[^\]]+\]|\([^\)]+\)))?[:\.]?|(\d+)\s*[:\.\-]?\s*(?:\[[^\]]+\]|\([^\)]+\)|பொருத்துக|பல்நோக்கு|பல்கூற்று|காலவரிசை|நிரல்படுத்துக|சரியான|கூற்று|வினா|உறுதிக்கூற்று)|(\d+)[\.:\)]\s+)/gi;
+    const qHeaderRegex = /(?:^|\n)\s*(?:Q\s*[:\.]?\s*(\d+)[\.:\)]?|Question\s*[:\.]?\s*(\d+)[\.:\)]?|(?:வினா(?:\s*எண்)?)\s*[:\.]?\s*(\d+)(?:\s*(?:\[[^\]]+\]|\([^\)]+\)))?[:\.]?|(\d+)(?:\s*[:\.\-]\s*|\s+)(?:\[[A-Za-z\u0B80-\u0BFF][^\]]*\]|\([A-Za-z\u0B80-\u0BFF][^\)=+\*\/]*\)|பொருத்துக|பல்நோக்கு|பல்கூற்று|காலவரிசை|நிரல்படுத்துக|சரியான|கூற்று|வினா|உறுதிக்கூற்று)|(\d+)[\.:\)]\s+)/gi;
 
     const matches = [];
     let m;
@@ -2507,7 +2507,7 @@ function parseMcqText(rawText) {
         } else {
             const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
             if (valAnsMatch) {
-                const leadLetter = valAnsMatch[1].trim().match(/^\(?([1-4A-Da-dஅஆஇஈ])\)?[\.\s\-:]/);
+                const leadLetter = valAnsMatch[1].trim().match(/^\(?([1-4A-Da-dஅஆஇஈ])\)?[\.\s\-:]/) || valAnsMatch[1].trim().match(/\bOption\s*\(?([A-Da-d])\)?/i);
                 if (leadLetter) {
                     const rawLetter = leadLetter[1].toUpperCase();
                     const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };

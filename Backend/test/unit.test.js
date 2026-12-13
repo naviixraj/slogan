@@ -99,3 +99,29 @@ test("parseMcqText extracts தடயவியல் பகுப்பாய்
     assert.ok(res[0].explanation.includes("காளிதாஸ் (1931)"));
     assert.ok(!res[0].options.D.includes("தடயவியல்"));
 });
+
+test("parseMcqText does not split math equations like 100(4 + x) inside Solution into a new question", () => {
+    const app = require("../server");
+    const parseMcqText = app._parseMcqText;
+
+    const doc = `Question 34.
+Percentage - milk and water mixture
+A mixture of 40 l of milk and water contains 10% water. How much water should be added?
+A. 5 l
+B. 4 l
+C. 6.5 l
+D. 7.5 l
+Correct Answer: 5 litres (Option A)
+Solution
+Total mixture = 40 litres. Water = 10% of 40 = 4 litres; milk = 36 litres.
+100(4 + x) = 20(40 + x) -> 400 + 100x = 800 + 20x.
+80x = 400, so x = 5 litres.
+Final answer: 5 litres (Option A).`;
+
+    const res = parseMcqText(doc);
+    assert.equal(res.length, 1);
+    assert.equal(res[0].number, 34);
+    assert.equal(res[0].correctAnswer, "A");
+    assert.ok(res[0].explanation.includes("100(4 + x) = 20(40 + x)"));
+    assert.ok(res[0].explanation.includes("Final answer: 5 litres (Option A)."));
+});
