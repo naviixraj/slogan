@@ -2520,8 +2520,8 @@ function parseMcqText(rawText) {
             }
         }
 
-        // Remove options label e.g. விருப்பங்கள் / தெரிவுகள்
-        rawChunk = rawChunk.replace(/(?:விருப்பங்கள்|தெரிவுகள்)\s*[:\s]+/gi, "\n");
+        // Remove options label e.g. விருப்பங்கள் / தெரிவுகள் / Options:
+        rawChunk = rawChunk.replace(/(?:^|\n)\s*(?:விருப்பங்கள்|தெரிவுகள்|Options)\s*:\s*/gi, "\n");
 
         let options = { A: "Option A", B: "Option B", C: "Option C", D: "Option D" };
         let optionLabels = { A: "A", B: "B", C: "C", D: "D" };

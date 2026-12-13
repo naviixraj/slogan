@@ -125,3 +125,38 @@ Final answer: 5 litres (Option A).`;
     assert.ok(res[0].explanation.includes("100(4 + x) = 20(40 + x)"));
     assert.ok(res[0].explanation.includes("Final answer: 5 litres (Option A)."));
 });
+
+test("parseMcqText and renderNeatQuestion handle Syllogism Statements + Conclusions + [Option D]", () => {
+    const app = require("../server");
+    const parseMcqText = app._parseMcqText;
+    const { renderNeatQuestion } = require("../../questionFormatter");
+
+    const doc = `Question 23.
+Statements:
+All poets are inspiring.
+All artists are inspiring.
+Conclusions:
+I. All artists are poets.
+II. Some inspiring persons are not artists.
+Choose the correct answer according to the directions for Questions 191-195.
+Options:
+A. Only conclusion I follows.
+B. Only conclusion II follows.
+C. Both conclusions I and II follow.
+D. Neither conclusion I nor II follows.
+CORRECT ANSWER: Neither conclusion I nor II follows [Option D]`;
+
+    const res = parseMcqText(doc);
+    assert.equal(res.length, 1);
+    assert.equal(res[0].correctAnswer, "D");
+    assert.equal(res[0].options.A, "Only conclusion I follows.");
+    assert.equal(res[0].options.D, "Neither conclusion I nor II follows.");
+    assert.ok(!res[0].question.includes("Options:"));
+
+    const html = renderNeatQuestion(res[0].question);
+    assert.ok(html.includes("Statement 1"));
+    assert.ok(html.includes("Statement 2"));
+    assert.ok(html.includes("Conclusion I"));
+    assert.ok(html.includes("Conclusion II"));
+    assert.ok(html.includes("Choose the correct answer according to the directions"));
+});

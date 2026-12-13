@@ -364,6 +364,45 @@
 
         const postMatchRegex = /(?:^|\n\s*|\s{2,}|\.\s+)(?:Which\s+(?:of\s+(?:the\s+)?(?:above|statements?|these)|statements?|one\s+of)|Choose\s+(?:the\s+)?correct|In\s+the\s+light\s+of\s+the\s+above|மேற்கண்டவற்றுள்|கீழ்க்கண்டவற்றுள்|கீழே\s+(?:கொடுக்கப்பட்டுள்ள|தரப்பெற்றுள்ள)|சரியான\s*விடை)[\s\S]*$/i;
 
+        // 0b. Dedicated Syllogism handler (Statements: ... Conclusions: I. ... II. ...)
+        const sylMatch = text.match(/([\s\S]*?)(?:^|\n)\s*Statements?\s*:\s*\n([\s\S]*?)\n\s*Conclusions?\s*:\s*\n([\s\S]*)$/i);
+        if (sylMatch) {
+            const preamble = sylMatch[1].trim();
+            const stmtLines = sylMatch[2].split(/\n+/).map(l => l.trim()).filter(Boolean);
+            let conclBlock = sylMatch[3].trim();
+            let postamble = "";
+            const pm = conclBlock.match(postMatchRegex);
+            if (pm) {
+                postamble = pm[0].replace(/^\.\s+/, "").trim().replace(/\n\s*/g, " ");
+                conclBlock = conclBlock.slice(0, pm.index).trim();
+            }
+            const stmts = [];
+            stmtLines.forEach((line, idx) => {
+                const cleanLine = line.replace(/^(?:Statement\s*\d+|I{1,3}|[1-4])[\.\:\)]\s*/i, "").trim();
+                if (cleanLine) {
+                    stmts.push({
+                        badge: stmtLines.length > 1 ? `Statement ${idx + 1}` : "Statement",
+                        text: cleanLine
+                    });
+                }
+            });
+            const conclLines = conclBlock.split(/\n+/).map(l => l.trim()).filter(Boolean);
+            conclLines.forEach((line, idx) => {
+                const mConcl = line.match(/^(?:Conclusion\s*)?(I{1,3}|IV|[1-4])[\.\:\)]\s*(.*)$/i);
+                const roman = mConcl ? mConcl[1].toUpperCase() : ["I", "II", "III", "IV"][idx] || String(idx + 1);
+                const cleanConcl = (mConcl ? mConcl[2] : line).trim();
+                if (cleanConcl) {
+                    stmts.push({
+                        badge: `Conclusion ${roman}`,
+                        text: cleanConcl
+                    });
+                }
+            });
+            if (stmts.length >= 2) {
+                return { preamble, statements: stmts, postamble };
+            }
+        }
+
         // 1. Letters: A..F (or A., B., ... or (A), (B), ...)
         const letterRegex = /(?:^|\n|\s{2,}|\s)(?:\(([A-F])\)|([A-F])[\.:\-\)])\s+/g;
         const lMatches = [];

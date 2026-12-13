@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.13-4",
+  "version": "2026.12.13-5",
   "title": "New Update Available",
-  "message": "Prevented math equations like 100(4 + x) inside Solution from splitting into a new question."
+  "message": "Added Syllogism (Statements & Conclusions) structure support and Pattern 10 in Authoring Guide."
 }
