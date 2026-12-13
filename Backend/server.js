@@ -2200,7 +2200,7 @@ function splitOptionsSmart(str) {
                 const m3 = matches[i + 3];
 
                 let optD = str.slice(m3.index + m3.len).trim();
-                const trail = optD.match(/\s*(?:SECTION\s+[A-Z]|Directions:|Passage|Correct\s*Answer|Faculty\s+Answer|Answer\s+Key|சரியான\s*விடை|Solution\s*(?:\/\s*Explanation)?|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|விளக்கம்|(?:Short\s*)?Explanation|பதில்|தடயவியல்\s*பகுப்பாய்வு)[\s\S]*$/i);
+                const trail = optD.match(/\s*(?:SECTION\s+[A-Z]|Directions\s*:|Passage\s*:|Correct\s*Answer\s*[:\-]|Faculty\s+Answer\s*[:\-]|Answer\s+Key\s*[:\-]|சரியான\s*விடை\s*[:\-]|Solution\s*(?:\/\s*Explanation)?\s*[:\-]|சுருக்கமான\s*விளக்கம்\s*[:\-]|விரிவான\s*விளக்கம்\s*[:\-]|குறுகிய\s*விளக்கம்\s*[:\-]|விளக்கம்\s*[:\-]|(?:Short\s*)?Explanation\s*[:\-]|பதில்\s*[:\-]|தடயவியல்\s*பகுப்பாய்வு)[\s\S]*$/i);
                 if (trail) {
                     optD = optD.slice(0, trail.index).trim();
                 }
@@ -2236,6 +2236,12 @@ function splitOptionsSmart(str) {
 
     // 2b. Tamil lettered options: (அ)... (ஆ)... (இ)... (ஈ)...
     findSeq(/(?:^|\n|\s)\(([அஆஇஈ])\)\s+/gi, ["A", "B", "C", "D"], ["அ", "ஆ", "இ", "ஈ"], k => k === "அ" ? "A" : k === "ஆ" ? "B" : k === "இ" ? "C" : "D");
+
+    // 2c. Roman-numeral options from Word <ol> lists: (i) ... (ii) ... (iii) ... (iv) ...
+    findSeq(/(?:^|\n|\s)\((i|ii|iii|iv)\)\s+/gi, ["A", "B", "C", "D"], ["A", "B", "C", "D"], k => {
+        const lower = k.toLowerCase();
+        return lower === "i" ? "A" : lower === "ii" ? "B" : lower === "iii" ? "C" : "D";
+    });
 
     if (candidates.length > 0) {
         // Pick candidate closest to bottom of question to avoid matching embedded List II items
@@ -2489,7 +2495,7 @@ function parseMcqText(rawText) {
         }
 
         // Inline answer and explanation
-        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?\.?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
+        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?\.?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
         if (ansExpMatch) {
             const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
             const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
@@ -2499,7 +2505,7 @@ function parseMcqText(rawText) {
             }
             rawChunk = rawChunk.slice(0, ansExpMatch.index).trim();
         } else {
-            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
+            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
             if (valAnsMatch) {
                 const leadLetter = valAnsMatch[1].trim().match(/^\(?([1-4A-Da-dஅஆஇஈ])\)?[\.\s\-:]/);
                 if (leadLetter) {
@@ -4707,4 +4713,5 @@ if (!process.env.VERCEL) {
     }
 }
 
+app._parseMcqText = parseMcqText;
 module.exports = app;

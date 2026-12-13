@@ -35,3 +35,67 @@ test("normalizeCandidate unpacks legacy |combo: and |tel: email metadata", () =>
     assert.equal(normalized.examCombination, "Paper 2 - Tamil");
     assert.equal(normalized.phone, "9876543210");
 });
+
+test("parseMcqText extracts bottom A-D or Word <ol> (i)-(iv) options instead of A-F statement items", () => {
+    const app = require("../server");
+    const parseMcqText = app._parseMcqText;
+
+    const plainDoc = `Question 18.
+Which of the following are useful in overcoming the communication barriers in a classroom?
+A. Identifying the level of redundancy
+B. Use of unfamiliar words
+C. Ignoring the students' vocabulary
+D. Fragmented sentences
+E. Voice inflection
+F. Contextualizing the speech
+Choose the correct answer from the options given below:
+A. Only A, B and C.
+B. Only B, C and D.
+C. Only C, D and F.
+D. Only A, E and F.
+Correct Answer: D. Only A, E and F.
+SOLUTION / EXPLANATION:
+Step 1: Identify helpful classroom practices.`;
+
+    const res1 = parseMcqText(plainDoc);
+    assert.equal(res1.length, 1);
+    assert.equal(res1[0].options.A, "Only A, B and C.");
+    assert.equal(res1[0].options.D, "Only A, E and F.");
+    assert.equal(res1[0].correctAnswer, "D");
+    assert.ok(res1[0].question.includes("E. Voice inflection"));
+    assert.ok(res1[0].question.includes("F. Contextualizing the speech"));
+    assert.ok(res1[0].question.includes("Choose the correct answer from the options given below:"));
+
+    const olConvertedDoc = plainDoc
+        .replace("A. Only A, B and C.", "(i) Only A, B and C.")
+        .replace("B. Only B, C and D.", "(ii) Only B, C and D.")
+        .replace("C. Only C, D and F.", "(iii) Only C, D and F.")
+        .replace("D. Only A, E and F.", "(iv) Only A, E and F.");
+
+    const res2 = parseMcqText(olConvertedDoc);
+    assert.equal(res2.length, 1);
+    assert.equal(res2[0].options.A, "Only A, B and C.");
+    assert.equal(res2[0].options.D, "Only A, E and F.");
+    assert.equal(res2[0].correctAnswer, "D");
+    assert.ok(res2[0].question.includes("F. Contextualizing the speech"));
+});
+
+test("parseMcqText extracts தடயவியல் பகுப்பாய்வு as Tamil explanation", () => {
+    const app = require("../server");
+    const parseMcqText = app._parseMcqText;
+
+    const doc = `Question 150.
+தமிழ்ப் படங்களை அவற்றின் வெளியீட்டு கால வரிசையில் முறைப்படுத்துக:
+(அ) முள்ளும் மலரும் -> தியாக பூமி -> காளிதாஸ் -> விக்ரம்
+(ஆ) காளிதாஸ் -> தியாக பூமி -> முள்ளும் மலரும் -> விக்ரம்
+(இ) விக்ரம் -> காளிதாஸ் -> தியாக பூமி -> முள்ளும் மலரும்
+(ஈ) தியாக பூமி -> விக்ரம் -> முள்ளும் மலரும் -> காளிதாஸ்
+சரியான விடை: (ஆ)
+தடயவியல் பகுப்பாய்வு: காளிதாஸ் (1931) -> தியாக பூமி (1939) -> முள்ளும் மலரும் (1978) -> விக்ரம் (1986).`;
+
+    const res = parseMcqText(doc);
+    assert.equal(res.length, 1);
+    assert.equal(res[0].correctAnswer, "B");
+    assert.ok(res[0].explanation.includes("காளிதாஸ் (1931)"));
+    assert.ok(!res[0].options.D.includes("தடயவியல்"));
+});

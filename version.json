@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-29",
+  "version": "2026.12.13-2",
   "title": "New Update Available",
-  "message": "Fixed Admin top-right profile icon reappearing when switching back from Profile to Examinations or other tabs."
+  "message": "Added தடயவியல் பகுப்பாய்வு as a supported Tamil explanation header."
 }
