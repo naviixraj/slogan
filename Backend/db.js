@@ -1523,23 +1523,26 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
         : 0.0;
 
-    // Advanced Analytics: Hourly (6AM - 9PM IST), Day-wise (Mon - Sun), Active Days (last 14 days)
-    const hourlyBuckets = Array.from({ length: 16 }, (_, idx) => {
-        const h = idx + 6;
-        const label = h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
+    // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Attempts (Mon - Sun), Active Days (last 14 days)
+    const hourlyBuckets = Array.from({ length: 24 }, (_, h) => {
+        const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
         return { hour: h, label, count: 0 };
     });
     const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const dayWiseBuckets = dayLabels.map(label => ({ label, count: 0 }));
 
     const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    filteredStudents.forEach(s => {
+        if (!s.createdMs || !s.dateKey || !currentSet.has(s.dateKey)) return;
+        const d = new Date(s.createdMs + istOffsetMs);
+        const hr = d.getUTCHours();
+        if (hr >= 0 && hr <= 23) {
+            hourlyBuckets[hr].count++;
+        }
+    });
     filteredAttempts.forEach(a => {
         if (!a.subMs) return;
         const d = new Date(a.subMs + istOffsetMs);
-        const hr = d.getUTCHours();
-        if (hr >= 6 && hr <= 21) {
-            hourlyBuckets[hr - 6].count++;
-        }
         const dow = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
         dayWiseBuckets[dow].count++;
     });

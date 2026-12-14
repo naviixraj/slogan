@@ -4634,7 +4634,8 @@ function renderAdvancedChart(adv, mode) {
             const idx = Number(rect.getAttribute("data-idx"));
             const it = items[idx];
             if (!tip || !it) return;
-            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${mode === "activeDays" ? "active students" : "attempts"}`;
+            const unit = mode === "hourly" ? "registrations" : mode === "activeDays" ? "active students" : "attempts";
+            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${unit}`;
             tip.style.display = "block";
             const boxRect = box.getBoundingClientRect();
             const rRect = rect.getBoundingClientRect();
