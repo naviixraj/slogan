@@ -29,6 +29,7 @@ test.after(async () => {
 
 test("Unauthenticated requests to admin endpoints are rejected with 401", async () => {
     for (const [method, path] of [
+        ["GET", "/api/admin/analytics"],
         ["GET", "/api/admin/students"],
         ["GET", "/api/admin/sets"],
         ["POST", "/api/admin/sets/upload"],

@@ -2868,6 +2868,21 @@ function invalidateQuestionSetsCache() {
     cachedQuestionSetsAt = 0;
 }
 
+// Real-time Analytics Dashboard data (Admin only)
+app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
+    try {
+        const rangeParam = String(req.query.range || "30").replace(/[^0-9]/g, "");
+        const rangeDays = [7, 30, 90].includes(Number(rangeParam)) ? Number(rangeParam) : 30;
+        const paper = String(req.query.paper || "all").toLowerCase();
+        const testId = String(req.query.testId || "all").trim();
+        const analytics = await unifiedDb.getAnalyticsData({ rangeDays, paper, testId });
+        return res.json({ success: true, analytics });
+    } catch (error) {
+        console.error("Admin analytics error:", error);
+        return res.status(500).json({ success: false, message: "Failed to load analytics data." });
+    }
+});
+
 // List all registered students (Admin only, never exposes password hashes)
 app.get("/api/admin/students", requireAdmin, async (req, res) => {
     try {

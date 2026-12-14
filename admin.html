@@ -5884,6 +5884,349 @@
                 align-items: center;
             }
         }
+
+        /* =========================================================
+           ANALYTICS DASHBOARD (SLOGON ACADEMY ENTERPRISE SUITE)
+           ========================================================= */
+        .analytics-section {
+            display: none;
+            animation: fadeIn 0.22s ease;
+        }
+        .analytics-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .analytics-title-group h2 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: #3A010D;
+            margin: 0 0 2px;
+        }
+        .analytics-title-group p {
+            font-size: 12.5px;
+            color: #6B4D52;
+            font-weight: 600;
+            margin: 0;
+        }
+        .analytics-filters-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .analytics-select {
+            background: #FFFFFF;
+            border: 1.5px solid #E2C6A6;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #3A010D;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(58, 1, 13, 0.04);
+        }
+        .analytics-select:focus {
+            outline: none;
+            border-color: #7A1C36;
+        }
+        .analytics-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .analytics-kpi-card {
+            background: #FFFFFF;
+            border: 1.5px solid #EAD2B8;
+            border-radius: 14px;
+            padding: 13px 14px;
+            box-shadow: 0 4px 12px rgba(58, 1, 13, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .analytics-kpi-top {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .analytics-kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .analytics-kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #5C3A3E;
+            line-height: 1.25;
+        }
+        .analytics-kpi-bottom {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .analytics-kpi-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #24080E;
+            line-height: 1.1;
+        }
+        .analytics-kpi-delta {
+            font-size: 11px;
+            font-weight: 800;
+            margin-top: 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .analytics-kpi-delta.is-up { color: #15803D; }
+        .analytics-kpi-delta.is-down { color: #B91C1C; }
+        .analytics-kpi-delta.is-flat { color: #64748B; }
+        .analytics-spark-wrap {
+            width: 74px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .analytics-row-2col {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .analytics-row-even {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .analytics-card {
+            background: #FFFFFF;
+            border: 1.5px solid #EAD2B8;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(58, 1, 13, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .analytics-card-head {
+            background: linear-gradient(135deg, #5B1422 0%, #741D2F 100%);
+            color: #FDF4EE;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .analytics-card-head h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+        }
+        .analytics-card-body {
+            padding: 16px 18px;
+            flex: 1;
+        }
+        .analytics-range-pills {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 3px;
+            border-radius: 8px;
+        }
+        .analytics-range-pill {
+            border: none;
+            background: transparent;
+            color: #FDEBD6;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .analytics-range-pill.active {
+            background: #C89238;
+            color: #FFFFFF;
+        }
+        .analytics-adv-tabs {
+            display: inline-flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .analytics-adv-tab {
+            border: 1px solid #E2C6A6;
+            background: #FAF0E6;
+            color: #5B1422;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .analytics-adv-tab.active {
+            background: #C89238;
+            color: #FFFFFF;
+            border-color: #C89238;
+        }
+        .analytics-chart-box {
+            position: relative;
+            width: 100%;
+        }
+        .analytics-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: #24080E;
+            color: #FFFFFF;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 7px 10px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            z-index: 20;
+            white-space: nowrap;
+            display: none;
+        }
+        .analytics-donut-wrap {
+            display: grid;
+            grid-template-columns: 185px 1fr;
+            gap: 16px;
+            align-items: center;
+        }
+        .analytics-paper-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .analytics-paper-subcard {
+            background: #FAF6F0;
+            border: 1px solid #EAD7C0;
+            border-radius: 12px;
+            padding: 11px 14px;
+        }
+        .analytics-paper-subhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 800;
+            color: #3A010D;
+            margin-bottom: 6px;
+        }
+        .analytics-paper-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            font-size: 11px;
+            color: #6B4D52;
+        }
+        .analytics-paper-metrics strong {
+            display: block;
+            font-size: 13px;
+            color: #24080E;
+        }
+        .analytics-funnel-wrap {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+        .analytics-paper-tables {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .analytics-mini-table-card {
+            border: 1px solid #EAD7C0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #FAF6F0;
+        }
+        .analytics-mini-table-head {
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #FFFFFF;
+        }
+        .analytics-mini-table-head.is-p1 { background: #5B1422; }
+        .analytics-mini-table-head.is-p2 { background: #4B644A; }
+        .analytics-mini-table-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            font-size: 12px;
+            border-top: 1px solid #EAD7C0;
+            color: #3A010D;
+        }
+        .analytics-mini-table-row strong {
+            font-weight: 800;
+        }
+        .analytics-insights-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .analytics-insight-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #FAF6F0;
+            border: 1px solid #EAD7C0;
+        }
+        .analytics-insight-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #F4E4CE;
+            color: #7A1C36;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .analytics-insight-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #24080E;
+            line-height: 1.1;
+        }
+        .analytics-insight-label {
+            font-size: 12px;
+            color: #6B4D52;
+            font-weight: 600;
+        }
+        @media (max-width: 1220px) {
+            .analytics-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 960px) {
+            .analytics-row-2col,
+            .analytics-row-even,
+            .analytics-donut-wrap,
+            .analytics-funnel-wrap,
+            .analytics-paper-tables {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .analytics-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .analytics-kpi-val { font-size: 17px; }
+        }
     </style>
 </head>
 
@@ -5927,6 +6270,14 @@
                     <line x1="16" y1="17" x2="8" y2="17"/>
                 </svg>
                 <span class="nav-text">Examinations</span>
+            </button>
+
+            <button class="nav-link" id="desktopAnalyticsNav" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="M7 14l4-4 4 3 5-6"/>
+                </svg>
+                <span class="nav-text">Analytics</span>
             </button>
 
             <button class="nav-link" id="desktopAddQuestionNav" type="button">
@@ -6970,6 +7321,10 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.75;"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
 
+                    <button type="button" class="profile-action-card" id="adminMobileAnalyticsBtn">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                        <span>Analytics Dashboard</span>
+                    </button>
                     <button type="button" class="profile-action-card" id="adminMobileHelpBtn">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                         <span>Help &amp; Knowledge Base</span>
@@ -6978,6 +7333,115 @@
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         <span>Log Out Session</span>
                     </button>
+                </div>
+            </section>
+
+            <!-- ==============================================
+                 ANALYTICS DASHBOARD SECTION
+            =============================================== -->
+            <section class="analytics-section admin-sub-section" id="analyticsSection" style="display: none;">
+                <div class="analytics-header-bar">
+                    <div class="analytics-title-group">
+                        <h2>Analytics Dashboard</h2>
+                        <p>Track. Analyse. Improve.</p>
+                    </div>
+                    <div class="analytics-filters-bar">
+                        <select class="analytics-select" id="analyticsRangeSelect" aria-label="Date Range">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                        </select>
+                        <select class="analytics-select" id="analyticsPaperSelect" aria-label="Paper Stream">
+                            <option value="all" selected>All Papers</option>
+                            <option value="paper1">General Paper 1</option>
+                            <option value="paper2">Paper 2 - Tamil</option>
+                        </select>
+                        <select class="analytics-select" id="analyticsTestSelect" aria-label="Exam Set">
+                            <option value="all" selected>All Tests</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ROW 1: 6 KPI CARDS -->
+                <div class="analytics-kpi-grid" id="analyticsKpiGrid"></div>
+
+                <!-- ROW 2: REGISTRATION TREND & PAPER SPLIT -->
+                <div class="analytics-row-2col">
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Daily Student Registration Trend</h3>
+                            <div class="analytics-range-pills" id="analyticsTrendRangePills">
+                                <button type="button" class="analytics-range-pill" data-range="7">7D</button>
+                                <button type="button" class="analytics-range-pill active" data-range="30">30D</button>
+                                <button type="button" class="analytics-range-pill" data-range="90">90D</button>
+                            </div>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-chart-box" id="analyticsTrendChart"></div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Paper-wise Registration</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-donut-wrap">
+                                <div class="analytics-chart-box" id="analyticsPaperDonut"></div>
+                                <div class="analytics-paper-cards" id="analyticsPaperBreakdown"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 3: MOCK TEST PARTICIPATION & PAPER-WISE PARTICIPATION -->
+                <div class="analytics-row-even">
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Mock Test Participation</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-funnel-wrap">
+                                <div class="analytics-chart-box" id="analyticsParticipationBar"></div>
+                                <div class="analytics-chart-box" id="analyticsParticipationGauge"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Paper-wise Test Participation</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-paper-tables" id="analyticsPaperTables"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ROW 4: ADVANCED ANALYTICS & KEY INSIGHTS -->
+                <div class="analytics-row-even">
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Advanced Analytics</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-adv-tabs" id="analyticsAdvTabs">
+                                <button type="button" class="analytics-adv-tab active" data-adv="hourly">Hourly</button>
+                                <button type="button" class="analytics-adv-tab" data-adv="dayWise">Day-wise</button>
+                                <button type="button" class="analytics-adv-tab" data-adv="activeDays">Active Days</button>
+                            </div>
+                            <div class="analytics-chart-box" id="analyticsAdvancedChart"></div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Key Insights</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-insights-list" id="analyticsKeyInsights"></div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -7620,7 +8084,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261214-back1"></script>
+    <script src="admin.js?v=20261214-ana1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

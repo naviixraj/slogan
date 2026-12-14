@@ -160,3 +160,17 @@ CORRECT ANSWER: Neither conclusion I nor II follows [Option D]`;
     assert.ok(html.includes("Conclusion II"));
     assert.ok(html.includes("Choose the correct answer according to the directions"));
 });
+
+test("getAnalyticsData returns structured KPIs, 7D trend comparison, paper split, and insights", async () => {
+    const { getAnalyticsData } = require("../db");
+    const data = await getAnalyticsData({ rangeDays: 7, paper: "all", testId: "all" });
+    assert.equal(data.rangeDays, 7);
+    assert.equal(data.registrationTrend.labels.length, 7);
+    assert.equal(data.registrationTrend.currentSeries.length, 7);
+    assert.equal(data.registrationTrend.previousSeries.length, 7);
+    assert.ok(typeof data.kpis.totalRegistered.value === "number");
+    assert.ok(typeof data.kpis.todayRegistrations.delta === "number");
+    assert.ok(Array.isArray(data.advanced.hourly));
+    assert.equal(data.advanced.hourly.length, 16);
+    assert.equal(data.advanced.dayWise.length, 7);
+});

@@ -1258,6 +1258,330 @@ async function clearPushAlertSubscribers(setId) {
     await deleteQuestionSet(pushId).catch(() => {});
 }
 
+function classifyPaperStream(raw) {
+    const s = String(raw || "").toLowerCase();
+    return /paper\s*2|tamil/i.test(s) ? "paper2" : "paper1";
+}
+
+function isRealStudentCandidate(row) {
+    const role = String(row.role || "Student").trim().toLowerCase();
+    const uid = String(row.user_id || row.userId || "").trim().toLowerCase();
+    const email = String(row.email || "").trim().toLowerCase();
+    if (role === "admin" || role === "master admin" || role === "check") return false;
+    if (uid === "check" || email.startsWith("trail@gmail.com")) return false;
+    return true;
+}
+
+function toIstDateKey(tsMs) {
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    const d = new Date(tsMs + istOffsetMs);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+}
+
+function formatShortDateLabel(dateKey) {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[(m - 1) % 12]} ${d}`;
+}
+
+function calcPctDelta(curr, prev) {
+    if (prev > 0) return Number((((curr - prev) / prev) * 100).toFixed(1));
+    if (curr > 0) return 100.0;
+    return 0.0;
+}
+
+async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" } = {}) {
+    const allowedRanges = [7, 30, 90];
+    const N = allowedRanges.includes(Number(rangeDays)) ? Number(rangeDays) : 30;
+    const paperFilter = ["paper1", "paper2"].includes(String(paper).toLowerCase())
+        ? String(paper).toLowerCase()
+        : "all";
+    const testFilter = String(testId || "all").trim();
+
+    let rawCandidates = [];
+    let rawAttempts = [];
+    if (isSupabase) {
+        const [{ data: candData }, { data: attData }] = await Promise.all([
+            supabase.from("candidates").select("user_id, role, email, exam_combination, created_at"),
+            supabase.from("exam_attempts").select("candidate_user_id, test_id, subject, submitted_at, percentage")
+        ]);
+        rawCandidates = candData || [];
+        rawAttempts = attData || [];
+    } else {
+        rawCandidates = sqliteDb.prepare("SELECT user_id, role, email, exam_combination, created_at FROM candidates").all();
+        rawAttempts = sqliteDb.prepare("SELECT candidate_user_id, test_id, subject, submitted_at, percentage FROM exam_attempts").all();
+    }
+
+    const allSets = await listQuestionSets();
+    const validSets = (allSets || []).filter(s => {
+        const id = String(s.id || "");
+        const st = String(s.status || "").toLowerCase();
+        return !id.startsWith("COLONY_") && !id.startsWith("PROFILE_LOCK_") && !id.startsWith("PUSH_") && st !== "hidden";
+    }).sort((a, b) => String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true, sensitivity: "base" }));
+
+    const allStudents = rawCandidates
+        .filter(isRealStudentCandidate)
+        .map(row => {
+            const norm = normalizeCandidate(row);
+            const createdMs = Date.parse(row.created_at || "") || 0;
+            const stream = classifyPaperStream(norm.examCombination || row.exam_combination);
+            return {
+                userId: String(row.user_id || "").trim(),
+                stream,
+                createdMs,
+                dateKey: createdMs ? toIstDateKey(createdMs) : ""
+            };
+        });
+
+    const studentMap = new Map(allStudents.map(s => [s.userId.toLowerCase(), s]));
+
+    const filteredStudents = paperFilter === "all"
+        ? allStudents
+        : allStudents.filter(s => s.stream === paperFilter);
+
+    const allStudentAttempts = rawAttempts
+        .map(a => {
+            const uid = String(a.candidate_user_id || "").trim().toLowerCase();
+            const cand = studentMap.get(uid);
+            if (!cand) return null; // skip Admin/Check attempts
+            const subMs = Date.parse(a.submitted_at || "") || 0;
+            const attStream = a.subject ? classifyPaperStream(a.subject) : cand.stream;
+            return {
+                userId: uid,
+                testId: String(a.test_id || ""),
+                stream: attStream,
+                subMs,
+                dateKey: subMs ? toIstDateKey(subMs) : ""
+            };
+        })
+        .filter(Boolean);
+
+    const filteredAttempts = allStudentAttempts.filter(a => {
+        if (paperFilter !== "all" && a.stream !== paperFilter) return false;
+        if (testFilter !== "all" && a.testId !== testFilter) return false;
+        return true;
+    });
+
+    // Build exact N-day Current vs Previous windows in IST
+    const nowMs = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const todayKey = toIstDateKey(nowMs);
+    const yesterdayKey = toIstDateKey(nowMs - dayMs);
+
+    const currentKeys = [];
+    const previousKeys = [];
+    for (let i = N - 1; i >= 0; i--) {
+        currentKeys.push(toIstDateKey(nowMs - i * dayMs));
+        previousKeys.push(toIstDateKey(nowMs - (i + N) * dayMs));
+    }
+    const currentSet = new Set(currentKeys);
+    const previousSet = new Set(previousKeys);
+    const last7Keys = currentKeys.slice(-7);
+    const last7Set = new Set(last7Keys);
+    const last30Keys = [];
+    for (let i = 29; i >= 0; i--) last30Keys.push(toIstDateKey(nowMs - i * dayMs));
+    const last30Set = new Set(last30Keys);
+
+    // Count registrations per dayKey
+    const regByDayAll = new Map();
+    const regByDayFiltered = new Map();
+    const regByDayP1 = new Map();
+    const regByDayP2 = new Map();
+    allStudents.forEach(s => {
+        if (!s.dateKey) return;
+        regByDayAll.set(s.dateKey, (regByDayAll.get(s.dateKey) || 0) + 1);
+        if (s.stream === "paper1") regByDayP1.set(s.dateKey, (regByDayP1.get(s.dateKey) || 0) + 1);
+        else regByDayP2.set(s.dateKey, (regByDayP2.get(s.dateKey) || 0) + 1);
+    });
+    filteredStudents.forEach(s => {
+        if (!s.dateKey) return;
+        regByDayFiltered.set(s.dateKey, (regByDayFiltered.get(s.dateKey) || 0) + 1);
+    });
+
+    const sumKeys = (map, keys) => keys.reduce((acc, k) => acc + (map.get(k) || 0), 0);
+
+    const currentSeries = currentKeys.map(k => regByDayFiltered.get(k) || 0);
+    const previousSeries = previousKeys.map(k => regByDayFiltered.get(k) || 0);
+
+    const currRegTotal = sumKeys(regByDayFiltered, currentKeys);
+    const prevRegTotal = sumKeys(regByDayFiltered, previousKeys);
+
+    const todayNew = regByDayFiltered.get(todayKey) || 0;
+    const yesterdayNew = regByDayFiltered.get(yesterdayKey) || 0;
+
+    const p1All = allStudents.filter(s => s.stream === "paper1").length;
+    const p2All = allStudents.filter(s => s.stream === "paper2").length;
+    const p1Curr = sumKeys(regByDayP1, currentKeys);
+    const p1Prev = sumKeys(regByDayP1, previousKeys);
+    const p2Curr = sumKeys(regByDayP2, currentKeys);
+    const p2Prev = sumKeys(regByDayP2, previousKeys);
+
+    // Attempts & Active students in Current vs Previous window
+    const attCurrUsers = new Set();
+    const attPrevUsers = new Set();
+    const attAllUsers = new Set();
+    const attUsersByDay = new Map();
+
+    filteredAttempts.forEach(a => {
+        attAllUsers.add(a.userId);
+        if (a.dateKey) {
+            if (!attUsersByDay.has(a.dateKey)) attUsersByDay.set(a.dateKey, new Set());
+            attUsersByDay.get(a.dateKey).add(a.userId);
+            if (currentSet.has(a.dateKey)) attCurrUsers.add(a.userId);
+            else if (previousSet.has(a.dateKey)) attPrevUsers.add(a.userId);
+        }
+    });
+
+    const activeCurrUsers = new Set(attCurrUsers);
+    const activePrevUsers = new Set(attPrevUsers);
+    filteredStudents.forEach(s => {
+        if (currentSet.has(s.dateKey)) activeCurrUsers.add(s.userId.toLowerCase());
+        else if (previousSet.has(s.dateKey)) activePrevUsers.add(s.userId.toLowerCase());
+    });
+
+    const sparkKeys = currentKeys.slice(-14);
+    const sparkTotal = sparkKeys.map(k => regByDayFiltered.get(k) || 0);
+    const sparkToday = last7Keys.map(k => regByDayFiltered.get(k) || 0);
+    const sparkP1 = sparkKeys.map(k => regByDayP1.get(k) || 0);
+    const sparkP2 = sparkKeys.map(k => regByDayP2.get(k) || 0);
+    const sparkAttempts = sparkKeys.map(k => (attUsersByDay.get(k) ? attUsersByDay.get(k).size : 0));
+    const sparkActive = sparkKeys.map(k => {
+        const set = new Set(attUsersByDay.get(k) || []);
+        filteredStudents.forEach(s => { if (s.dateKey === k) set.add(s.userId.toLowerCase()); });
+        return set.size;
+    });
+
+    // Paper-wise Participation Breakdown
+    const p1AttemptUsers = new Set();
+    const p2AttemptUsers = new Set();
+    let p1AttemptTotal = 0;
+    let p2AttemptTotal = 0;
+    allStudentAttempts.filter(a => testFilter === "all" || a.testId === testFilter).forEach(a => {
+        if (a.stream === "paper1") {
+            p1AttemptTotal++;
+            p1AttemptUsers.add(a.userId);
+        } else {
+            p2AttemptTotal++;
+            p2AttemptUsers.add(a.userId);
+        }
+    });
+
+    const totalFilteredStudents = filteredStudents.length;
+    const completedUnique = attAllUsers.size;
+    const notAttemptedCount = Math.max(0, totalFilteredStudents - completedUnique);
+    const participationRatePct = totalFilteredStudents > 0
+        ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
+        : 0.0;
+
+    // Advanced Analytics: Hourly (6AM - 9PM IST), Day-wise (Mon - Sun), Active Days (last 14 days)
+    const hourlyBuckets = Array.from({ length: 16 }, (_, idx) => {
+        const h = idx + 6;
+        const label = h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
+        return { hour: h, label, count: 0 };
+    });
+    const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const dayWiseBuckets = dayLabels.map(label => ({ label, count: 0 }));
+
+    const istOffsetMs = 5.5 * 60 * 60 * 1000;
+    filteredAttempts.forEach(a => {
+        if (!a.subMs) return;
+        const d = new Date(a.subMs + istOffsetMs);
+        const hr = d.getUTCHours();
+        if (hr >= 6 && hr <= 21) {
+            hourlyBuckets[hr - 6].count++;
+        }
+        const dow = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+        dayWiseBuckets[dow].count++;
+    });
+
+    const activeDaysBuckets = sparkKeys.map((k, idx) => ({
+        label: formatShortDateLabel(k),
+        count: sparkActive[idx]
+    }));
+
+    const totalAllStudents = allStudents.length;
+    const p1Pct = totalAllStudents > 0 ? Number(((p1All / totalAllStudents) * 100).toFixed(1)) : 0;
+    const p2Pct = totalAllStudents > 0 ? Number(((p2All / totalAllStudents) * 100).toFixed(1)) : 0;
+
+    return {
+        rangeDays: N,
+        paper: paperFilter,
+        testId: testFilter,
+        kpis: {
+            totalRegistered: { value: totalFilteredStudents, delta: calcPctDelta(currRegTotal, prevRegTotal), sparkline: sparkTotal },
+            todayRegistrations: { value: todayNew, delta: calcPctDelta(todayNew, yesterdayNew), sparkline: sparkToday },
+            paper1Registrations: { value: p1All, delta: calcPctDelta(p1Curr, p1Prev), sparkline: sparkP1 },
+            paper2Registrations: { value: p2All, delta: calcPctDelta(p2Curr, p2Prev), sparkline: sparkP2 },
+            studentsAttempted: { value: attCurrUsers.size, delta: calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
+            activeStudents: { value: activeCurrUsers.size, delta: calcPctDelta(activeCurrUsers.size, activePrevUsers.size), sparkline: sparkActive }
+        },
+        registrationTrend: {
+            rangeDays: N,
+            labels: currentKeys.map(formatShortDateLabel),
+            rawKeys: currentKeys,
+            currentSeries,
+            previousSeries
+        },
+        paperSplit: {
+            total: totalAllStudents,
+            paper1: {
+                total: p1All,
+                pct: p1Pct,
+                daily: regByDayP1.get(todayKey) || 0,
+                weekly: sumKeys(regByDayP1, last7Keys),
+                monthly: sumKeys(regByDayP1, last30Keys)
+            },
+            paper2: {
+                total: p2All,
+                pct: p2Pct,
+                daily: regByDayP2.get(todayKey) || 0,
+                weekly: sumKeys(regByDayP2, last7Keys),
+                monthly: sumKeys(regByDayP2, last30Keys)
+            }
+        },
+        participation: {
+            registered: totalFilteredStudents,
+            attempts: filteredAttempts.length,
+            completed: completedUnique,
+            notAttempted: notAttemptedCount,
+            ratePct: participationRatePct,
+            paper1: {
+                registrations: p1All,
+                attempts: p1AttemptTotal,
+                completed: p1AttemptUsers.size,
+                notAttempted: Math.max(0, p1All - p1AttemptUsers.size)
+            },
+            paper2: {
+                registrations: p2All,
+                attempts: p2AttemptTotal,
+                completed: p2AttemptUsers.size,
+                notAttempted: Math.max(0, p2All - p2AttemptUsers.size)
+            }
+        },
+        advanced: {
+            hourly: hourlyBuckets,
+            dayWise: dayWiseBuckets,
+            activeDays: activeDaysBuckets
+        },
+        insights: {
+            growthPct: calcPctDelta(currRegTotal, prevRegTotal),
+            participationRatePct,
+            conversionRatePct: totalFilteredStudents > 0
+                ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
+                : 0.0
+        },
+        testOptions: validSets.map((s, idx) => ({
+            id: s.id,
+            title: s.title,
+            subject: s.subject || "General Paper",
+            seqNum: idx + 1
+        }))
+    };
+}
+
 module.exports = {
     isSupabase,
     supabase,
@@ -1295,6 +1619,7 @@ module.exports = {
     getLatestExamAttemptByUser,
     hasAttemptForTest,
     getLeaderboardStandings,
+    getAnalyticsData,
     escapePostgrestIlike,
     deduplicateLeaderboardRows,
     normalizeCandidate

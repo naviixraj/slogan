@@ -146,6 +146,7 @@ function hideAllAdminSections() {
     const ranksSectionEl = document.getElementById("adminRanksSection");
     const profileSectionEl = document.getElementById("adminProfileSection");
     const studentsSectionEl = document.getElementById("adminStudentsSection");
+    const analyticsSectionEl = document.getElementById("analyticsSection");
 
     if (examSectionEl) examSectionEl.style.display = "none";
     if (helpSectionEl) helpSectionEl.style.display = "none";
@@ -154,16 +155,18 @@ function hideAllAdminSections() {
     if (ranksSectionEl) ranksSectionEl.style.display = "none";
     if (profileSectionEl) profileSectionEl.style.display = "none";
     if (studentsSectionEl) studentsSectionEl.style.display = "none";
+    if (analyticsSectionEl) analyticsSectionEl.style.display = "none";
     document.body.classList.remove("in-profile-tab");
 }
 
 function setActiveNav(activeBtn) {
+    const desktopAnalyticsNav = document.getElementById("desktopAnalyticsNav");
     const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
     const desktopNotesNav = document.getElementById("desktopNotesNav");
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
     const desktopRanksNav = document.getElementById("desktopRanksNav");
     const desktopProfileNav = document.getElementById("desktopProfileNav");
-    [questionsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopRanksNav, desktopProfileNav, helpNav].forEach(btn => {
+    [questionsNav, desktopAnalyticsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopRanksNav, desktopProfileNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) {
@@ -218,6 +221,8 @@ window.addEventListener("popstate", (event) => {
     try {
         if (st.slogonAdminView === "inspector" && st.setId) {
             inspectSet(st.setId);
+        } else if (st.slogonAdminView === "analytics") {
+            if (typeof showAnalyticsSection === "function") showAnalyticsSection();
         } else if (st.slogonAdminView === "upload") {
             showAddQuestionSection();
         } else if (st.slogonAdminView === "notes") {
@@ -3041,6 +3046,8 @@ function initAdminMobileTabs() {
         if (ranksSection) ranksSection.style.display = "none";
         if (profileSection) profileSection.style.display = "none";
         if (studentsSection) studentsSection.style.display = "none";
+        const analyticsSec = document.getElementById("analyticsSection");
+        if (analyticsSec) analyticsSec.style.display = "none";
         document.body.classList.remove("in-profile-tab");
     }
 
@@ -4201,6 +4208,541 @@ function initPasswordSecurityModal() {
 }
 
 // -----------------------------------------------------
+// ANALYTICS DASHBOARD (LIVE DATA + SVG CHARTS)
+// -----------------------------------------------------
+let analyticsState = {
+    range: 30,
+    paper: "all",
+    testId: "all",
+    advMode: "hourly",
+    lastData: null
+};
+
+function showAnalyticsSection() {
+    const desktopAnalyticsNav = document.getElementById("desktopAnalyticsNav");
+    setActiveNav(desktopAnalyticsNav);
+    hideAllAdminSections();
+    const analyticsSectionEl = document.getElementById("analyticsSection");
+    if (analyticsSectionEl) analyticsSectionEl.style.display = "block";
+    if (pageTitle) pageTitle.textContent = "Analytics Dashboard";
+    if (pageSubtitle) pageSubtitle.textContent = "Track. Analyse. Improve.";
+    document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+    pushAdminHistory("analytics");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    loadAdminAnalytics();
+}
+
+function buildSparklineSvg(values, strokeColor, fillColor) {
+    const arr = Array.isArray(values) && values.length ? values : [0, 0];
+    const w = 74;
+    const h = 28;
+    const pad = 2;
+    const min = Math.min(...arr);
+    const max = Math.max(...arr);
+    const span = max - min;
+    const pts = arr.map((v, i) => {
+        const x = arr.length === 1 ? w / 2 : pad + (i / (arr.length - 1)) * (w - pad * 2);
+        const y = span === 0 ? h - 6 : h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const polyPts = pts.join(" ");
+    const areaPts = `${pad},${h} ${polyPts} ${w - pad},${h}`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="74" height="28" aria-hidden="true">
+        <polygon points="${areaPts}" fill="${fillColor}" />
+        <polyline points="${polyPts}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>`;
+}
+
+function formatDeltaBadge(delta) {
+    const val = Number(delta) || 0;
+    if (val > 0) return `<span class="analytics-kpi-delta is-up">&uarr; ${val.toFixed(1)}%</span>`;
+    if (val < 0) return `<span class="analytics-kpi-delta is-down">&darr; ${Math.abs(val).toFixed(1)}%</span>`;
+    return `<span class="analytics-kpi-delta is-flat">0.0%</span>`;
+}
+
+function renderAnalyticsKpis(kpis) {
+    const grid = document.getElementById("analyticsKpiGrid");
+    if (!grid || !kpis) return;
+    const cards = [
+        {
+            label: "Total Registered Students",
+            data: kpis.totalRegistered,
+            iconBg: "#F7E7CE",
+            iconColor: "#A16207",
+            stroke: "#C89238",
+            fill: "rgba(200,146,56,0.18)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+        },
+        {
+            label: "Today's New Registrations",
+            data: kpis.todayRegistrations,
+            iconBg: "#F5E2E6",
+            iconColor: "#5B1422",
+            stroke: "#4B644A",
+            fill: "rgba(75,100,74,0.18)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`
+        },
+        {
+            label: "General Paper 1 Registrations",
+            data: kpis.paper1Registrations,
+            iconBg: "#F7E7CE",
+            iconColor: "#92400E",
+            stroke: "#5B1422",
+            fill: "rgba(91,20,34,0.15)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+        },
+        {
+            label: "Paper 2 (Tamil) Registrations",
+            data: kpis.paper2Registrations,
+            iconBg: "#E6EFE6",
+            iconColor: "#3F5940",
+            stroke: "#4B644A",
+            fill: "rgba(75,100,74,0.18)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`
+        },
+        {
+            label: "Students Attempted Tests",
+            data: kpis.studentsAttempted,
+            iconBg: "#F7E7CE",
+            iconColor: "#A16207",
+            stroke: "#C89238",
+            fill: "rgba(200,146,56,0.18)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>`
+        },
+        {
+            label: "Total Active Students",
+            data: kpis.activeStudents,
+            iconBg: "#E6EFE6",
+            iconColor: "#3F5940",
+            stroke: "#4B644A",
+            fill: "rgba(75,100,74,0.18)",
+            icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>`
+        }
+    ];
+
+    grid.innerHTML = cards.map(c => {
+        const d = c.data || { value: 0, delta: 0, sparkline: [0, 0] };
+        return `<div class="analytics-kpi-card">
+            <div class="analytics-kpi-top">
+                <span class="analytics-kpi-icon" style="background:${c.iconBg};color:${c.iconColor};">${c.icon}</span>
+                <span class="analytics-kpi-label">${c.label}</span>
+            </div>
+            <div class="analytics-kpi-bottom">
+                <div>
+                    <div class="analytics-kpi-val">${Number(d.value || 0).toLocaleString()}</div>
+                    ${formatDeltaBadge(d.delta)}
+                </div>
+                <div class="analytics-spark-wrap">${buildSparklineSvg(d.sparkline, c.stroke, c.fill)}</div>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+function renderTrendChart(trend) {
+    const box = document.getElementById("analyticsTrendChart");
+    if (!box || !trend) return;
+    const labels = trend.labels || [];
+    const curr = trend.currentSeries || [];
+    const prev = trend.previousSeries || [];
+    const n = labels.length;
+    if (!n) {
+        box.innerHTML = `<div style="padding:40px;text-align:center;color:#6B4D52;font-size:12.5px;">No registration trend data available.</div>`;
+        return;
+    }
+
+    const w = 540;
+    const h = 215;
+    const padL = 38;
+    const padR = 16;
+    const padT = 16;
+    const padB = 30;
+    const maxVal = Math.max(4, ...curr, ...prev);
+    const niceMax = Math.ceil(maxVal / 4) * 4;
+
+    const getX = i => n === 1 ? (padL + (w - padL - padR) / 2) : padL + (i / (n - 1)) * (w - padL - padR);
+    const getY = v => h - padB - (v / niceMax) * (h - padT - padB);
+
+    const gridLines = [0, 0.25, 0.5, 0.75, 1].map(ratio => {
+        const val = Math.round(niceMax * ratio);
+        const y = getY(val);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EFE4D6" stroke-width="1"/>
+                <text x="${padL - 7}" y="${y + 3}" text-anchor="end" font-size="10" fill="#7B5E62" font-weight="600">${val}</text>`;
+    }).join("");
+
+    const step = Math.max(1, Math.ceil(n / 7));
+    const xLabels = labels.map((lbl, i) => {
+        if (i % step !== 0 && i !== n - 1) return "";
+        return `<text x="${getX(i)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#7B5E62" font-weight="600">${lbl}</text>`;
+    }).join("");
+
+    const currPts = curr.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+    const prevPts = prev.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+
+    const hoverDots = labels.map((lbl, i) => {
+        const x = getX(i).toFixed(1);
+        const yc = getY(curr[i]).toFixed(1);
+        const yp = getY(prev[i]).toFixed(1);
+        return `<circle class="trend-pt-prev" cx="${x}" cy="${yp}" r="2.6" fill="#C89238" opacity="0.85"/>
+                <circle class="trend-pt-curr" cx="${x}" cy="${yc}" r="3.2" fill="#5B1422" stroke="#FFFFFF" stroke-width="1"/>
+                <rect class="trend-hover-col" data-idx="${i}" x="${(Number(x) - (w - padL - padR) / (2 * Math.max(1, n - 1))).toFixed(1)}" y="${padT}" width="${Math.max(8, (w - padL - padR) / Math.max(1, n - 1)).toFixed(1)}" height="${h - padT - padB}" fill="transparent" style="cursor:crosshair;"/>`;
+    }).join("");
+
+    box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
+            ${gridLines}
+            ${xLabels}
+            <polyline points="${prevPts}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <polyline points="${currPts}" fill="none" stroke="#5B1422" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            ${hoverDots}
+        </svg>
+        <div style="display:flex;justify-content:center;gap:18px;margin-top:6px;font-size:11.5px;font-weight:700;color:#4A2C30;">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>Current ${trend.rangeDays}D</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;border-top:2px dashed #C89238;display:inline-block;"></span>Previous ${trend.rangeDays}D</span>
+        </div>
+        <div class="analytics-tooltip" id="analyticsTrendTooltip"></div>
+    `;
+
+    const tip = document.getElementById("analyticsTrendTooltip");
+    box.querySelectorAll(".trend-hover-col").forEach(rect => {
+        rect.addEventListener("mouseenter", () => {
+            const idx = Number(rect.getAttribute("data-idx"));
+            if (!tip) return;
+            tip.innerHTML = `<div>${labels[idx]}</div><div>Registrations: <strong>${curr[idx]}</strong></div><div>Prev Period: <strong>${prev[idx]}</strong></div>`;
+            tip.style.display = "block";
+            const boxRect = box.getBoundingClientRect();
+            const rRect = rect.getBoundingClientRect();
+            tip.style.left = Math.min(boxRect.width - 140, Math.max(4, rRect.left - boxRect.left + 8)) + "px";
+            tip.style.top = "12px";
+        });
+        rect.addEventListener("mouseleave", () => {
+            if (tip) tip.style.display = "none";
+        });
+    });
+}
+
+function renderPaperDonutAndCards(split) {
+    const donutBox = document.getElementById("analyticsPaperDonut");
+    const cardsBox = document.getElementById("analyticsPaperBreakdown");
+    if (!donutBox || !cardsBox || !split) return;
+
+    const total = Number(split.total || 0);
+    const p1 = split.paper1 || { total: 0, pct: 0, daily: 0, weekly: 0, monthly: 0 };
+    const p2 = split.paper2 || { total: 0, pct: 0, daily: 0, weekly: 0, monthly: 0 };
+
+    const r = 64;
+    const c = 2 * Math.PI * r;
+    const p1Len = total > 0 ? (p1.total / total) * c : 0;
+    const p2Len = total > 0 ? (p2.total / total) * c : 0;
+
+    donutBox.innerHTML = `
+        <svg viewBox="0 0 180 180" style="width:170px;height:170px;margin:0 auto;display:block;">
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="#EFE4D6" stroke-width="24"/>
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="#5B1422" stroke-width="24"
+                stroke-dasharray="${p1Len.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 90 90)"/>
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="#4B644A" stroke-width="24"
+                stroke-dasharray="${p2Len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-p1Len).toFixed(2)}" transform="rotate(-90 90 90)"/>
+            <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#24080E">${total.toLocaleString()}</text>
+            <text x="90" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B4D52">Total Students</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:11.5px;font-weight:700;color:#3A010D;padding-left:10px;">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#5B1422;"></span>Paper 1: ${p1.total.toLocaleString()} (${p1.pct}%)</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#4B644A;"></span>Paper 2: ${p2.total.toLocaleString()} (${p2.pct}%)</span>
+        </div>
+    `;
+
+    cardsBox.innerHTML = `
+        <div class="analytics-paper-subcard">
+            <div class="analytics-paper-subhead"><span>General Paper 1</span><strong>${p1.total.toLocaleString()}</strong></div>
+            <div class="analytics-paper-metrics">
+                <div>Daily<strong>${p1.daily}</strong></div>
+                <div>Weekly<strong>${p1.weekly}</strong></div>
+                <div>Monthly<strong>${p1.monthly}</strong></div>
+            </div>
+        </div>
+        <div class="analytics-paper-subcard">
+            <div class="analytics-paper-subhead"><span>Paper 2 &ndash; Tamil</span><strong>${p2.total.toLocaleString()}</strong></div>
+            <div class="analytics-paper-metrics">
+                <div>Daily<strong>${p2.daily}</strong></div>
+                <div>Weekly<strong>${p2.weekly}</strong></div>
+                <div>Monthly<strong>${p2.monthly}</strong></div>
+            </div>
+        </div>
+    `;
+}
+
+function renderParticipationBarAndGauge(part) {
+    const barBox = document.getElementById("analyticsParticipationBar");
+    const gaugeBox = document.getElementById("analyticsParticipationGauge");
+    if (!barBox || !gaugeBox || !part) return;
+
+    const bars = [
+        { label: "Registered", val: Number(part.registered || 0), color: "#5B1422" },
+        { label: "Attempts", val: Number(part.attempts || 0), color: "#4B644A" },
+        { label: "Completed", val: Number(part.completed || 0), color: "#C89238" },
+        { label: "Not Attempted", val: Number(part.notAttempted || 0), color: "#3F4E3E" }
+    ];
+    const maxV = Math.max(4, ...bars.map(b => b.val));
+    const w = 310;
+    const h = 165;
+    const padB = 26;
+    const padT = 22;
+
+    const barsHtml = bars.map((b, i) => {
+        const bw = 42;
+        const gap = (w - bars.length * bw) / (bars.length + 1);
+        const x = gap + i * (bw + gap);
+        const bh = Math.max(4, (b.val / maxV) * (h - padT - padB));
+        const y = h - padB - bh;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="5" fill="${b.color}"/>
+                <text x="${(x + bw / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#24080E">${b.val.toLocaleString()}</text>
+                <text x="${(x + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5C3A3E">${b.label}</text>`;
+    }).join("");
+
+    barBox.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <line x1="8" y1="${h - padB}" x2="${w - 8}" y2="${h - padB}" stroke="#E5D0B7" stroke-width="1.2"/>
+        ${barsHtml}
+    </svg>`;
+
+    const pct = Math.min(100, Math.max(0, Number(part.ratePct || 0)));
+    const r = 46;
+    const c = 2 * Math.PI * r;
+    const len = (pct / 100) * c;
+    gaugeBox.innerHTML = `<div style="background:#FAF6F0;border:1px solid #EAD7C0;border-radius:14px;padding:14px 10px;text-align:center;">
+        <svg viewBox="0 0 120 120" style="width:112px;height:112px;display:block;margin:0 auto;">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="#E8DCCB" stroke-width="12"/>
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="#4B644A" stroke-width="12" stroke-linecap="round"
+                stroke-dasharray="${len.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 60 60)"/>
+            <text x="60" y="65" text-anchor="middle" font-size="19" font-weight="800" fill="#24080E">${pct.toFixed(1)}%</text>
+        </svg>
+        <div style="font-size:12px;font-weight:800;color:#3A010D;margin-top:4px;">Test Participation Rate</div>
+    </div>`;
+}
+
+function renderPaperTables(part) {
+    const box = document.getElementById("analyticsPaperTables");
+    if (!box || !part) return;
+    const p1 = part.paper1 || { registrations: 0, attempts: 0, completed: 0, notAttempted: 0 };
+    const p2 = part.paper2 || { registrations: 0, attempts: 0, completed: 0, notAttempted: 0 };
+
+    const makeCard = (title, cls, d) => `<div class="analytics-mini-table-card">
+        <div class="analytics-mini-table-head ${cls}">${title}</div>
+        <div class="analytics-mini-table-row"><span>Registrations</span><strong>${Number(d.registrations || 0).toLocaleString()}</strong></div>
+        <div class="analytics-mini-table-row"><span>Test Attempts</span><strong>${Number(d.attempts || 0).toLocaleString()}</strong></div>
+        <div class="analytics-mini-table-row"><span>Completed (Unique)</span><strong>${Number(d.completed || 0).toLocaleString()}</strong></div>
+        <div class="analytics-mini-table-row"><span>Not Attempted</span><strong>${Number(d.notAttempted || 0).toLocaleString()}</strong></div>
+    </div>`;
+
+    box.innerHTML = makeCard("General Paper 1", "is-p1", p1) + makeCard("Paper 2 &ndash; Tamil", "is-p2", p2);
+}
+
+function renderAdvancedChart(adv, mode) {
+    const box = document.getElementById("analyticsAdvancedChart");
+    if (!box || !adv) return;
+    const items = adv[mode] || adv.hourly || [];
+    if (!items.length) {
+        box.innerHTML = `<div style="padding:30px;text-align:center;color:#6B4D52;font-size:12.5px;">No activity data available.</div>`;
+        return;
+    }
+
+    const w = 440;
+    const h = 165;
+    const padL = 32;
+    const padR = 10;
+    const padT = 14;
+    const padB = 26;
+    const maxV = Math.max(4, ...items.map(x => Number(x.count || 0)));
+    const bw = Math.max(8, Math.floor((w - padL - padR) / items.length) - 5);
+    const stepX = (w - padL - padR) / items.length;
+    const labelEvery = Math.max(1, Math.ceil(items.length / 7));
+
+    const barsHtml = items.map((item, i) => {
+        const val = Number(item.count || 0);
+        const bh = val > 0 ? Math.max(3, (val / maxV) * (h - padT - padB)) : 2;
+        const x = padL + i * stepX + (stepX - bw) / 2;
+        const y = h - padB - bh;
+        const lbl = (i % labelEvery === 0 || i === items.length - 1)
+            ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B4D52">${item.label}</text>`
+            : "";
+        return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="#4B644A" style="cursor:pointer;"/>
+                ${lbl}`;
+    }).join("");
+
+    const yAxis = [0, 0.5, 1].map(r => {
+        const val = Math.round(maxV * r);
+        const y = h - padB - (val / maxV) * (h - padT - padB);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EFE4D6" stroke-width="1"/>
+                <text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#7B5E62">${val}</text>`;
+    }).join("");
+
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        ${yAxis}
+        ${barsHtml}
+    </svg>
+    <div class="analytics-tooltip" id="analyticsAdvTooltip"></div>`;
+
+    const tip = document.getElementById("analyticsAdvTooltip");
+    box.querySelectorAll(".adv-bar").forEach(rect => {
+        rect.addEventListener("mouseenter", () => {
+            const idx = Number(rect.getAttribute("data-idx"));
+            const it = items[idx];
+            if (!tip || !it) return;
+            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${mode === "activeDays" ? "active students" : "attempts"}`;
+            tip.style.display = "block";
+            const boxRect = box.getBoundingClientRect();
+            const rRect = rect.getBoundingClientRect();
+            tip.style.left = Math.min(boxRect.width - 130, Math.max(4, rRect.left - boxRect.left)) + "px";
+            tip.style.top = "6px";
+        });
+        rect.addEventListener("mouseleave", () => {
+            if (tip) tip.style.display = "none";
+        });
+    });
+}
+
+function renderKeyInsights(insights, rangeDays) {
+    const box = document.getElementById("analyticsKeyInsights");
+    if (!box || !insights) return;
+    const g = Number(insights.growthPct || 0);
+    const p = Number(insights.participationRatePct || 0);
+    const c = Number(insights.conversionRatePct || 0);
+
+    box.innerHTML = `
+        <div class="analytics-insight-item">
+            <span class="analytics-insight-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+            <div>
+                <div class="analytics-insight-val">${g > 0 ? "+" : ""}${g.toFixed(1)}%</div>
+                <div class="analytics-insight-label">Registration Growth (vs previous ${rangeDays} days)</div>
+            </div>
+        </div>
+        <div class="analytics-insight-item">
+            <span class="analytics-insight-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+            <div>
+                <div class="analytics-insight-val">${p.toFixed(1)}%</div>
+                <div class="analytics-insight-label">Test Participation Rate</div>
+            </div>
+        </div>
+        <div class="analytics-insight-item">
+            <span class="analytics-insight-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </span>
+            <div>
+                <div class="analytics-insight-val">${c.toFixed(1)}%</div>
+                <div class="analytics-insight-label">Registration &rarr; Test Conversion Rate</div>
+            </div>
+        </div>
+    `;
+}
+
+async function loadAdminAnalytics() {
+    const kpiGrid = document.getElementById("analyticsKpiGrid");
+    if (kpiGrid && !analyticsState.lastData) {
+        kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:#6B4D52;font-size:13px;">Loading live analytics...</div>`;
+    }
+    try {
+        const qs = new URLSearchParams({
+            range: String(analyticsState.range),
+            paper: analyticsState.paper,
+            testId: analyticsState.testId
+        });
+        const res = await fetch(`/api/admin/analytics?${qs.toString()}`, { credentials: "same-origin" });
+        if (!res.ok) throw new Error("Failed to load analytics");
+        const data = await res.json();
+        if (!data.success || !data.analytics) throw new Error("Invalid analytics response");
+        const a = data.analytics;
+        analyticsState.lastData = a;
+
+        // Sync test selector dropdown options
+        const testSel = document.getElementById("analyticsTestSelect");
+        if (testSel && Array.isArray(a.testOptions)) {
+            const curVal = analyticsState.testId;
+            testSel.innerHTML = `<option value="all">All Tests</option>` + a.testOptions.map(t => {
+                const label = `SET${String(t.seqNum).padStart(2, "0")} - ${t.title}`;
+                return `<option value="${String(t.id).replace(/"/g, "&quot;")}">${label.replace(/</g, "&lt;")}</option>`;
+            }).join("");
+            testSel.value = a.testOptions.some(t => String(t.id) === curVal) ? curVal : "all";
+        }
+
+        renderAnalyticsKpis(a.kpis);
+        renderTrendChart(a.registrationTrend);
+        renderPaperDonutAndCards(a.paperSplit);
+        renderParticipationBarAndGauge(a.participation);
+        renderPaperTables(a.participation);
+        renderAdvancedChart(a.advanced, analyticsState.advMode);
+        renderKeyInsights(a.insights, a.rangeDays);
+    } catch (err) {
+        if (kpiGrid) {
+            kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#B91C1C;font-size:13px;">Could not load analytics data. Please refresh.</div>`;
+        }
+    }
+}
+
+function initAdminAnalytics() {
+    const navBtn = document.getElementById("desktopAnalyticsNav");
+    if (navBtn) navBtn.addEventListener("click", showAnalyticsSection);
+
+    const mobileAnalyticsBtn = document.getElementById("adminMobileAnalyticsBtn");
+    if (mobileAnalyticsBtn) mobileAnalyticsBtn.addEventListener("click", showAnalyticsSection);
+
+    const rangeSel = document.getElementById("analyticsRangeSelect");
+    const paperSel = document.getElementById("analyticsPaperSelect");
+    const testSel = document.getElementById("analyticsTestSelect");
+    const pillsWrap = document.getElementById("analyticsTrendRangePills");
+    const advTabsWrap = document.getElementById("analyticsAdvTabs");
+
+    const syncRangeUi = (days) => {
+        analyticsState.range = Number(days);
+        if (rangeSel) rangeSel.value = String(days);
+        if (pillsWrap) {
+            pillsWrap.querySelectorAll(".analytics-range-pill").forEach(btn => {
+                btn.classList.toggle("active", Number(btn.getAttribute("data-range")) === Number(days));
+            });
+        }
+    };
+
+    if (rangeSel) {
+        rangeSel.addEventListener("change", () => {
+            syncRangeUi(rangeSel.value);
+            loadAdminAnalytics();
+        });
+    }
+    if (pillsWrap) {
+        pillsWrap.querySelectorAll(".analytics-range-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                syncRangeUi(btn.getAttribute("data-range"));
+                loadAdminAnalytics();
+            });
+        });
+    }
+    if (paperSel) {
+        paperSel.addEventListener("change", () => {
+            analyticsState.paper = paperSel.value;
+            loadAdminAnalytics();
+        });
+    }
+    if (testSel) {
+        testSel.addEventListener("change", () => {
+            analyticsState.testId = testSel.value;
+            loadAdminAnalytics();
+        });
+    }
+    if (advTabsWrap) {
+        advTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                analyticsState.advMode = btn.getAttribute("data-adv") || "hourly";
+                advTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(b => b.classList.toggle("active", b === btn));
+                if (analyticsState.lastData) {
+                    renderAdvancedChart(analyticsState.lastData.advanced, analyticsState.advMode);
+                }
+            });
+        });
+    }
+}
+
+// -----------------------------------------------------
 // INITIALIZE
 // -----------------------------------------------------
 
@@ -4208,6 +4750,7 @@ function initAdminPortal() {
     renderSets();
     bindEventListeners();
     initAdminMobileTabs();
+    initAdminAnalytics();
     initPasswordSecurityModal();
     loadAdminProfile();
     fetchSets();
