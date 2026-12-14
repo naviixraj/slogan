@@ -2871,8 +2871,10 @@ function invalidateQuestionSetsCache() {
 // Real-time Analytics Dashboard data (Admin only)
 app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
     try {
-        const rangeParam = String(req.query.range || "30").replace(/[^0-9]/g, "");
-        const rangeDays = [7, 30, 90].includes(Number(rangeParam)) ? Number(rangeParam) : 30;
+        const rawRange = String(req.query.range || "all").trim().toLowerCase();
+        const rangeDays = rawRange === "all"
+            ? "all"
+            : ([7, 30, 90].includes(Number(rawRange)) ? Number(rawRange) : "all");
         const paper = String(req.query.paper || "all").toLowerCase();
         const testId = String(req.query.testId || "all").trim();
         const analytics = await unifiedDb.getAnalyticsData({ rangeDays, paper, testId });

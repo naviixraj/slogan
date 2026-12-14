@@ -7446,8 +7446,9 @@
                     </span>
                     <div class="analytics-filters-bar">
                         <select class="analytics-select" id="analyticsRangeSelect" aria-label="Date Range">
+                            <option value="all" selected>All Time</option>
                             <option value="7">Last 7 Days</option>
-                            <option value="30" selected>Last 30 Days</option>
+                            <option value="30">Last 30 Days</option>
                             <option value="90">Last 90 Days</option>
                         </select>
                         <select class="analytics-select" id="analyticsPaperSelect" aria-label="Paper Stream">
@@ -7474,8 +7475,9 @@
                         <div class="analytics-card-head">
                             <h3>Daily Student Registration Trend</h3>
                             <div class="analytics-range-pills" id="analyticsTrendRangePills">
+                                <button type="button" class="analytics-range-pill active" data-range="all">All</button>
                                 <button type="button" class="analytics-range-pill" data-range="7">7D</button>
-                                <button type="button" class="analytics-range-pill active" data-range="30">30D</button>
+                                <button type="button" class="analytics-range-pill" data-range="30">30D</button>
                                 <button type="button" class="analytics-range-pill" data-range="90">90D</button>
                             </div>
                         </div>
@@ -8187,7 +8189,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261214-ana8"></script>
+    <script src="admin.js?v=20261215-ana9"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

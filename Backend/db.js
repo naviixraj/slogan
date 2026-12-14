@@ -1293,9 +1293,10 @@ function calcPctDelta(curr, prev) {
     return 0.0;
 }
 
-async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" } = {}) {
+async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "all" } = {}) {
     const allowedRanges = [7, 30, 90];
-    const N = allowedRanges.includes(Number(rangeDays)) ? Number(rangeDays) : 30;
+    const isAllTime = String(rangeDays).toLowerCase() === "all" || !allowedRanges.includes(Number(rangeDays));
+    const N = isAllTime ? "all" : Number(rangeDays);
     const paperFilter = ["paper1", "paper2"].includes(String(paper).toLowerCase())
         ? String(paper).toLowerCase()
         : "all";
@@ -1412,7 +1413,7 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         return true;
     });
 
-    // Build exact N-day Current vs Previous windows in IST
+    // Build exact N-day Current vs Previous windows (or full All-Time span) in IST
     const nowMs = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
     const todayKey = toIstDateKey(nowMs);
@@ -1420,17 +1421,28 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
 
     const currentKeys = [];
     const previousKeys = [];
-    for (let i = N - 1; i >= 0; i--) {
-        currentKeys.push(toIstDateKey(nowMs - i * dayMs));
-        previousKeys.push(toIstDateKey(nowMs - (i + N) * dayMs));
+    if (isAllTime) {
+        const allTimestamps = [
+            ...allStudents.map(s => s.createdMs).filter(Boolean),
+            ...allStudentAttempts.map(a => a.subMs).filter(Boolean)
+        ];
+        const earliestMs = allTimestamps.length ? Math.min(...allTimestamps) : (nowMs - 13 * dayMs);
+        const spanDays = Math.min(365, Math.max(14, Math.ceil((nowMs - earliestMs) / dayMs) + 1));
+        for (let i = spanDays - 1; i >= 0; i--) {
+            currentKeys.push(toIstDateKey(nowMs - i * dayMs));
+        }
+    } else {
+        for (let i = N - 1; i >= 0; i--) {
+            currentKeys.push(toIstDateKey(nowMs - i * dayMs));
+            previousKeys.push(toIstDateKey(nowMs - (i + N) * dayMs));
+        }
     }
     const currentSet = new Set(currentKeys);
     const previousSet = new Set(previousKeys);
+    const inRange = (dk) => (isAllTime ? Boolean(dk) : Boolean(dk && currentSet.has(dk)));
     const last7Keys = currentKeys.slice(-7);
-    const last7Set = new Set(last7Keys);
     const last30Keys = [];
     for (let i = 29; i >= 0; i--) last30Keys.push(toIstDateKey(nowMs - i * dayMs));
-    const last30Set = new Set(last30Keys);
 
     // Count registrations per dayKey
     const regByDayAll = new Map();
@@ -1451,42 +1463,43 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
     const sumKeys = (map, keys) => keys.reduce((acc, k) => acc + (map.get(k) || 0), 0);
 
     const currentSeries = currentKeys.map(k => regByDayFiltered.get(k) || 0);
-    const previousSeries = previousKeys.map(k => regByDayFiltered.get(k) || 0);
+    const previousSeries = isAllTime ? [] : previousKeys.map(k => regByDayFiltered.get(k) || 0);
 
-    const currRegTotal = sumKeys(regByDayFiltered, currentKeys);
-    const prevRegTotal = sumKeys(regByDayFiltered, previousKeys);
+    const rangeStudents = isAllTime ? filteredStudents : filteredStudents.filter(s => inRange(s.dateKey));
+    const rangeAttempts = isAllTime ? filteredAttempts : filteredAttempts.filter(a => inRange(a.dateKey));
+
+    const currRegTotal = isAllTime ? rangeStudents.length : sumKeys(regByDayFiltered, currentKeys);
+    const prevRegTotal = isAllTime ? 0 : sumKeys(regByDayFiltered, previousKeys);
 
     const todayNew = regByDayFiltered.get(todayKey) || 0;
     const yesterdayNew = regByDayFiltered.get(yesterdayKey) || 0;
 
     const p1All = allStudents.filter(s => s.stream === "paper1").length;
     const p2All = allStudents.filter(s => s.stream === "paper2").length;
-    const p1Curr = sumKeys(regByDayP1, currentKeys);
-    const p1Prev = sumKeys(regByDayP1, previousKeys);
-    const p2Curr = sumKeys(regByDayP2, currentKeys);
-    const p2Prev = sumKeys(regByDayP2, previousKeys);
+    const p1Curr = isAllTime ? p1All : sumKeys(regByDayP1, currentKeys);
+    const p1Prev = isAllTime ? 0 : sumKeys(regByDayP1, previousKeys);
+    const p2Curr = isAllTime ? p2All : sumKeys(regByDayP2, currentKeys);
+    const p2Prev = isAllTime ? 0 : sumKeys(regByDayP2, previousKeys);
 
     // Attempts & Active students in Current vs Previous window
     const attCurrUsers = new Set();
     const attPrevUsers = new Set();
-    const attAllUsers = new Set();
     const attUsersByDay = new Map();
 
     filteredAttempts.forEach(a => {
-        attAllUsers.add(a.userId);
+        if (inRange(a.dateKey)) attCurrUsers.add(a.userId);
+        else if (!isAllTime && previousSet.has(a.dateKey)) attPrevUsers.add(a.userId);
         if (a.dateKey) {
             if (!attUsersByDay.has(a.dateKey)) attUsersByDay.set(a.dateKey, new Set());
             attUsersByDay.get(a.dateKey).add(a.userId);
-            if (currentSet.has(a.dateKey)) attCurrUsers.add(a.userId);
-            else if (previousSet.has(a.dateKey)) attPrevUsers.add(a.userId);
         }
     });
 
     const activeCurrUsers = new Set(attCurrUsers);
     const activePrevUsers = new Set(attPrevUsers);
     filteredStudents.forEach(s => {
-        if (currentSet.has(s.dateKey)) activeCurrUsers.add(s.userId.toLowerCase());
-        else if (previousSet.has(s.dateKey)) activePrevUsers.add(s.userId.toLowerCase());
+        if (inRange(s.dateKey)) activeCurrUsers.add(s.userId.toLowerCase());
+        else if (!isAllTime && previousSet.has(s.dateKey)) activePrevUsers.add(s.userId.toLowerCase());
     });
 
     const sparkKeys = currentKeys.slice(-14);
@@ -1501,26 +1514,33 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         return set.size;
     });
 
-    // Paper-wise Participation Breakdown
+    // Paper-wise Participation Breakdown scoped to selected time period
+    const p1RangeStudents = allStudents.filter(s => s.stream === "paper1" && (isAllTime || inRange(s.dateKey)));
+    const p2RangeStudents = allStudents.filter(s => s.stream === "paper2" && (isAllTime || inRange(s.dateKey)));
     const p1AttemptUsers = new Set();
     const p2AttemptUsers = new Set();
     let p1AttemptTotal = 0;
     let p2AttemptTotal = 0;
-    allStudentAttempts.filter(a => testFilter === "all" || a.testId === testFilter).forEach(a => {
-        if (a.stream === "paper1") {
-            p1AttemptTotal++;
-            p1AttemptUsers.add(a.userId);
-        } else {
-            p2AttemptTotal++;
-            p2AttemptUsers.add(a.userId);
-        }
-    });
+    allStudentAttempts
+        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilter))
+        .forEach(a => {
+            if (a.stream === "paper1") {
+                p1AttemptTotal++;
+                p1AttemptUsers.add(a.userId);
+            } else {
+                p2AttemptTotal++;
+                p2AttemptUsers.add(a.userId);
+            }
+        });
+    const p1NotAttempted = p1RangeStudents.filter(s => !p1AttemptUsers.has(s.userId.toLowerCase())).length;
+    const p2NotAttempted = p2RangeStudents.filter(s => !p2AttemptUsers.has(s.userId.toLowerCase())).length;
 
-    const totalFilteredStudents = filteredStudents.length;
-    const completedUnique = attAllUsers.size;
-    const notAttemptedCount = Math.max(0, totalFilteredStudents - completedUnique);
-    const participationRatePct = totalFilteredStudents > 0
-        ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
+    const totalRangeStudents = rangeStudents.length;
+    const completedUnique = attCurrUsers.size;
+    const notAttemptedCount = rangeStudents.filter(s => !attCurrUsers.has(s.userId.toLowerCase())).length;
+    const attemptedRangeStudents = Math.max(0, totalRangeStudents - notAttemptedCount);
+    const participationRatePct = totalRangeStudents > 0
+        ? Number(((attemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
         : 0.0;
 
     // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Registrations (Mon - Sun), Active Days (last 14 days)
@@ -1532,8 +1552,8 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
     const dayWiseBuckets = dayLabels.map(label => ({ label, count: 0 }));
 
     const istOffsetMs = 5.5 * 60 * 60 * 1000;
-    filteredStudents.forEach(s => {
-        if (!s.createdMs || !s.dateKey || !currentSet.has(s.dateKey)) return;
+    rangeStudents.forEach(s => {
+        if (!s.createdMs) return;
         const d = new Date(s.createdMs + istOffsetMs);
         const hr = d.getUTCHours();
         if (hr >= 0 && hr <= 23) {
@@ -1550,9 +1570,9 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
 
     const showP1 = paperFilter === "all" || paperFilter === "paper1";
     const showP2 = paperFilter === "all" || paperFilter === "paper2";
-    const splitBaseTotal = totalFilteredStudents;
-    const p1SplitCount = showP1 ? p1All : 0;
-    const p2SplitCount = showP2 ? p2All : 0;
+    const splitBaseTotal = totalRangeStudents;
+    const p1SplitCount = showP1 ? p1Curr : 0;
+    const p2SplitCount = showP2 ? p2Curr : 0;
     const p1Pct = splitBaseTotal > 0 ? Number(((p1SplitCount / splitBaseTotal) * 100).toFixed(1)) : 0;
     const p2Pct = splitBaseTotal > 0 ? Number(((p2SplitCount / splitBaseTotal) * 100).toFixed(1)) : 0;
 
@@ -1568,18 +1588,20 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
 
     return {
         rangeDays: N,
+        isAllTime,
         paper: paperFilter,
         testId: testFilter,
         kpis: {
-            totalRegistered: { value: totalFilteredStudents, delta: calcPctDelta(currRegTotal, prevRegTotal), sparkline: sparkTotal },
-            todayRegistrations: { value: todayNew, delta: calcPctDelta(todayNew, yesterdayNew), sparkline: sparkToday },
-            paper1Registrations: { value: showP1 ? p1All : 0, delta: showP1 ? calcPctDelta(p1Curr, p1Prev) : 0, sparkline: showP1 ? sparkP1 : [0, 0], hidden: !showP1 },
-            paper2Registrations: { value: showP2 ? p2All : 0, delta: showP2 ? calcPctDelta(p2Curr, p2Prev) : 0, sparkline: showP2 ? sparkP2 : [0, 0], hidden: !showP2 },
-            studentsAttempted: { value: attCurrUsers.size, delta: calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
-            activeStudents: { value: activeCurrUsers.size, delta: calcPctDelta(activeCurrUsers.size, activePrevUsers.size), sparkline: sparkActive }
+            totalRegistered: { value: totalRangeStudents, delta: isAllTime ? null : calcPctDelta(currRegTotal, prevRegTotal), sparkline: sparkTotal },
+            todayRegistrations: { value: todayNew, delta: isAllTime ? null : calcPctDelta(todayNew, yesterdayNew), sparkline: sparkToday },
+            paper1Registrations: { value: showP1 ? p1Curr : 0, delta: isAllTime ? null : (showP1 ? calcPctDelta(p1Curr, p1Prev) : 0), sparkline: showP1 ? sparkP1 : [0, 0], hidden: !showP1 },
+            paper2Registrations: { value: showP2 ? p2Curr : 0, delta: isAllTime ? null : (showP2 ? calcPctDelta(p2Curr, p2Prev) : 0), sparkline: showP2 ? sparkP2 : [0, 0], hidden: !showP2 },
+            studentsAttempted: { value: completedUnique, delta: isAllTime ? null : calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
+            activeStudents: { value: activeCurrUsers.size, delta: isAllTime ? null : calcPctDelta(activeCurrUsers.size, activePrevUsers.size), sparkline: sparkActive }
         },
         registrationTrend: {
             rangeDays: N,
+            isAllTime,
             labels: currentKeys.map(formatShortDateLabel),
             rawKeys: currentKeys,
             currentSeries,
@@ -1605,24 +1627,24 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
             }
         },
         participation: {
-            registered: totalFilteredStudents,
-            attempts: filteredAttempts.length,
+            registered: totalRangeStudents,
+            attempts: rangeAttempts.length,
             completed: completedUnique,
             notAttempted: notAttemptedCount,
             ratePct: participationRatePct,
             paper1: {
                 visible: showP1,
-                registrations: showP1 ? p1All : 0,
+                registrations: showP1 ? p1RangeStudents.length : 0,
                 attempts: showP1 ? p1AttemptTotal : 0,
                 completed: showP1 ? p1AttemptUsers.size : 0,
-                notAttempted: showP1 ? Math.max(0, p1All - p1AttemptUsers.size) : 0
+                notAttempted: showP1 ? p1NotAttempted : 0
             },
             paper2: {
                 visible: showP2,
-                registrations: showP2 ? p2All : 0,
+                registrations: showP2 ? p2RangeStudents.length : 0,
                 attempts: showP2 ? p2AttemptTotal : 0,
                 completed: showP2 ? p2AttemptUsers.size : 0,
-                notAttempted: showP2 ? Math.max(0, p2All - p2AttemptUsers.size) : 0
+                notAttempted: showP2 ? p2NotAttempted : 0
             }
         },
         advanced: {
@@ -1631,11 +1653,11 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
             activeDays: activeDaysBuckets
         },
         insights: {
-            growthPct: calcPctDelta(currRegTotal, prevRegTotal),
+            isAllTime,
+            totalRegistrations: totalRangeStudents,
+            growthPct: isAllTime ? null : calcPctDelta(currRegTotal, prevRegTotal),
             participationRatePct,
-            conversionRatePct: totalFilteredStudents > 0
-                ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
-                : 0.0
+            conversionRatePct: participationRatePct
         },
         testOptions: filteredTestOptions
     };

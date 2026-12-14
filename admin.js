@@ -4211,7 +4211,7 @@ function initPasswordSecurityModal() {
 // ANALYTICS DASHBOARD (LIVE DATA + SVG CHARTS)
 // -----------------------------------------------------
 let analyticsState = {
-    range: 30,
+    range: "all",
     paper: "all",
     testId: "all",
     advMode: "hourly",
@@ -4274,6 +4274,7 @@ function buildSparklineSvg(values, strokeColor, fillColor) {
 }
 
 function formatDeltaBadge(delta) {
+    if (delta === null || delta === undefined) return "";
     const val = Number(delta) || 0;
     if (val > 0) return `<span class="analytics-kpi-delta is-up">&uarr; ${val.toFixed(1)}%</span>`;
     if (val < 0) return `<span class="analytics-kpi-delta is-down">&darr; ${Math.abs(val).toFixed(1)}%</span>`;
@@ -4364,9 +4365,10 @@ function renderAnalyticsKpis(kpis) {
 function renderTrendChart(trend) {
     const box = document.getElementById("analyticsTrendChart");
     if (!box || !trend) return;
+    const isAllTime = Boolean(trend.isAllTime || trend.rangeDays === "all");
     const labels = trend.labels || [];
     const curr = trend.currentSeries || [];
-    const prev = trend.previousSeries || [];
+    const prev = isAllTime ? [] : (trend.previousSeries || []);
     const n = labels.length;
     if (!n) {
         box.innerHTML = `<div style="padding:40px;text-align:center;color:#6B4D52;font-size:12.5px;">No registration trend data available.</div>`;
@@ -4399,20 +4401,27 @@ function renderTrendChart(trend) {
     }).join("");
 
     const currPtsObj = curr.map((v, i) => ({ x: getX(i), y: getY(v) }));
-    const prevPtsObj = prev.map((v, i) => ({ x: getX(i), y: getY(v) }));
     const currCurveD = buildSmoothCurvePath(currPtsObj, padT, h - padB);
-    const prevCurveD = buildSmoothCurvePath(prevPtsObj, padT, h - padB);
+    const prevPtsObj = isAllTime ? [] : prev.map((v, i) => ({ x: getX(i), y: getY(v) }));
+    const prevCurveD = isAllTime ? "" : buildSmoothCurvePath(prevPtsObj, padT, h - padB);
 
     const hoverDots = labels.map((lbl, i) => {
         const x = getX(i).toFixed(1);
         const yc = getY(curr[i]).toFixed(1);
-        const yp = getY(prev[i]).toFixed(1);
-        return `<circle class="trend-pt-prev" cx="${x}" cy="${yp}" r="2.6" fill="#C89238" opacity="0.85"/>
+        const prevDot = !isAllTime && prev[i] !== undefined
+            ? `<circle class="trend-pt-prev" cx="${x}" cy="${getY(prev[i]).toFixed(1)}" r="2.6" fill="#C89238" opacity="0.85"/>`
+            : "";
+        return `${prevDot}
                 <circle class="trend-pt-curr" cx="${x}" cy="${yc}" r="3.2" fill="#5B1422" stroke="#FFFFFF" stroke-width="1"/>
                 <rect class="trend-hover-col" data-idx="${i}" x="${(Number(x) - (w - padL - padR) / (2 * Math.max(1, n - 1))).toFixed(1)}" y="${padT}" width="${Math.max(8, (w - padL - padR) / Math.max(1, n - 1)).toFixed(1)}" height="${h - padT - padB}" fill="transparent" style="cursor:crosshair;"/>`;
     }).join("");
 
     const currAreaD = `${currCurveD} L ${getX(n - 1).toFixed(1)},${(h - padB).toFixed(1)} L ${getX(0).toFixed(1)},${(h - padB).toFixed(1)} Z`;
+
+    const legendHtml = isAllTime
+        ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>All-Time Registrations</span>`
+        : `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>Current ${trend.rangeDays}D</span>
+           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;border-top:2px dashed #C89238;display:inline-block;"></span>Previous ${trend.rangeDays}D</span>`;
 
     box.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
@@ -4425,13 +4434,12 @@ function renderTrendChart(trend) {
             ${gridLines}
             ${xLabels}
             <path d="${currAreaD}" fill="url(#trendCurrGrad)"/>
-            <path d="${prevCurveD}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+            ${prevCurveD ? `<path d="${prevCurveD}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>` : ""}
             <path d="${currCurveD}" fill="none" stroke="#5B1422" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             ${hoverDots}
         </svg>
         <div style="display:flex;justify-content:center;gap:18px;margin-top:6px;font-size:11.5px;font-weight:700;color:#4A2C30;">
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>Current ${trend.rangeDays}D</span>
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;border-top:2px dashed #C89238;display:inline-block;"></span>Previous ${trend.rangeDays}D</span>
+            ${legendHtml}
         </div>
         <div class="analytics-tooltip" id="analyticsTrendTooltip"></div>
     `;
@@ -4441,7 +4449,9 @@ function renderTrendChart(trend) {
         rect.addEventListener("mouseenter", () => {
             const idx = Number(rect.getAttribute("data-idx"));
             if (!tip) return;
-            tip.innerHTML = `<div>${labels[idx]}</div><div>Registrations: <strong>${curr[idx]}</strong></div><div>Prev Period: <strong>${prev[idx]}</strong></div>`;
+            tip.innerHTML = isAllTime
+                ? `<div>${labels[idx]}</div><div>Registrations: <strong>${curr[idx]}</strong></div>`
+                : `<div>${labels[idx]}</div><div>Registrations: <strong>${curr[idx]}</strong></div><div>Prev Period: <strong>${prev[idx]}</strong></div>`;
             tip.style.display = "block";
             const boxRect = box.getBoundingClientRect();
             const rRect = rect.getBoundingClientRect();
@@ -4651,9 +4661,16 @@ function renderAdvancedChart(adv, mode) {
 function renderKeyInsights(insights, rangeDays) {
     const box = document.getElementById("analyticsKeyInsights");
     if (!box || !insights) return;
+    const isAllTime = Boolean(insights.isAllTime || rangeDays === "all");
     const g = Number(insights.growthPct || 0);
     const p = Number(insights.participationRatePct || 0);
     const c = Number(insights.conversionRatePct || 0);
+    const firstVal = isAllTime
+        ? Number(insights.totalRegistrations || 0).toLocaleString()
+        : `${g > 0 ? "+" : ""}${g.toFixed(1)}%`;
+    const firstLabel = isAllTime
+        ? "Total Registrations (All Time)"
+        : `Registration Growth (vs previous ${rangeDays} days)`;
 
     box.innerHTML = `
         <div class="analytics-insight-item">
@@ -4661,8 +4678,8 @@ function renderKeyInsights(insights, rangeDays) {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
             </span>
             <div>
-                <div class="analytics-insight-val">${g > 0 ? "+" : ""}${g.toFixed(1)}%</div>
-                <div class="analytics-insight-label">Registration Growth (vs previous ${rangeDays} days)</div>
+                <div class="analytics-insight-val">${firstVal}</div>
+                <div class="analytics-insight-label">${firstLabel}</div>
             </div>
         </div>
         <div class="analytics-insight-item">
@@ -4873,11 +4890,12 @@ function initAdminAnalytics() {
     const advTabsWrap = document.getElementById("analyticsAdvTabs");
 
     const syncRangeUi = (days) => {
-        analyticsState.range = Number(days);
-        if (rangeSel) rangeSel.value = String(days);
+        const normalized = String(days).toLowerCase() === "all" ? "all" : Number(days);
+        analyticsState.range = normalized;
+        if (rangeSel) rangeSel.value = String(normalized);
         if (pillsWrap) {
             pillsWrap.querySelectorAll(".analytics-range-pill").forEach(btn => {
-                btn.classList.toggle("active", Number(btn.getAttribute("data-range")) === Number(days));
+                btn.classList.toggle("active", String(btn.getAttribute("data-range")).toLowerCase() === String(normalized));
             });
         }
     };
