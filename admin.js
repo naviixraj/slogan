@@ -475,6 +475,13 @@ function renderSets() {
         return matchesSearch && matchesFilter && matchesPaper;
     });
 
+    const orderedAll = [...activeSets].sort((a, b) => {
+        const idA = String(a.id || "").trim();
+        const idB = String(b.id || "").trim();
+        return idA.localeCompare(idB, undefined, { numeric: true, sensitivity: 'base' });
+    });
+    orderedAll.forEach((s, i) => { s._seqNum = i + 1; });
+
     // Sort question sets in sequential order (SET01, SET02, SET03, ...)
     matches.sort((a, b) => {
         const idA = String(a.id || "").trim();
@@ -552,11 +559,12 @@ function renderSets() {
         return row;
     };
 
-    const buildAvailableCard = (set) => {
+    const buildAvailableCard = (set, idx) => {
         const qCount = set.questions_count !== undefined ? set.questions_count : (set.questionsCount || (set.questions ? set.questions.length : 0));
         const dur = set.duration || 180;
         const subj = set.subject || "All";
-        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase()}`;
+        const seqNum = set._seqNum || (idx + 1);
+        const codeLabel = `EXAM SET${String(seqNum).padStart(2, "0")}`;
         const isTesting = String(set.status || "").toLowerCase() === "testing";
 
         const card = document.createElement("article");
@@ -696,7 +704,8 @@ function renderSets() {
         const qCount = set.questions_count !== undefined ? set.questions_count : (set.questionsCount || (set.questions ? set.questions.length : 0));
         const dur = set.duration || 180;
         const subj = set.subject || "All";
-        const codeLabel = `EXAM ${String(set.id || "SET01").toUpperCase()}`;
+        const seqNum = set._seqNum || (idx + 1);
+        const codeLabel = `EXAM SET${String(seqNum).padStart(2, "0")}`;
         const indexLabel = String(idx + 1).padStart(2, "0");
 
         const card = document.createElement("article");

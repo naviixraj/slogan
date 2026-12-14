@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.13-5",
+  "version": "2026.12.13-6",
   "title": "New Update Available",
-  "message": "Added Syllogism (Statements & Conclusions) structure support and Pattern 10 in Authoring Guide."
+  "message": "Exam Set numbers now stay sequentially ordered (SET01, SET02, ...) with no gaps after deletions."
 }

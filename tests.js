@@ -208,6 +208,14 @@ function renderTests() {
         return idA.localeCompare(idB, undefined, { numeric: true, sensitivity: 'base' });
     });
 
+    const orderedAllTests = [...mockTests].sort((a, b) => {
+        const isDbA = a.isDb ? 1 : 0;
+        const isDbB = b.isDb ? 1 : 0;
+        if (isDbA !== isDbB) return isDbB - isDbA;
+        return String(a.id || "").trim().localeCompare(String(b.id || "").trim(), undefined, { numeric: true, sensitivity: 'base' });
+    });
+    orderedAllTests.forEach((t, i) => { t._seqNum = i + 1; });
+
     if (resultCount) {
         resultCount.textContent = `Showing ${matches.length} of ${mockTests.length} examinations`;
     }
@@ -234,11 +242,12 @@ function renderTests() {
     }
 
     // Helper: create Available Exam structured card
-    function buildAvailableCard(test) {
+    function buildAvailableCard(test, idx) {
         const qCount = test.questionsCount || test.questions_count || 150;
         const dur = test.duration || 180;
         const subj = test.subject || "General Paper";
-        const codeLabel = `EXAM ${String(test.id || "SET01").toUpperCase()}`;
+        const seqNum = test._seqNum || ((idx || 0) + 1);
+        const codeLabel = `EXAM SET${String(seqNum).padStart(2, "0")}`;
 
         const card = document.createElement("article");
         card.className = "avail-exam-card";
@@ -388,7 +397,8 @@ function renderTests() {
         const qCount = test.questionsCount || test.questions_count || 150;
         const dur = test.duration || 180;
         const subj = test.subject || "General Paper";
-        const codeLabel = `EXAM ${String(test.id || "MOCK02").toUpperCase()}`;
+        const seqNum = test._seqNum || (idx + 1);
+        const codeLabel = `EXAM SET${String(seqNum).padStart(2, "0")}`;
         const indexLabel = String(idx + 1).padStart(2, "0");
 
         const card = document.createElement("article");
