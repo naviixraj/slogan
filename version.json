@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-2",
+  "version": "2026.12.14-3",
   "title": "New Update Available",
-  "message": "Added live SLOGON Academy Analytics Dashboard with 7D/30D/90D comparisons, paper-wise metrics, and hourly insights."
+  "message": "Fixed Analytics Dashboard live data loading from Supabase and removed duplicate title."
 }
