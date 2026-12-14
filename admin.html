@@ -6133,27 +6133,38 @@
             background: #FAF6F0;
             border: 1px solid #EAD7C0;
             border-radius: 12px;
-            padding: 11px 14px;
+            overflow: hidden;
+            padding: 0;
         }
         .analytics-paper-subhead {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 800;
             color: #3A010D;
-            margin-bottom: 6px;
+            background: #F4EAE0;
+            padding: 9px 14px;
+            margin-bottom: 0;
         }
         .analytics-paper-metrics {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+        .analytics-paper-metrics > div {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 14px;
+            border-top: 1px solid #EAD7C0;
+            font-size: 12px;
+            font-weight: 600;
             color: #6B4D52;
         }
         .analytics-paper-metrics strong {
-            display: block;
-            font-size: 13px;
+            font-size: 12.5px;
+            font-weight: 800;
             color: #24080E;
         }
         .analytics-funnel-wrap {
