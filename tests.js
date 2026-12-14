@@ -1081,6 +1081,9 @@ function renderUnitSelectorForPaper(paperKey) {
     studyPaperSelectorView.style.display = "none";
     if (studyNotesListView) studyNotesListView.style.display = "none";
     studyUnitSelectorView.style.display = "block";
+    if (typeof pushStudentHistory === "function") {
+        pushStudentHistory({ slogonView: "notes", notesStep: "units", paper: paperKey });
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     // Silently refresh in background in case new notes were just published
@@ -1176,6 +1179,9 @@ function renderStudyNotesForUnit(paperKey, unitNum) {
 
     studyUnitSelectorView.style.display = "none";
     studyNotesListView.style.display = "block";
+    if (typeof pushStudentHistory === "function") {
+        pushStudentHistory({ slogonView: "notes", notesStep: "list", paper: currentSelectedPaper || paperKey, unit: unitNum });
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1241,6 +1247,57 @@ homeFilterChips.forEach(chip => {
    DASHBOARD NAVIGATION
    ----------------------------------------------------- */
 
+window.__slogonHandlingPopstate = false;
+function pushStudentHistory(viewState) {
+    if (window.__slogonHandlingPopstate) return;
+    try {
+        const cur = window.history.state || {};
+        if (
+            cur.slogonView === viewState.slogonView &&
+            cur.notesStep === viewState.notesStep &&
+            cur.paper === viewState.paper &&
+            cur.unit === viewState.unit
+        ) {
+            return;
+        }
+        window.history.pushState(viewState, "");
+    } catch (_) {}
+}
+try {
+    if (!window.history.state || !window.history.state.slogonView) {
+        window.history.replaceState({ slogonView: "home" }, "");
+    }
+} catch (_) {}
+
+window.addEventListener("popstate", (event) => {
+    const openModal = document.querySelector(".modal.open, #notificationsModal[style*='flex'], #studentPasswordModal[style*='flex']");
+    if (openModal) {
+        const closeBtn = openModal.querySelector(".modal-close-icon-btn, #closeNotifModalBtn, #cancelStudentPasswordBtn, [id*='Close'], [id*='close']");
+        if (closeBtn) closeBtn.click();
+        else openModal.classList.remove("open");
+    }
+
+    const st = (event && event.state && event.state.slogonView) ? event.state : { slogonView: "home" };
+    window.__slogonHandlingPopstate = true;
+    try {
+        if (st.slogonView === "help") {
+            showHelp();
+        } else if (st.slogonView === "notes") {
+            switchStudentTab("notes");
+            if (st.notesStep === "list" && st.paper && st.unit) {
+                renderUnitSelectorForPaper(st.paper);
+                renderStudyNotesForUnit(st.paper, st.unit);
+            } else if (st.notesStep === "units" && st.paper) {
+                renderUnitSelectorForPaper(st.paper);
+            }
+        } else {
+            switchStudentTab(st.slogonView || "home");
+        }
+    } finally {
+        window.__slogonHandlingPopstate = false;
+    }
+});
+
 function showExaminations() {
     switchStudentTab("home");
 }
@@ -1262,6 +1319,7 @@ function showHelp() {
     helpSection.style.display = "block";
 
     setActiveStudentDesktopNav(helpNav);
+    pushStudentHistory({ slogonView: "help" });
 
     pageTitle.textContent = "Help";
     pageSubtitle.textContent =
@@ -1790,6 +1848,10 @@ function switchStudentTab(tabName) {
     if (tabName === "notes") {
         if (studyPaperSelectorView) studyPaperSelectorView.style.display = "block";
         if (studyNotesListView) studyNotesListView.style.display = "none";
+    }
+
+    if (typeof pushStudentHistory === "function") {
+        pushStudentHistory({ slogonView: tabName });
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });

@@ -190,6 +190,54 @@ function resetSearchBar(inputEl, renderFn) {
     }
 }
 
+window.__slogonAdminHandlingPopstate = false;
+function pushAdminHistory(view, extra = {}) {
+    if (window.__slogonAdminHandlingPopstate) return;
+    try {
+        const cur = window.history.state || {};
+        if (cur.slogonAdminView === view && cur.setId === extra.setId) return;
+        window.history.pushState({ slogonAdminView: view, ...extra }, "");
+    } catch (_) {}
+}
+try {
+    if (!window.history.state || !window.history.state.slogonAdminView) {
+        window.history.replaceState({ slogonAdminView: "questions" }, "");
+    }
+} catch (_) {}
+
+window.addEventListener("popstate", (event) => {
+    const openModal = document.querySelector(".modal.open");
+    if (openModal) {
+        const closeBtn = openModal.querySelector(".modal-close-icon-btn, [id*='Close'], [id*='close']");
+        if (closeBtn) closeBtn.click();
+        else openModal.classList.remove("open");
+    }
+
+    const st = (event && event.state && event.state.slogonAdminView) ? event.state : { slogonAdminView: "questions" };
+    window.__slogonAdminHandlingPopstate = true;
+    try {
+        if (st.slogonAdminView === "inspector" && st.setId) {
+            inspectSet(st.setId);
+        } else if (st.slogonAdminView === "upload") {
+            showAddQuestionSection();
+        } else if (st.slogonAdminView === "notes") {
+            showNotesSection();
+        } else if (st.slogonAdminView === "help") {
+            showHelpSection();
+        } else if (st.slogonAdminView === "students") {
+            document.getElementById("desktopStudentsNav")?.click();
+        } else if (st.slogonAdminView === "ranks") {
+            document.getElementById("desktopRanksNav")?.click();
+        } else if (st.slogonAdminView === "profile") {
+            document.getElementById("desktopProfileNav")?.click();
+        } else {
+            showQuestionsSection();
+        }
+    } finally {
+        window.__slogonAdminHandlingPopstate = false;
+    }
+});
+
 function showQuestionsSection() {
     setActiveNav(questionsNav);
     resetSearchBar(searchInput, renderSets);
@@ -202,6 +250,7 @@ function showQuestionsSection() {
         document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.toggle("active", b === tabHomeBtn));
     }
     backToSets();
+    pushAdminHistory("questions");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -217,6 +266,7 @@ function showAddQuestionSection() {
     if (addQSec) addQSec.style.display = "block";
     if (pageTitle) pageTitle.textContent = "Upload Question Set";
     if (pageSubtitle) pageSubtitle.textContent = "Publish and schedule examination question banks with automated formatting.";
+    pushAdminHistory("upload");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -241,6 +291,7 @@ function showNotesSection() {
     if (addTab) addTab.classList.add("active");
     if (listTab) listTab.classList.remove("active");
     if (typeof window.loadAdminUploadedNotes === "function") window.loadAdminUploadedNotes();
+    pushAdminHistory("notes");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -251,6 +302,7 @@ function showHelpSection() {
     if (helpSection) helpSection.style.display = "block";
     if (pageTitle) pageTitle.textContent = "Administrator Help";
     if (pageSubtitle) pageSubtitle.textContent = "Guidance on Excel question formats, auto-splitting, and paper stream assignments.";
+    pushAdminHistory("help");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1080,6 +1132,9 @@ async function inspectSet(setId, options = {}) {
 
         if (setsDirectoryView) setsDirectoryView.style.display = "none";
         if (questionsInspectorView) questionsInspectorView.style.display = "block";
+        if (!options.skipSkeleton) {
+            pushAdminHistory("inspector", { setId });
+        }
 
         let set = activeSets.find(s => s.id === setId);
 
@@ -1177,6 +1232,7 @@ function backToSets() {
     if (setsDirectoryView) setsDirectoryView.style.display = "block";
     if (pageTitle) pageTitle.textContent = "Examinations";
     if (pageSubtitle) pageSubtitle.textContent = "Browse your available question sets and split question banks.";
+    pushAdminHistory("questions");
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -2941,6 +2997,7 @@ async function loadAdminLeaderboard(colony) {
             const ranksSection = document.getElementById("adminRanksSection");
             if (ranksSection) ranksSection.style.display = "block";
             if (typeof setActiveNav === "function") setActiveNav(desktopRanksNav);
+            pushAdminHistory("ranks");
             window.scrollTo(0, 0);
             loadAdminLeaderboard(activeAdminColony);
         });
@@ -3091,6 +3148,7 @@ function initAdminMobileTabs() {
         if (pageTitle) pageTitle.textContent = "Students";
         if (pageSubtitle) pageSubtitle.textContent = "View, search, and export registered student accounts.";
         if (studentsSection) studentsSection.style.display = "block";
+        pushAdminHistory("students");
         window.scrollTo({ top: 0, behavior: "smooth" });
 
         const tbody = document.getElementById("adminStudentsTableBody");
@@ -3540,6 +3598,7 @@ function initAdminMobileTabs() {
             if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
             document.body.classList.add("in-profile-tab");
+            pushAdminHistory("profile");
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }
@@ -3554,6 +3613,7 @@ function initAdminMobileTabs() {
             if (pageSubtitle) pageSubtitle.textContent = "Manage your administrator account, security, and session.";
             if (profileSection) profileSection.style.display = "block";
             document.body.classList.add("in-profile-tab");
+            pushAdminHistory("profile");
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
     }

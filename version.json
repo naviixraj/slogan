@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.13-6",
+  "version": "2026.12.14-1",
   "title": "New Update Available",
-  "message": "Exam Set numbers now stay sequentially ordered (SET01, SET02, ...) with no gaps after deletions."
+  "message": "Added step-by-step mobile Back button navigation across Student and Admin portals."
 }
