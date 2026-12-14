@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-5",
+  "version": "2026.12.14-6",
   "title": "New Update Available",
-  "message": "Modernized Analytics Dashboard UI and added shape-matched skeleton loaders for all charts and cards."
+  "message": "Upgraded Analytics Dashboard with modern glass filter bar, clean card headers, pill badges, and Refresh button."
 }

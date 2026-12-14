@@ -4842,6 +4842,9 @@ function initAdminAnalytics() {
     const navBtn = document.getElementById("desktopAnalyticsNav");
     if (navBtn) navBtn.addEventListener("click", showAnalyticsSection);
 
+    const refreshBtn = document.getElementById("analyticsRefreshBtn");
+    if (refreshBtn) refreshBtn.addEventListener("click", loadAdminAnalytics);
+
     const mobileAnalyticsBtn = document.getElementById("adminMobileAnalyticsBtn");
     if (mobileAnalyticsBtn) mobileAnalyticsBtn.addEventListener("click", showAnalyticsSection);
 
