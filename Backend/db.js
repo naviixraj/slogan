@@ -1549,9 +1549,23 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         count: sparkActive[idx]
     }));
 
-    const totalAllStudents = allStudents.length;
-    const p1Pct = totalAllStudents > 0 ? Number(((p1All / totalAllStudents) * 100).toFixed(1)) : 0;
-    const p2Pct = totalAllStudents > 0 ? Number(((p2All / totalAllStudents) * 100).toFixed(1)) : 0;
+    const showP1 = paperFilter === "all" || paperFilter === "paper1";
+    const showP2 = paperFilter === "all" || paperFilter === "paper2";
+    const splitBaseTotal = totalFilteredStudents;
+    const p1SplitCount = showP1 ? p1All : 0;
+    const p2SplitCount = showP2 ? p2All : 0;
+    const p1Pct = splitBaseTotal > 0 ? Number(((p1SplitCount / splitBaseTotal) * 100).toFixed(1)) : 0;
+    const p2Pct = splitBaseTotal > 0 ? Number(((p2SplitCount / splitBaseTotal) * 100).toFixed(1)) : 0;
+
+    const filteredTestOptions = validSets
+        .map((s, idx) => ({
+            id: s.id,
+            title: s.title,
+            subject: s.subject || "General Paper",
+            stream: classifyPaperStream(s.subject),
+            seqNum: idx + 1
+        }))
+        .filter(t => paperFilter === "all" || t.stream === paperFilter);
 
     return {
         rangeDays: N,
@@ -1560,8 +1574,8 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         kpis: {
             totalRegistered: { value: totalFilteredStudents, delta: calcPctDelta(currRegTotal, prevRegTotal), sparkline: sparkTotal },
             todayRegistrations: { value: todayNew, delta: calcPctDelta(todayNew, yesterdayNew), sparkline: sparkToday },
-            paper1Registrations: { value: p1All, delta: calcPctDelta(p1Curr, p1Prev), sparkline: sparkP1 },
-            paper2Registrations: { value: p2All, delta: calcPctDelta(p2Curr, p2Prev), sparkline: sparkP2 },
+            paper1Registrations: { value: showP1 ? p1All : 0, delta: showP1 ? calcPctDelta(p1Curr, p1Prev) : 0, sparkline: showP1 ? sparkP1 : [0, 0], hidden: !showP1 },
+            paper2Registrations: { value: showP2 ? p2All : 0, delta: showP2 ? calcPctDelta(p2Curr, p2Prev) : 0, sparkline: showP2 ? sparkP2 : [0, 0], hidden: !showP2 },
             studentsAttempted: { value: attCurrUsers.size, delta: calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
             activeStudents: { value: activeCurrUsers.size, delta: calcPctDelta(activeCurrUsers.size, activePrevUsers.size), sparkline: sparkActive }
         },
@@ -1573,20 +1587,22 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
             previousSeries
         },
         paperSplit: {
-            total: totalAllStudents,
+            total: splitBaseTotal,
             paper1: {
-                total: p1All,
+                visible: showP1,
+                total: p1SplitCount,
                 pct: p1Pct,
-                daily: regByDayP1.get(todayKey) || 0,
-                weekly: sumKeys(regByDayP1, last7Keys),
-                monthly: sumKeys(regByDayP1, last30Keys)
+                daily: showP1 ? (regByDayP1.get(todayKey) || 0) : 0,
+                weekly: showP1 ? sumKeys(regByDayP1, last7Keys) : 0,
+                monthly: showP1 ? sumKeys(regByDayP1, last30Keys) : 0
             },
             paper2: {
-                total: p2All,
+                visible: showP2,
+                total: p2SplitCount,
                 pct: p2Pct,
-                daily: regByDayP2.get(todayKey) || 0,
-                weekly: sumKeys(regByDayP2, last7Keys),
-                monthly: sumKeys(regByDayP2, last30Keys)
+                daily: showP2 ? (regByDayP2.get(todayKey) || 0) : 0,
+                weekly: showP2 ? sumKeys(regByDayP2, last7Keys) : 0,
+                monthly: showP2 ? sumKeys(regByDayP2, last30Keys) : 0
             }
         },
         participation: {
@@ -1596,16 +1612,18 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
             notAttempted: notAttemptedCount,
             ratePct: participationRatePct,
             paper1: {
-                registrations: p1All,
-                attempts: p1AttemptTotal,
-                completed: p1AttemptUsers.size,
-                notAttempted: Math.max(0, p1All - p1AttemptUsers.size)
+                visible: showP1,
+                registrations: showP1 ? p1All : 0,
+                attempts: showP1 ? p1AttemptTotal : 0,
+                completed: showP1 ? p1AttemptUsers.size : 0,
+                notAttempted: showP1 ? Math.max(0, p1All - p1AttemptUsers.size) : 0
             },
             paper2: {
-                registrations: p2All,
-                attempts: p2AttemptTotal,
-                completed: p2AttemptUsers.size,
-                notAttempted: Math.max(0, p2All - p2AttemptUsers.size)
+                visible: showP2,
+                registrations: showP2 ? p2All : 0,
+                attempts: showP2 ? p2AttemptTotal : 0,
+                completed: showP2 ? p2AttemptUsers.size : 0,
+                notAttempted: showP2 ? Math.max(0, p2All - p2AttemptUsers.size) : 0
             }
         },
         advanced: {
@@ -1620,12 +1638,7 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
                 ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
                 : 0.0
         },
-        testOptions: validSets.map((s, idx) => ({
-            id: s.id,
-            title: s.title,
-            subject: s.subject || "General Paper",
-            seqNum: idx + 1
-        }))
+        testOptions: filteredTestOptions
     };
 }
 

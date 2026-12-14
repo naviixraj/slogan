@@ -4340,7 +4340,10 @@ function renderAnalyticsKpis(kpis) {
         }
     ];
 
-    grid.innerHTML = cards.map(c => {
+    const visibleCards = cards.filter(c => !(c.data && c.data.hidden));
+    grid.style.gridTemplateColumns = visibleCards.length <= 5 ? `repeat(${visibleCards.length}, minmax(0, 1fr))` : "";
+
+    grid.innerHTML = visibleCards.map(c => {
         const d = c.data || { value: 0, delta: 0, sparkline: [0, 0] };
         return `<div class="analytics-kpi-card">
             <div class="analytics-kpi-top">
@@ -4465,23 +4468,27 @@ function renderPaperDonutAndCards(split) {
     const p1Len = total > 0 ? (p1.total / total) * c : 0;
     const p2Len = total > 0 ? (p2.total / total) * c : 0;
 
+    const legendHtml = [
+        p1.visible !== false ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#5B1422;"></span>Paper 1: ${p1.total.toLocaleString()} (${p1.pct}%)</span>` : "",
+        p2.visible !== false ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#4B644A;"></span>Paper 2: ${p2.total.toLocaleString()} (${p2.pct}%)</span>` : ""
+    ].filter(Boolean).join("");
+
     donutBox.innerHTML = `
         <svg viewBox="0 0 180 180" style="width:170px;height:170px;margin:0 auto;display:block;">
             <circle cx="90" cy="90" r="${r}" fill="none" stroke="#EFE4D6" stroke-width="24"/>
-            <circle cx="90" cy="90" r="${r}" fill="none" stroke="#5B1422" stroke-width="24"
-                stroke-dasharray="${p1Len.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 90 90)"/>
-            <circle cx="90" cy="90" r="${r}" fill="none" stroke="#4B644A" stroke-width="24"
-                stroke-dasharray="${p2Len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-p1Len).toFixed(2)}" transform="rotate(-90 90 90)"/>
+            ${p1.visible !== false ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#5B1422" stroke-width="24"
+                stroke-dasharray="${p1Len.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 90 90)"/>` : ""}
+            ${p2.visible !== false ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#4B644A" stroke-width="24"
+                stroke-dasharray="${p2Len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-p1Len).toFixed(2)}" transform="rotate(-90 90 90)"/>` : ""}
             <text x="90" y="86" text-anchor="middle" font-size="22" font-weight="800" fill="#24080E">${total.toLocaleString()}</text>
             <text x="90" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6B4D52">Total Students</text>
         </svg>
         <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:11.5px;font-weight:700;color:#3A010D;padding-left:10px;">
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#5B1422;"></span>Paper 1: ${p1.total.toLocaleString()} (${p1.pct}%)</span>
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:#4B644A;"></span>Paper 2: ${p2.total.toLocaleString()} (${p2.pct}%)</span>
+            ${legendHtml}
         </div>
     `;
 
-    cardsBox.innerHTML = `
+    const p1CardHtml = p1.visible !== false ? `
         <div class="analytics-paper-subcard">
             <div class="analytics-paper-subhead"><span>General Paper 1</span><strong>${p1.total.toLocaleString()}</strong></div>
             <div class="analytics-paper-metrics">
@@ -4489,7 +4496,8 @@ function renderPaperDonutAndCards(split) {
                 <div>Weekly<strong>${p1.weekly}</strong></div>
                 <div>Monthly<strong>${p1.monthly}</strong></div>
             </div>
-        </div>
+        </div>` : "";
+    const p2CardHtml = p2.visible !== false ? `
         <div class="analytics-paper-subcard">
             <div class="analytics-paper-subhead"><span>Paper 2 &ndash; Tamil</span><strong>${p2.total.toLocaleString()}</strong></div>
             <div class="analytics-paper-metrics">
@@ -4497,8 +4505,9 @@ function renderPaperDonutAndCards(split) {
                 <div>Weekly<strong>${p2.weekly}</strong></div>
                 <div>Monthly<strong>${p2.monthly}</strong></div>
             </div>
-        </div>
-    `;
+        </div>` : "";
+
+    cardsBox.innerHTML = p1CardHtml + p2CardHtml;
 }
 
 function renderParticipationBarAndGauge(part) {
@@ -4563,7 +4572,12 @@ function renderPaperTables(part) {
         <div class="analytics-mini-table-row"><span>Not Attempted</span><strong>${Number(d.notAttempted || 0).toLocaleString()}</strong></div>
     </div>`;
 
-    box.innerHTML = makeCard("General Paper 1", "is-p1", p1) + makeCard("Paper 2 &ndash; Tamil", "is-p2", p2);
+    const cardsHtml = [
+        p1.visible !== false ? makeCard("General Paper 1", "is-p1", p1) : "",
+        p2.visible !== false ? makeCard("Paper 2 &ndash; Tamil", "is-p2", p2) : ""
+    ].filter(Boolean);
+    box.style.gridTemplateColumns = cardsHtml.length === 1 ? "1fr" : "";
+    box.innerHTML = cardsHtml.join("");
 }
 
 function renderAdvancedChart(adv, mode) {

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-6",
+  "version": "2026.12.14-7",
   "title": "New Update Available",
-  "message": "Upgraded Analytics Dashboard with modern glass filter bar, clean card headers, pill badges, and Refresh button."
+  "message": "Analytics Dashboard now filters all KPIs, charts, breakdown cards, tables, and tests strictly by selected Paper."
 }
