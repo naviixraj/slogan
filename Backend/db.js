@@ -1293,7 +1293,151 @@ function calcPctDelta(curr, prev) {
     return 0.0;
 }
 
-async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "all" } = {}) {
+let analyticsRawCache = null;
+let analyticsRawCacheAt = 0;
+let analyticsSnapshotPromise = null;
+const ANALYTICS_CACHE_TTL_MS = 45 * 1000;
+
+async function loadAnalyticsSnapshot(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && analyticsRawCache && (now - analyticsRawCacheAt) < ANALYTICS_CACHE_TTL_MS) {
+        return analyticsRawCache;
+    }
+    if (!forceRefresh && analyticsSnapshotPromise) {
+        return analyticsSnapshotPromise;
+    }
+
+    analyticsSnapshotPromise = (async () => {
+        const [registeredStudents, allSets, rawAttempts, colonyRows] = await Promise.all([
+            listRegisteredStudents(),
+            listQuestionSets(),
+            (async () => {
+                if (isSupabase) {
+                    try {
+                        const { data: attData, error: attErr } = await supabase
+                            .from("exam_attempts")
+                            .select("*");
+                        return !attErr && Array.isArray(attData) ? attData : [];
+                    } catch (_) {
+                        return [];
+                    }
+                }
+                try {
+                    return sqliteDb.prepare("SELECT * FROM exam_attempts").all() || [];
+                } catch (_) {
+                    return [];
+                }
+            })(),
+            (async () => {
+                if (isSupabase) {
+                    try {
+                        const { data: cData, error: cErr } = await supabase
+                            .from("question_sets")
+                            .select("id, questions_json, created_at")
+                            .like("id", "COLONY_STATS_%");
+                        return !cErr && Array.isArray(cData) ? cData : [];
+                    } catch (_) {
+                        return [];
+                    }
+                }
+                try {
+                    return sqliteDb.prepare("SELECT id, questions_json, created_at FROM question_sets WHERE id LIKE 'COLONY_STATS_%'").all() || [];
+                } catch (_) {
+                    return [];
+                }
+            })()
+        ]);
+
+        const validSets = (allSets || []).filter(s => {
+            const id = String(s.id || "");
+            const st = String(s.status || "").toLowerCase();
+            return !id.startsWith("COLONY_") && !id.startsWith("PROFILE_LOCK_") && !id.startsWith("PUSH_") && st !== "hidden";
+        }).sort((a, b) => String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true, sensitivity: "base" }));
+
+        const setSubjectMap = new Map(validSets.map(s => [String(s.id || ""), s.subject || "General Paper"]));
+
+        const allStudents = (registeredStudents || [])
+            .filter(s => {
+                const uid = String(s.userId || "").trim().toLowerCase();
+                const email = String(s.email || "").trim().toLowerCase();
+                if (uid === "check" || email.startsWith("trail@gmail.com")) return false;
+                return true;
+            })
+            .map(s => {
+                const createdMs = Date.parse(s.createdAt || "") || 0;
+                const stream = classifyPaperStream(s.examCombination);
+                return {
+                    userId: String(s.userId || "").trim(),
+                    stream,
+                    createdMs,
+                    dateKey: createdMs ? toIstDateKey(createdMs) : ""
+                };
+            });
+
+        const studentMap = new Map(allStudents.map(s => [s.userId.toLowerCase(), s]));
+        const attemptSeenKeys = new Set();
+        const allStudentAttempts = [];
+
+        rawAttempts.forEach(a => {
+            const uid = String(a.candidate_user_id || "").trim().toLowerCase();
+            const cand = studentMap.get(uid);
+            if (!cand) return;
+            const tid = String(a.test_id || "");
+            const subMs = Date.parse(a.submitted_at || "") || 0;
+            const subjStr = a.subject || setSubjectMap.get(tid) || "";
+            const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
+            attemptSeenKeys.add(`${uid}::${tid}`);
+            allStudentAttempts.push({
+                userId: uid,
+                testId: tid,
+                stream: attStream,
+                subMs,
+                dateKey: subMs ? toIstDateKey(subMs) : ""
+            });
+        });
+
+        // Also include historical COLONY_STATS_ attempts if not already in exam_attempts
+        (colonyRows || []).forEach(cs => {
+            try {
+                let payload = cs.questions_json;
+                if (typeof payload === "string") payload = JSON.parse(payload);
+                if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
+                const uid = String(payload.userId || String(cs.id || "").replace(/^COLONY_STATS_/i, "")).trim().toLowerCase();
+                const cand = studentMap.get(uid);
+                if (!cand) return;
+                const seenTests = Array.isArray(payload.attemptedTests) ? payload.attemptedTests : [];
+                const fallbackMs = Date.parse(payload.updatedAt || cs.created_at || "") || 0;
+                seenTests.forEach(tidRaw => {
+                    const tid = String(tidRaw || "");
+                    if (attemptSeenKeys.has(`${uid}::${tid}`)) return;
+                    attemptSeenKeys.add(`${uid}::${tid}`);
+                    const subjStr = setSubjectMap.get(tid) || "";
+                    const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
+                    allStudentAttempts.push({
+                        userId: uid,
+                        testId: tid,
+                        stream: attStream,
+                        subMs: fallbackMs,
+                        dateKey: fallbackMs ? toIstDateKey(fallbackMs) : ""
+                    });
+                });
+            } catch (_) {}
+        });
+
+        const snapshot = { validSets, allStudents, allStudentAttempts };
+        analyticsRawCache = snapshot;
+        analyticsRawCacheAt = Date.now();
+        return snapshot;
+    })();
+
+    try {
+        return await analyticsSnapshotPromise;
+    } finally {
+        analyticsSnapshotPromise = null;
+    }
+}
+
+async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "all", forceRefresh = false } = {}) {
     const allowedRanges = [7, 30, 90];
     const isAllTime = String(rangeDays).toLowerCase() === "all" || !allowedRanges.includes(Number(rangeDays));
     const N = isAllTime ? "all" : Number(rangeDays);
@@ -1302,110 +1446,11 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         : "all";
     const testFilter = String(testId || "all").trim();
 
-    const [registeredStudents, allSets] = await Promise.all([
-        listRegisteredStudents(),
-        listQuestionSets()
-    ]);
-
-    let rawAttempts = [];
-    if (isSupabase) {
-        try {
-            const { data: attData, error: attErr } = await supabase
-                .from("exam_attempts")
-                .select("*");
-            if (!attErr && Array.isArray(attData)) {
-                rawAttempts = attData;
-            }
-        } catch (_) {}
-    } else {
-        try {
-            rawAttempts = sqliteDb.prepare("SELECT * FROM exam_attempts").all() || [];
-        } catch (_) {}
-    }
-
-    const validSets = (allSets || []).filter(s => {
-        const id = String(s.id || "");
-        const st = String(s.status || "").toLowerCase();
-        return !id.startsWith("COLONY_") && !id.startsWith("PROFILE_LOCK_") && !id.startsWith("PUSH_") && st !== "hidden";
-    }).sort((a, b) => String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true, sensitivity: "base" }));
-
-    const setSubjectMap = new Map(validSets.map(s => [String(s.id || ""), s.subject || "General Paper"]));
-
-    const allStudents = (registeredStudents || [])
-        .filter(s => {
-            const uid = String(s.userId || "").trim().toLowerCase();
-            const email = String(s.email || "").trim().toLowerCase();
-            if (uid === "check" || email.startsWith("trail@gmail.com")) return false;
-            return true;
-        })
-        .map(s => {
-            const createdMs = Date.parse(s.createdAt || "") || 0;
-            const stream = classifyPaperStream(s.examCombination);
-            return {
-                userId: String(s.userId || "").trim(),
-                stream,
-                createdMs,
-                dateKey: createdMs ? toIstDateKey(createdMs) : ""
-            };
-        });
-
-    const studentMap = new Map(allStudents.map(s => [s.userId.toLowerCase(), s]));
+    const { validSets, allStudents, allStudentAttempts } = await loadAnalyticsSnapshot(forceRefresh);
 
     const filteredStudents = paperFilter === "all"
         ? allStudents
         : allStudents.filter(s => s.stream === paperFilter);
-
-    const attemptSeenKeys = new Set();
-    const allStudentAttempts = [];
-
-    rawAttempts.forEach(a => {
-        const uid = String(a.candidate_user_id || "").trim().toLowerCase();
-        const cand = studentMap.get(uid);
-        if (!cand) return;
-        const tid = String(a.test_id || "");
-        const subMs = Date.parse(a.submitted_at || "") || 0;
-        const subjStr = a.subject || setSubjectMap.get(tid) || "";
-        const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
-        attemptSeenKeys.add(`${uid}::${tid}::${subMs}`);
-        allStudentAttempts.push({
-            userId: uid,
-            testId: tid,
-            stream: attStream,
-            subMs,
-            dateKey: subMs ? toIstDateKey(subMs) : ""
-        });
-    });
-
-    // Also include historical COLONY_STATS_ attempts if not already in exam_attempts
-    const colonySets = (allSets || []).filter(s => String(s.id || "").startsWith("COLONY_STATS_"));
-    for (const cs of colonySets) {
-        try {
-            const full = await getQuestionSetById(cs.id);
-            const payload = full && typeof full.questions === "object" && !Array.isArray(full.questions)
-                ? full.questions
-                : null;
-            if (!payload) continue;
-            const uid = String(payload.userId || cs.id.replace(/^COLONY_STATS_/i, "")).trim().toLowerCase();
-            const cand = studentMap.get(uid);
-            if (!cand) continue;
-            const seenTests = Array.isArray(payload.attemptedTests) ? payload.attemptedTests : [];
-            const fallbackMs = Date.parse(payload.updatedAt || cs.createdAt || "") || 0;
-            seenTests.forEach(tidRaw => {
-                const tid = String(tidRaw || "");
-                const alreadyHas = Array.from(attemptSeenKeys).some(k => k.startsWith(`${uid}::${tid}::`));
-                if (alreadyHas) return;
-                const subjStr = setSubjectMap.get(tid) || "";
-                const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
-                allStudentAttempts.push({
-                    userId: uid,
-                    testId: tid,
-                    stream: attStream,
-                    subMs: fallbackMs,
-                    dateKey: fallbackMs ? toIstDateKey(fallbackMs) : ""
-                });
-            });
-        } catch (_) {}
-    }
 
     const filteredAttempts = allStudentAttempts.filter(a => {
         if (paperFilter !== "all" && a.stream !== paperFilter) return false;

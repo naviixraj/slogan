@@ -4832,41 +4832,71 @@ function renderAnalyticsSkeletons() {
     }
 }
 
-async function loadAdminAnalytics() {
+const analyticsCache = new Map();
+const ANALYTICS_CLIENT_CACHE_TTL = 60 * 1000;
+let analyticsAbortController = null;
+
+function applyAnalyticsData(a) {
+    if (!a) return;
+    analyticsState.lastData = a;
+
+    // Sync test selector dropdown options
+    const testSel = document.getElementById("analyticsTestSelect");
+    if (testSel && Array.isArray(a.testOptions)) {
+        const curVal = analyticsState.testId;
+        testSel.innerHTML = `<option value="all">All Tests</option>` + a.testOptions.map(t => {
+            const label = `SET${String(t.seqNum).padStart(2, "0")} - ${t.title}`;
+            return `<option value="${String(t.id).replace(/"/g, "&quot;")}">${label.replace(/</g, "&lt;")}</option>`;
+        }).join("");
+        testSel.value = a.testOptions.some(t => String(t.id) === curVal) ? curVal : "all";
+        analyticsState.testId = testSel.value;
+    }
+
+    renderAnalyticsKpis(a.kpis);
+    renderTrendChart(a.registrationTrend);
+    renderPaperDonutAndCards(a.paperSplit);
+    renderParticipationBarAndGauge(a.participation);
+    renderPaperTables(a.participation);
+    renderAdvancedChart(a.advanced, analyticsState.advMode);
+    renderKeyInsights(a.insights, a.rangeDays);
+}
+
+async function loadAdminAnalytics(opts = {}) {
+    const forceRefresh = Boolean(opts && opts.forceRefresh);
+    const cacheKey = `${analyticsState.range}|${analyticsState.paper}|${analyticsState.testId}`;
+    const cached = !forceRefresh ? analyticsCache.get(cacheKey) : null;
+    if (cached && (Date.now() - cached.ts) < ANALYTICS_CLIENT_CACHE_TTL) {
+        applyAnalyticsData(cached.data);
+        return;
+    }
+
+    if (analyticsAbortController) {
+        try { analyticsAbortController.abort(); } catch (_) {}
+    }
+    analyticsAbortController = new AbortController();
+
     const kpiGrid = document.getElementById("analyticsKpiGrid");
-    renderAnalyticsSkeletons();
+    if (!analyticsState.lastData || forceRefresh) {
+        renderAnalyticsSkeletons();
+    }
     try {
         const qs = new URLSearchParams({
             range: String(analyticsState.range),
             paper: analyticsState.paper,
             testId: analyticsState.testId
         });
-        const res = await fetch(`/api/admin/analytics?${qs.toString()}`, { credentials: "same-origin" });
+        if (forceRefresh) qs.set("refresh", "1");
+        const res = await fetch(`/api/admin/analytics?${qs.toString()}`, {
+            credentials: "same-origin",
+            signal: analyticsAbortController.signal
+        });
         if (!res.ok) throw new Error("Failed to load analytics");
         const data = await res.json();
         if (!data.success || !data.analytics) throw new Error("Invalid analytics response");
-        const a = data.analytics;
-        analyticsState.lastData = a;
-
-        // Sync test selector dropdown options
-        const testSel = document.getElementById("analyticsTestSelect");
-        if (testSel && Array.isArray(a.testOptions)) {
-            const curVal = analyticsState.testId;
-            testSel.innerHTML = `<option value="all">All Tests</option>` + a.testOptions.map(t => {
-                const label = `SET${String(t.seqNum).padStart(2, "0")} - ${t.title}`;
-                return `<option value="${String(t.id).replace(/"/g, "&quot;")}">${label.replace(/</g, "&lt;")}</option>`;
-            }).join("");
-            testSel.value = a.testOptions.some(t => String(t.id) === curVal) ? curVal : "all";
-        }
-
-        renderAnalyticsKpis(a.kpis);
-        renderTrendChart(a.registrationTrend);
-        renderPaperDonutAndCards(a.paperSplit);
-        renderParticipationBarAndGauge(a.participation);
-        renderPaperTables(a.participation);
-        renderAdvancedChart(a.advanced, analyticsState.advMode);
-        renderKeyInsights(a.insights, a.rangeDays);
+        analyticsCache.set(cacheKey, { data: data.analytics, ts: Date.now() });
+        applyAnalyticsData(data.analytics);
     } catch (err) {
+        if (err && err.name === "AbortError") return;
         if (kpiGrid) {
             kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#B91C1C;font-size:13px;">Could not load analytics data. Please refresh.</div>`;
         }
@@ -4878,7 +4908,10 @@ function initAdminAnalytics() {
     if (navBtn) navBtn.addEventListener("click", showAnalyticsSection);
 
     const refreshBtn = document.getElementById("analyticsRefreshBtn");
-    if (refreshBtn) refreshBtn.addEventListener("click", loadAdminAnalytics);
+    if (refreshBtn) refreshBtn.addEventListener("click", () => {
+        analyticsCache.clear();
+        loadAdminAnalytics({ forceRefresh: true });
+    });
 
     const mobileAnalyticsBtn = document.getElementById("adminMobileAnalyticsBtn");
     if (mobileAnalyticsBtn) mobileAnalyticsBtn.addEventListener("click", showAnalyticsSection);
