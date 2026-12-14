@@ -4592,7 +4592,7 @@ function renderAdvancedChart(adv, mode) {
     const w = 440;
     const h = 165;
     const padL = 32;
-    const padR = 10;
+    const padR = 16;
     const padT = 14;
     const padB = 26;
     const maxV = Math.max(4, ...items.map(x => Number(x.count || 0)));
@@ -4605,7 +4605,10 @@ function renderAdvancedChart(adv, mode) {
         const bh = val > 0 ? Math.max(3, (val / maxV) * (h - padT - padB)) : 2;
         const x = padL + i * stepX + (stepX - bw) / 2;
         const y = h - padB - bh;
-        const lbl = (i % labelEvery === 0 || i === items.length - 1)
+        const isLast = i === items.length - 1;
+        const farEnoughFromLast = (items.length - 1 - i) * stepX >= 38;
+        const showLbl = isLast || (i % labelEvery === 0 && farEnoughFromLast);
+        const lbl = showLbl
             ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B4D52">${item.label}</text>`
             : "";
         return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="#4B644A" style="cursor:pointer;"/>
