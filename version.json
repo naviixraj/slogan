@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-4",
+  "version": "2026.12.14-5",
   "title": "New Update Available",
-  "message": "Upgraded Analytics Dashboard trend and KPI sparkline graphs to smooth curved lines."
+  "message": "Modernized Analytics Dashboard UI and added shape-matched skeleton loaders for all charts and cards."
 }

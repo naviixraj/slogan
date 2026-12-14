@@ -6211,6 +6211,77 @@
             color: #6B4D52;
             font-weight: 600;
         }
+        .analytics-kpi-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FCF8F3 100%);
+            border: 1.5px solid #EAD2B8;
+            border-radius: 16px;
+            padding: 14px 15px;
+            box-shadow: 0 4px 14px rgba(58, 1, 13, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .analytics-kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(58, 1, 13, 0.1);
+            border-color: #D7B48C;
+        }
+        .analytics-card {
+            background: #FFFFFF;
+            border: 1.5px solid #EAD2B8;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(58, 1, 13, 0.06);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.2s ease;
+        }
+        .analytics-card:hover {
+            box-shadow: 0 12px 28px rgba(58, 1, 13, 0.09);
+        }
+        .analytics-select {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid #DFC09C;
+            border-radius: 11px;
+            padding: 8px 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #3A010D;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(58, 1, 13, 0.06);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .analytics-select:hover {
+            border-color: #C89238;
+        }
+
+        /* SHAPE-MATCHED ANALYTICS SKELETON LOADERS */
+        @keyframes analyticsShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .ana-sk {
+            background: linear-gradient(90deg, #F3E8DB 25%, #FAF4EC 50%, #F3E8DB 75%);
+            background-size: 200% 100%;
+            animation: analyticsShimmer 1.35s infinite linear;
+            border-radius: 6px;
+        }
+        .ana-sk-circle {
+            border-radius: 50%;
+        }
+        .ana-sk-ring {
+            border-radius: 50%;
+            border: 16px solid #F3E8DB;
+            background: transparent;
+            position: relative;
+            animation: pulseSoft 1.4s ease-in-out infinite;
+        }
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 0.65; }
+            50% { opacity: 1; }
+        }
         @media (max-width: 1220px) {
             .analytics-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
@@ -8080,7 +8151,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261214-ana2"></script>
+    <script src="admin.js?v=20261214-ana3"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

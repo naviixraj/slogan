@@ -4409,10 +4409,19 @@ function renderTrendChart(trend) {
                 <rect class="trend-hover-col" data-idx="${i}" x="${(Number(x) - (w - padL - padR) / (2 * Math.max(1, n - 1))).toFixed(1)}" y="${padT}" width="${Math.max(8, (w - padL - padR) / Math.max(1, n - 1)).toFixed(1)}" height="${h - padT - padB}" fill="transparent" style="cursor:crosshair;"/>`;
     }).join("");
 
+    const currAreaD = `${currCurveD} L ${getX(n - 1).toFixed(1)},${(h - padB).toFixed(1)} L ${getX(0).toFixed(1)},${(h - padB).toFixed(1)} Z`;
+
     box.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
+            <defs>
+                <linearGradient id="trendCurrGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5B1422" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#5B1422" stop-opacity="0.0"/>
+                </linearGradient>
+            </defs>
             ${gridLines}
             ${xLabels}
+            <path d="${currAreaD}" fill="url(#trendCurrGrad)"/>
             <path d="${prevCurveD}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
             <path d="${currCurveD}" fill="none" stroke="#5B1422" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             ${hoverDots}
@@ -4659,11 +4668,138 @@ function renderKeyInsights(insights, rangeDays) {
     `;
 }
 
+function renderAnalyticsSkeletons() {
+    const kpiGrid = document.getElementById("analyticsKpiGrid");
+    if (kpiGrid) {
+        kpiGrid.innerHTML = Array.from({ length: 6 }, () => `
+            <div class="analytics-kpi-card">
+                <div class="analytics-kpi-top">
+                    <div class="ana-sk" style="width:32px;height:32px;border-radius:9px;flex-shrink:0;"></div>
+                    <div class="ana-sk" style="width:72%;height:12px;"></div>
+                </div>
+                <div class="analytics-kpi-bottom">
+                    <div style="flex:1;">
+                        <div class="ana-sk" style="width:52px;height:20px;margin-bottom:6px;"></div>
+                        <div class="ana-sk" style="width:38px;height:11px;"></div>
+                    </div>
+                    <svg viewBox="0 0 74 28" width="74" height="28" aria-hidden="true">
+                        <path d="M 2,22 C 16,18 22,12 36,15 C 50,18 58,8 72,6" fill="none" stroke="#EEDFCF" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    const trendBox = document.getElementById("analyticsTrendChart");
+    if (trendBox) {
+        trendBox.innerHTML = `
+            <svg viewBox="0 0 540 215" style="width:100%;height:auto;display:block;">
+                <line x1="38" y1="36" x2="524" y2="36" stroke="#F3E8DB" stroke-width="1"/>
+                <line x1="38" y1="80" x2="524" y2="80" stroke="#F3E8DB" stroke-width="1"/>
+                <line x1="38" y1="124" x2="524" y2="124" stroke="#F3E8DB" stroke-width="1"/>
+                <line x1="38" y1="168" x2="524" y2="168" stroke="#F3E8DB" stroke-width="1"/>
+                <path d="M 38,150 C 120,130 170,95 250,115 C 330,135 410,60 524,48" fill="none" stroke="#EAD7C0" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 38,165 C 120,152 180,128 260,138 C 340,148 420,96 524,84" fill="none" stroke="#F3E8DB" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+            </svg>
+        `;
+    }
+
+    const donutBox = document.getElementById("analyticsPaperDonut");
+    if (donutBox) {
+        donutBox.innerHTML = `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0;">
+                <div class="ana-sk-ring" style="width:154px;height:154px;display:flex;align-items:center;justify-content:center;">
+                    <div class="ana-sk" style="width:58px;height:20px;"></div>
+                </div>
+                <div class="ana-sk" style="width:110px;height:11px;"></div>
+                <div class="ana-sk" style="width:96px;height:11px;"></div>
+            </div>
+        `;
+    }
+
+    const breakdownBox = document.getElementById("analyticsPaperBreakdown");
+    if (breakdownBox) {
+        breakdownBox.innerHTML = [1, 2].map(() => `
+            <div class="analytics-paper-subcard">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                    <div class="ana-sk" style="width:110px;height:13px;"></div>
+                    <div class="ana-sk" style="width:36px;height:13px;"></div>
+                </div>
+                <div class="analytics-paper-metrics">
+                    <div class="ana-sk" style="height:26px;"></div>
+                    <div class="ana-sk" style="height:26px;"></div>
+                    <div class="ana-sk" style="height:26px;"></div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    const barBox = document.getElementById("analyticsParticipationBar");
+    if (barBox) {
+        barBox.innerHTML = `
+            <div style="display:flex;align-items:flex-end;justify-content:space-around;height:150px;padding:18px 12px 24px;border-bottom:1px solid #F3E8DB;">
+                <div class="ana-sk" style="width:40px;height:105px;"></div>
+                <div class="ana-sk" style="width:40px;height:82px;"></div>
+                <div class="ana-sk" style="width:40px;height:68px;"></div>
+                <div class="ana-sk" style="width:40px;height:38px;"></div>
+            </div>
+        `;
+    }
+
+    const gaugeBox = document.getElementById("analyticsParticipationGauge");
+    if (gaugeBox) {
+        gaugeBox.innerHTML = `
+            <div style="background:#FAF6F0;border:1px solid #EAD7C0;border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <div class="ana-sk-ring" style="width:104px;height:104px;border-width:12px;display:flex;align-items:center;justify-content:center;">
+                    <div class="ana-sk" style="width:42px;height:16px;"></div>
+                </div>
+                <div class="ana-sk" style="width:115px;height:12px;"></div>
+            </div>
+        `;
+    }
+
+    const tablesBox = document.getElementById("analyticsPaperTables");
+    if (tablesBox) {
+        tablesBox.innerHTML = [1, 2].map(() => `
+            <div class="analytics-mini-table-card">
+                <div class="ana-sk" style="height:32px;border-radius:0;"></div>
+                <div style="padding:10px 12px;display:flex;flex-direction:column;gap:10px;">
+                    <div class="ana-sk" style="height:14px;"></div>
+                    <div class="ana-sk" style="height:14px;"></div>
+                    <div class="ana-sk" style="height:14px;"></div>
+                    <div class="ana-sk" style="height:14px;"></div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    const advBox = document.getElementById("analyticsAdvancedChart");
+    if (advBox) {
+        const heights = [28, 42, 64, 78, 92, 85, 108, 96, 80, 68, 54, 40];
+        advBox.innerHTML = `
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:148px;padding:12px 10px 22px;border-bottom:1px solid #F3E8DB;">
+                ${heights.map(ht => `<div class="ana-sk" style="flex:1;height:${ht}px;border-radius:4px;"></div>`).join("")}
+            </div>
+        `;
+    }
+
+    const insightsBox = document.getElementById("analyticsKeyInsights");
+    if (insightsBox) {
+        insightsBox.innerHTML = [1, 2, 3].map(() => `
+            <div class="analytics-insight-item">
+                <div class="ana-sk" style="width:38px;height:38px;border-radius:10px;flex-shrink:0;"></div>
+                <div style="flex:1;">
+                    <div class="ana-sk" style="width:64px;height:18px;margin-bottom:6px;"></div>
+                    <div class="ana-sk" style="width:165px;height:12px;"></div>
+                </div>
+            </div>
+        `).join("");
+    }
+}
+
 async function loadAdminAnalytics() {
     const kpiGrid = document.getElementById("analyticsKpiGrid");
-    if (kpiGrid && !analyticsState.lastData) {
-        kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:20px;text-align:center;color:#6B4D52;font-size:13px;">Loading live analytics...</div>`;
-    }
+    renderAnalyticsSkeletons();
     try {
         const qs = new URLSearchParams({
             range: String(analyticsState.range),
