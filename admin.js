@@ -4232,6 +4232,25 @@ function showAnalyticsSection() {
     loadAdminAnalytics();
 }
 
+function buildSmoothCurvePath(points, minY, maxY) {
+    if (!points.length) return "";
+    if (points.length === 1) return `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    const clampY = y => Math.max(minY, Math.min(maxY, y));
+    let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i === 0 ? i : i - 1];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
+        d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    }
+    return d;
+}
+
 function buildSparklineSvg(values, strokeColor, fillColor) {
     const arr = Array.isArray(values) && values.length ? values : [0, 0];
     const w = 74;
@@ -4240,16 +4259,17 @@ function buildSparklineSvg(values, strokeColor, fillColor) {
     const min = Math.min(...arr);
     const max = Math.max(...arr);
     const span = max - min;
-    const pts = arr.map((v, i) => {
-        const x = arr.length === 1 ? w / 2 : pad + (i / (arr.length - 1)) * (w - pad * 2);
-        const y = span === 0 ? h - 6 : h - pad - ((v - min) / span) * (h - pad * 2);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
-    const polyPts = pts.join(" ");
-    const areaPts = `${pad},${h} ${polyPts} ${w - pad},${h}`;
+    const pts = arr.map((v, i) => ({
+        x: arr.length === 1 ? w / 2 : pad + (i / (arr.length - 1)) * (w - pad * 2),
+        y: span === 0 ? h - 5 : h - pad - ((v - min) / span) * (h - pad * 2)
+    }));
+    const curveD = buildSmoothCurvePath(pts, pad, h - pad);
+    const firstX = pts[0].x.toFixed(1);
+    const lastX = pts[pts.length - 1].x.toFixed(1);
+    const areaD = `${curveD} L ${lastX},${h} L ${firstX},${h} Z`;
     return `<svg viewBox="0 0 ${w} ${h}" width="74" height="28" aria-hidden="true">
-        <polygon points="${areaPts}" fill="${fillColor}" />
-        <polyline points="${polyPts}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${areaD}" fill="${fillColor}" />
+        <path d="${curveD}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>`;
 }
 
@@ -4375,8 +4395,10 @@ function renderTrendChart(trend) {
         return `<text x="${getX(i)}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#7B5E62" font-weight="600">${lbl}</text>`;
     }).join("");
 
-    const currPts = curr.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
-    const prevPts = prev.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+    const currPtsObj = curr.map((v, i) => ({ x: getX(i), y: getY(v) }));
+    const prevPtsObj = prev.map((v, i) => ({ x: getX(i), y: getY(v) }));
+    const currCurveD = buildSmoothCurvePath(currPtsObj, padT, h - padB);
+    const prevCurveD = buildSmoothCurvePath(prevPtsObj, padT, h - padB);
 
     const hoverDots = labels.map((lbl, i) => {
         const x = getX(i).toFixed(1);
@@ -4391,8 +4413,8 @@ function renderTrendChart(trend) {
         <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
             ${gridLines}
             ${xLabels}
-            <polyline points="${prevPts}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
-            <polyline points="${currPts}" fill="none" stroke="#5B1422" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${prevCurveD}" fill="none" stroke="#C89238" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+            <path d="${currCurveD}" fill="none" stroke="#5B1422" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             ${hoverDots}
         </svg>
         <div style="display:flex;justify-content:center;gap:18px;margin-top:6px;font-size:11.5px;font-weight:700;color:#4A2C30;">
