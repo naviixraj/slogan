@@ -1523,7 +1523,7 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         ? Number(((completedUnique / totalFilteredStudents) * 100).toFixed(1))
         : 0.0;
 
-    // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Attempts (Mon - Sun), Active Days (last 14 days)
+    // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Registrations (Mon - Sun), Active Days (last 14 days)
     const hourlyBuckets = Array.from({ length: 24 }, (_, h) => {
         const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
         return { hour: h, label, count: 0 };
@@ -1539,10 +1539,6 @@ async function getAnalyticsData({ rangeDays = 30, paper = "all", testId = "all" 
         if (hr >= 0 && hr <= 23) {
             hourlyBuckets[hr].count++;
         }
-    });
-    filteredAttempts.forEach(a => {
-        if (!a.subMs) return;
-        const d = new Date(a.subMs + istOffsetMs);
         const dow = (d.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
         dayWiseBuckets[dow].count++;
     });
