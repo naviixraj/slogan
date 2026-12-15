@@ -340,6 +340,9 @@ app.get(["/tests", "/tests.html"], (req, res, next) => {
     if (!req.session.candidate) {
         return res.redirect("/login?next=tests");
     }
+    if (isSubAdminRole(req.session.candidate)) {
+        return res.redirect("/admin");
+    }
     res.sendFile(path.join(ROOT, "tests.html"));
 });
 
@@ -469,6 +472,7 @@ app.post("/api/login", loginLimiter, async (req, res) => {
             return res.json({
                 success: true,
                 message: "Login successful.",
+                redirect: isAnyAdminRole(candidate) ? "/admin" : "/tests",
                 candidate: {
                     userId: candidate.user_id,
                     name: candidate.candidate_name,
