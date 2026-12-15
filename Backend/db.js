@@ -1435,10 +1435,16 @@ async function getStudentLoginActivities() {
     }
 }
 
+const LOGIN_ACTIVITY_COOLDOWN_MS = 15 * 60 * 1000;
+const recentLoginActivityCache = new Map();
+
 async function recordStudentLoginActivity({ userId, examCombination } = {}) {
     const cleanUid = String(userId || "").trim().toLowerCase();
     if (!cleanUid) return false;
     const now = Date.now();
+    const lastCached = recentLoginActivityCache.get(cleanUid) || 0;
+    if (now - lastCached < LOGIN_ACTIVITY_COOLDOWN_MS) return false;
+    recentLoginActivityCache.set(cleanUid, now);
     const stream = classifyPaperStream(examCombination);
     try {
         const existing = await getQuestionSetById(STUDENT_ACTIVITY_DOC_ID);
@@ -1451,6 +1457,10 @@ async function recordStudentLoginActivity({ userId, examCombination } = {}) {
         }
         const cutoffMs = now - 120 * 24 * 60 * 60 * 1000;
         events = events.filter(e => e && Number(e.ts) >= cutoffMs);
+        const hasRecentPersisted = events.some(
+            e => e && String(e.userId || "").trim().toLowerCase() === cleanUid && (now - Number(e.ts || 0)) < LOGIN_ACTIVITY_COOLDOWN_MS
+        );
+        if (hasRecentPersisted) return false;
         events.push({ userId: cleanUid, stream, ts: now });
         if (events.length > 5000) events = events.slice(-5000);
         const payload = { events, updatedAt: now };
