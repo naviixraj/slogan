@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-6",
+  "version": "2026.12.15-7",
   "title": "New Update Available",
-  "message": "Updated Advanced Analytics to show registered accounts in tooltips and added the Student Account Activity chart."
+  "message": "Fixed Advanced Analytics tooltip clipping on the right edge."
 }

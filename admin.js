@@ -4738,7 +4738,8 @@ function renderBarSeriesChart(boxId, tooltipId, items, opts = {}) {
             tip.style.display = "block";
             const boxRect = box.getBoundingClientRect();
             const rRect = rect.getBoundingClientRect();
-            tip.style.left = Math.min(boxRect.width - 130, Math.max(4, rRect.left - boxRect.left)) + "px";
+            const tipW = tip.offsetWidth || 180;
+            tip.style.left = Math.max(4, Math.min(boxRect.width - tipW - 6, rRect.left - boxRect.left)) + "px";
             tip.style.top = "6px";
         });
         rect.addEventListener("mouseleave", () => {
