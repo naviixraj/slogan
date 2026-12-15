@@ -6398,6 +6398,15 @@
                 <span class="nav-text">Students</span>
             </button>
 
+            <button class="nav-link" id="desktopAdminsNav" type="button" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="10" r="2.5"/>
+                    <path d="M8.5 16c.8-1.5 2.1-2.2 3.5-2.2s2.7.7 3.5 2.2"/>
+                </svg>
+                <span class="nav-text">Admins</span>
+            </button>
+
             <button class="nav-link" id="desktopRanksNav" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -7355,6 +7364,48 @@
             </section>
 
             <!-- ==============================================
+                 MASTER ADMIN: PAPER ADMINISTRATORS (SUB-ADMINS)
+            =============================================== -->
+            <section id="adminSubAdminsSection" style="display: none;">
+                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 16px 18px; color: #FDF4EE; margin-bottom: 12px; border: 1px solid rgba(232, 192, 136, 0.35); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                        <button type="button" id="adminSubAdminsBackBtn" aria-label="Back" title="Back" style="width: 30px; height: 30px; padding: 0; flex-shrink: 0; border: none; background: transparent; color: #FBDEC7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        </button>
+                        <div style="min-width: 0;">
+                            <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #FBDEC7; line-height: 1.2;">Paper Administrators</h2>
+                            <span id="adminSubAdminsCountBadge" style="display: block; margin-top: 3px; color: #E8C088; font-size: 12px; font-weight: 600; line-height: 1.3;">0 Sub-Admins</span>
+                        </div>
+                    </div>
+                    <button type="button" id="openAddSubAdminModalBtn" style="background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; border: none; padding: 9px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.22); white-space: nowrap;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Add Admin</span>
+                    </button>
+                </div>
+
+                <div style="background: #FFFFFF; border: 1.5px solid #D9C3B0; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(58, 1, 13, 0.08);">
+                    <div style="overflow-x: auto; max-height: 68vh;">
+                        <table id="adminSubAdminsTable" style="width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; min-width: 720px;">
+                            <thead style="position: sticky; top: 0; z-index: 2; background: #F4EAE0; color: #3A010D;">
+                                <tr>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800; width: 52px; text-align: center;">#</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Admin Name</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">User ID</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Phone Number</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Email ID</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Assigned Paper</th>
+                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800; text-align: center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminSubAdminsTableBody">
+                                <tr><td colspan="7" style="padding: 18px; text-align: center; color: #6B4D52;">Loading sub-admins...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================
                  MOBILE SECTION 5: ADMIN PROFILE
             =============================================== -->
             <section id="adminProfileSection" class="admin-sub-section">
@@ -7424,6 +7475,10 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.75;"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
 
+                    <button type="button" class="profile-action-card" id="adminMobileAdminsBtn" style="display: none;">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        <span>Manage Admins</span>
+                    </button>
                     <button type="button" class="profile-action-card" id="adminMobileAnalyticsBtn">
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
                         <span>Analytics Dashboard</span>
@@ -8191,9 +8246,99 @@
         </button>
     </nav>
 
+    <!-- ADD SUB-ADMIN MODAL (2-STEP WITH EMAIL OTP) -->
+    <div id="addSubAdminModal" style="display: none; position: fixed; inset: 0; z-index: 2500; background: rgba(36, 8, 14, 0.62); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;">
+        <div style="width: 100%; max-width: 460px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(36, 8, 14, 0.35);">
+            <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; color: #FBDEC7;">
+                <div>
+                    <h3 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 18px;">Add Paper Admin</h3>
+                    <div style="font-size: 11.5px; color: #E8C088; margin-top: 2px;">Assign a paper-scoped admin with email verification</div>
+                </div>
+                <button type="button" id="closeAddSubAdminModalBtn" aria-label="Close" style="background: transparent; border: none; color: #FBDEC7; font-size: 22px; line-height: 1; cursor: pointer;">&times;</button>
+            </div>
+            <div style="padding: 18px 20px;">
+                <div id="subAdminStep1" style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Admin Name</label>
+                        <input type="text" id="subAdminNameInput" placeholder="e.g. Dr. Kavitha" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Phone Number</label>
+                            <input type="tel" id="subAdminPhoneInput" placeholder="10-digit mobile" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">User ID</label>
+                            <input type="text" id="subAdminUserIdInput" placeholder="e.g. admin_tamil" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Email ID</label>
+                        <input type="email" id="subAdminEmailInput" placeholder="admin@example.com" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Password</label>
+                            <input type="password" id="subAdminPasswordInput" placeholder="Min 6 characters" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;">
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:11.5px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Which Paper</label>
+                            <select id="subAdminPaperSelect" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;background:#FFFFFF;color:#24080E;font-weight:600;">
+                                <option value="paper1">General Paper 1</option>
+                                <option value="paper2">Paper 2 - Tamil Paper</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="subAdminStep1Msg" style="display:none;font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;"></div>
+                    <button type="button" id="sendSubAdminOtpBtn" style="margin-top:4px;padding:11px 16px;border:none;border-radius:11px;background:linear-gradient(135deg,#5B1024 0%,#3A010D 100%);color:#FBDEC7;font-size:13px;font-weight:800;cursor:pointer;">
+                        Send Email Verification
+                    </button>
+                </div>
+
+                <div id="subAdminStep2" style="display: none; flex-direction: column; gap: 12px;">
+                    <div id="subAdminOtpSentBanner" style="background:#FAF0E6;border:1px solid #E2B887;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#3A010D;font-weight:600;"></div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:700;color:#4A2C30;margin-bottom:4px;">Enter Verification Number</label>
+                        <input type="text" id="subAdminOtpInput" inputmode="numeric" maxlength="6" placeholder="6-digit OTP code" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1.5px solid #5B1024;border-radius:10px;font-size:16px;font-weight:800;letter-spacing:4px;text-align:center;">
+                    </div>
+                    <div id="subAdminStep2Msg" style="display:none;font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;"></div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" id="backSubAdminStepBtn" style="flex:0 0 auto;padding:10px 14px;border:1.5px solid #D9C3B0;border-radius:10px;background:#FAF6F0;color:#3A010D;font-size:12.5px;font-weight:700;cursor:pointer;">Back</button>
+                        <button type="button" id="verifyCreateSubAdminBtn" style="flex:1;padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#5B1024 0%,#3A010D 100%);color:#FBDEC7;font-size:13px;font-weight:800;cursor:pointer;">Verify &amp; Create Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT SUB-ADMIN PAPER MODAL -->
+    <div id="editSubAdminModal" style="display: none; position: fixed; inset: 0; z-index: 2500; background: rgba(36, 8, 14, 0.62); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;">
+        <div style="width: 100%; max-width: 400px; background: #FFFDF9; border: 1.5px solid #E2B887; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(36, 8, 14, 0.35);">
+            <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; color: #FBDEC7;">
+                <h3 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 17px;">Change Assigned Paper</h3>
+                <button type="button" id="closeEditSubAdminModalBtn" aria-label="Close" style="background: transparent; border: none; color: #FBDEC7; font-size: 22px; line-height: 1; cursor: pointer;">&times;</button>
+            </div>
+            <div style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="background:#FAF6F0;border:1px solid #EAD7C0;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#3A010D;">
+                    <div id="editSubAdminInfoName" style="font-weight:800;"></div>
+                    <div id="editSubAdminInfoId" style="font-size:11.5px;color:#6B4D52;margin-top:2px;"></div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:12px;font-weight:700;color:#4A2C30;margin-bottom:5px;">Assigned Paper</label>
+                    <select id="editSubAdminPaperSelect" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #DFCFC0;border-radius:10px;font-size:13px;background:#FFFFFF;color:#24080E;font-weight:600;">
+                        <option value="paper1">General Paper 1</option>
+                        <option value="paper2">Paper 2 - Tamil Paper</option>
+                    </select>
+                </div>
+                <div id="editSubAdminMsg" style="display:none;font-size:12px;font-weight:600;padding:7px 10px;border-radius:8px;"></div>
+                <button type="button" id="saveEditSubAdminBtn" style="padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#5B1024 0%,#3A010D 100%);color:#FBDEC7;font-size:13px;font-weight:800;cursor:pointer;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261215-ana10"></script>
+    <script src="admin.js?v=20261215-subadmin1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

@@ -924,7 +924,10 @@ async function listRegisteredStudents() {
     }
     return rows
         .map(normalizeCandidate)
-        .filter(r => r && String(r.role || "Student").toLowerCase() !== "admin")
+        .filter(r => {
+            const role = String((r && r.role) || "Student").trim().toLowerCase();
+            return role !== "admin" && role !== "master admin" && role !== "sub-admin";
+        })
         .map((r, idx) => ({
             sno: idx + 1,
             userId: r.user_id,
@@ -935,6 +938,108 @@ async function listRegisteredStudents() {
             active: Number(r.active) === 1,
             createdAt: r.created_at || null
         }));
+}
+
+async function listSubAdmins() {
+    let rows = [];
+    if (isSupabase) {
+        const [hasPhone, hasCombo] = await Promise.all([
+            checkSupabaseHasPhone(),
+            checkSupabaseHasExamCombo()
+        ]);
+        const cols = ["id", "user_id", "candidate_name", "email", "role", "active", "created_at"];
+        if (hasPhone) cols.push("phone");
+        if (hasCombo) cols.push("exam_combination");
+        const { data, error } = await supabase
+            .from("candidates")
+            .select(cols.join(", "))
+            .order("id", { ascending: false });
+        if (error) throw new Error(error.message);
+        rows = data || [];
+    } else {
+        rows = sqliteDb.prepare(`
+            SELECT id, user_id, candidate_name, email, phone, exam_combination, role, active, created_at
+            FROM candidates
+            ORDER BY id DESC
+        `).all() || [];
+    }
+    return rows
+        .map(normalizeCandidate)
+        .filter(r => r && String(r.role || "").trim().toLowerCase() === "sub-admin")
+        .map((r, idx) => {
+            const combo = r.examCombination || "Paper 1 - General Paper";
+            const paperKey = /tamil|paper\s*2|paper2/i.test(combo) ? "paper2" : "paper1";
+            return {
+                sno: idx + 1,
+                userId: r.user_id,
+                name: r.candidate_name,
+                email: r.email || "",
+                phone: r.phone || "",
+                examCombination: combo,
+                paperKey,
+                active: Number(r.active) === 1,
+                createdAt: r.created_at || null
+            };
+        });
+}
+
+async function updateSubAdminPaper(userId, examCombination) {
+    const cleanId = String(userId || "").trim();
+    const cleanCombo = String(examCombination || "").trim() || "Paper 1 - General Paper";
+    if (!cleanId) throw new Error("Sub-admin userId is required.");
+    const existing = await findCandidateByUserId(cleanId);
+    if (!existing || String(existing.role || "").trim().toLowerCase() !== "sub-admin") {
+        throw new Error("Sub-admin account not found.");
+    }
+    if (isSupabase) {
+        const [hasPhone, hasCombo] = await Promise.all([
+            checkSupabaseHasPhone(),
+            checkSupabaseHasExamCombo()
+        ]);
+        const updatePayload = {};
+        if (hasCombo) {
+            updatePayload.exam_combination = cleanCombo;
+        } else {
+            let encodedEmail = String(existing.email || "").trim();
+            encodedEmail = `${encodedEmail}|combo:${cleanCombo}`;
+            if (!hasPhone && existing.phone) {
+                encodedEmail = `${encodedEmail}|tel:${existing.phone}`;
+            }
+            updatePayload.email = encodedEmail;
+        }
+        const { error } = await supabase
+            .from("candidates")
+            .update(updatePayload)
+            .eq("user_id", existing.user_id);
+        if (error) throw new Error(error.message);
+    } else {
+        sqliteDb.prepare("UPDATE candidates SET exam_combination = ? WHERE user_id = ?")
+            .run(cleanCombo, existing.user_id);
+    }
+    return true;
+}
+
+async function deleteSubAdmin(userId) {
+    const cleanId = String(userId || "").trim();
+    if (!cleanId) throw new Error("Sub-admin userId is required.");
+    const existing = await findCandidateByUserId(cleanId);
+    if (!existing || String(existing.role || "").trim().toLowerCase() !== "sub-admin") {
+        throw new Error("Sub-admin account not found.");
+    }
+    const cleanLower = existing.user_id.toLowerCase();
+    const lockKey = `PROFILE_LOCK_${cleanLower}`;
+    if (isSupabase) {
+        const { error } = await supabase
+            .from("candidates")
+            .delete()
+            .eq("user_id", existing.user_id);
+        if (error) throw new Error(error.message);
+        await supabase.from("question_sets").delete().in("id", [lockKey, `AVATAR_${cleanLower}`]);
+    } else {
+        sqliteDb.prepare("DELETE FROM candidates WHERE user_id = ?").run(existing.user_id);
+        sqliteDb.prepare("DELETE FROM question_sets WHERE id IN (?, ?)").run(lockKey, `AVATAR_${cleanLower}`);
+    }
+    return true;
 }
 
 async function deleteRegisteredStudent(userId) {
@@ -986,8 +1091,24 @@ async function lockAndSaveProfile(userId, { name, email, phone }) {
     const cleanId = String(userId || "").trim();
     const lockKey = `PROFILE_LOCK_${cleanId.toLowerCase()}`;
     if (isSupabase) {
-        const updatePayload = { candidate_name: name, email };
-        if (await checkSupabaseHasPhone()) updatePayload.phone = phone;
+        const [hasPhone, hasCombo] = await Promise.all([
+            checkSupabaseHasPhone(),
+            checkSupabaseHasExamCombo()
+        ]);
+        let encodedEmail = String(email || "").trim();
+        if (!hasCombo) {
+            const existing = await findCandidateByUserId(cleanId);
+            if (existing && existing.examCombination) {
+                encodedEmail = `${encodedEmail}|combo:${existing.examCombination}`;
+            }
+        }
+        const updatePayload = { candidate_name: name };
+        if (hasPhone) {
+            updatePayload.phone = phone;
+            updatePayload.email = encodedEmail;
+        } else {
+            updatePayload.email = phone ? `${encodedEmail}|tel:${phone}` : encodedEmail;
+        }
         const { error } = await supabase
             .from("candidates")
             .update(updatePayload)
@@ -1738,6 +1859,9 @@ module.exports = {
     createCandidate,
     updateCandidatePassword,
     listRegisteredStudents,
+    listSubAdmins,
+    updateSubAdminPaper,
+    deleteSubAdmin,
     deleteRegisteredStudent,
     isProfileLocked,
     lockAndSaveProfile,

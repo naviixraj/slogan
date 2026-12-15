@@ -146,6 +146,7 @@ function hideAllAdminSections() {
     const ranksSectionEl = document.getElementById("adminRanksSection");
     const profileSectionEl = document.getElementById("adminProfileSection");
     const studentsSectionEl = document.getElementById("adminStudentsSection");
+    const subAdminsSectionEl = document.getElementById("adminSubAdminsSection");
     const analyticsSectionEl = document.getElementById("analyticsSection");
 
     if (examSectionEl) examSectionEl.style.display = "none";
@@ -155,6 +156,7 @@ function hideAllAdminSections() {
     if (ranksSectionEl) ranksSectionEl.style.display = "none";
     if (profileSectionEl) profileSectionEl.style.display = "none";
     if (studentsSectionEl) studentsSectionEl.style.display = "none";
+    if (subAdminsSectionEl) subAdminsSectionEl.style.display = "none";
     if (analyticsSectionEl) analyticsSectionEl.style.display = "none";
     document.body.classList.remove("in-profile-tab");
 }
@@ -164,9 +166,10 @@ function setActiveNav(activeBtn) {
     const desktopAddQuestionNav = document.getElementById("desktopAddQuestionNav");
     const desktopNotesNav = document.getElementById("desktopNotesNav");
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
+    const desktopAdminsNav = document.getElementById("desktopAdminsNav");
     const desktopRanksNav = document.getElementById("desktopRanksNav");
     const desktopProfileNav = document.getElementById("desktopProfileNav");
-    [questionsNav, desktopAnalyticsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopRanksNav, desktopProfileNav, helpNav].forEach(btn => {
+    [questionsNav, desktopAnalyticsNav, desktopAddQuestionNav, desktopNotesNav, desktopStudentsNav, desktopAdminsNav, desktopRanksNav, desktopProfileNav, helpNav].forEach(btn => {
         if (btn) btn.classList.remove("active");
     });
     if (activeBtn) {
@@ -1949,6 +1952,77 @@ function applyAdminProfile(candidate) {
     renderAvatar(adminMobileAvatar, picture, inits);
 }
 
+function isAnyAdminRoleClient(c) {
+    const r = String((c && c.role) || "").trim().toLowerCase();
+    return r === "admin" || r === "master admin" || r === "sub-admin";
+}
+
+function lockSelectToPaper(selectEl, paperKey, isNotesSelect) {
+    if (!selectEl) return;
+    const isP2 = paperKey === "paper2";
+    Array.from(selectEl.options || []).forEach(opt => {
+        const val = String(opt.value || "").toLowerCase();
+        const optIsP2 = val.includes("paper 2") || val.includes("paper2") || val.includes("tamil");
+        const keep = isP2 ? optIsP2 : !optIsP2;
+        opt.hidden = !keep;
+        opt.disabled = !keep;
+    });
+    const matchingOpt = Array.from(selectEl.options || []).find(opt => !opt.disabled);
+    if (matchingOpt) {
+        selectEl.value = matchingOpt.value;
+    } else if (isNotesSelect) {
+        selectEl.value = isP2 ? "Paper 2" : "Paper 1";
+    }
+}
+
+function applySubAdminPermissions(meData) {
+    const candidate = meData && meData.candidate;
+    const roleLower = String((candidate && candidate.role) || "").trim().toLowerCase();
+    const isSub = Boolean((meData && meData.isSubAdmin) || roleLower === "sub-admin");
+    const isMaster = !isSub && (Boolean(meData && meData.isMasterAdmin) || roleLower === "admin" || roleLower === "master admin");
+    const combo = String((candidate && candidate.examCombination) || "").toLowerCase();
+    const assignedPaper = (meData && meData.assignedPaper) || (combo.includes("tamil") || combo.includes("paper 2") || combo.includes("paper2") ? "paper2" : "paper1");
+    window.adminAccessInfo = { isMasterAdmin: isMaster, isSubAdmin: isSub, assignedPaper };
+
+    const desktopAdminsNav = document.getElementById("desktopAdminsNav");
+    const mobileAdminsBtn = document.getElementById("adminMobileAdminsBtn");
+    const desktopAnalyticsNav = document.getElementById("desktopAnalyticsNav");
+    const mobileAnalyticsBtn = document.getElementById("adminMobileAnalyticsBtn");
+
+    if (desktopAdminsNav) desktopAdminsNav.style.display = isMaster ? "" : "none";
+    if (mobileAdminsBtn) mobileAdminsBtn.style.display = isMaster ? "" : "none";
+    if (desktopAnalyticsNav) desktopAnalyticsNav.style.display = isMaster ? "" : "none";
+    if (mobileAnalyticsBtn) mobileAnalyticsBtn.style.display = isMaster ? "" : "none";
+
+    const mobileRoleEl = document.getElementById("adminMobileRole");
+    if (mobileRoleEl) {
+        mobileRoleEl.textContent = isSub
+            ? `Sub-Admin (${assignedPaper === "paper2" ? "Paper 2" : "Paper 1"})`
+            : "Master Admin";
+    }
+
+    if (isSub) {
+        lockSelectToPaper(document.getElementById("notePaperSelect"), assignedPaper, true);
+        lockSelectToPaper(document.getElementById("pageUploadSubject"), assignedPaper, false);
+        lockSelectToPaper(document.getElementById("uploadSubject"), assignedPaper, false);
+        lockSelectToPaper(document.getElementById("editSetSubject"), assignedPaper, false);
+
+        const filterBtn = document.getElementById("adminStudentsFilterBtn");
+        if (filterBtn) filterBtn.style.display = "none";
+        const comboFilter = document.getElementById("adminStudentsComboFilter");
+        if (comboFilter) {
+            comboFilter.value = assignedPaper === "paper2" ? "Paper 2 - Tamil Paper" : "Paper 1 - General Paper";
+        }
+
+        const p1Tab = document.querySelector('#adminColonyTabsWrap [data-admin-colony-tab="paper1"]');
+        const p2Tab = document.querySelector('#adminColonyTabsWrap [data-admin-colony-tab="paper2"]');
+        if (p1Tab) p1Tab.style.display = assignedPaper === "paper1" ? "" : "none";
+        if (p2Tab) p2Tab.style.display = assignedPaper === "paper2" ? "" : "none";
+        const activeTab = assignedPaper === "paper2" ? p2Tab : p1Tab;
+        if (activeTab) activeTab.click();
+    }
+}
+
 async function loadAdminProfile() {
     // Fast path: use already verified candidate immediately
     if (window.slogonVerifiedCandidate) {
@@ -1958,7 +2032,7 @@ async function loadAdminProfile() {
         if (raw) {
             try {
                 const c = JSON.parse(raw);
-                if (c && c.role === "Admin") applyAdminProfile(c);
+                if (isAnyAdminRoleClient(c)) applyAdminProfile(c);
             } catch (e) {}
         }
     }
@@ -1980,13 +2054,14 @@ async function loadAdminProfile() {
             return;
         }
 
-        if (data.candidate.role !== "Admin") {
+        if (!isAnyAdminRoleClient(data.candidate)) {
             alert("Access restricted: You are currently signed in as a student candidate. Redirecting to Candidate Examination Dashboard.");
             window.location.replace("tests");
             return;
         }
 
         applyAdminProfile(data.candidate);
+        applySubAdminPermissions(data);
     } catch (e) {
         console.log("Profile verification error:", e);
     }
@@ -3046,6 +3121,8 @@ function initAdminMobileTabs() {
         if (ranksSection) ranksSection.style.display = "none";
         if (profileSection) profileSection.style.display = "none";
         if (studentsSection) studentsSection.style.display = "none";
+        const subAdminsSec = document.getElementById("adminSubAdminsSection");
+        if (subAdminsSec) subAdminsSec.style.display = "none";
         const analyticsSec = document.getElementById("analyticsSection");
         if (analyticsSec) analyticsSec.style.display = "none";
         document.body.classList.remove("in-profile-tab");
@@ -4973,6 +5050,258 @@ function initAdminAnalytics() {
 }
 
 // -----------------------------------------------------
+// PAPER ADMINISTRATORS (SUB-ADMIN MANAGEMENT)
+// -----------------------------------------------------
+
+function initAdminSubAdmins() {
+    const desktopAdminsNav = document.getElementById("desktopAdminsNav");
+    const mobileAdminsBtn = document.getElementById("adminMobileAdminsBtn");
+    const backBtn = document.getElementById("adminSubAdminsBackBtn");
+    const sectionEl = document.getElementById("adminSubAdminsSection");
+    const tbody = document.getElementById("adminSubAdminsTableBody");
+    const countBadge = document.getElementById("adminSubAdminsCountBadge");
+
+    const addModal = document.getElementById("addSubAdminModal");
+    const openAddBtn = document.getElementById("openAddSubAdminModalBtn");
+    const closeAddBtn = document.getElementById("closeAddSubAdminModalBtn");
+    const step1 = document.getElementById("subAdminStep1");
+    const step2 = document.getElementById("subAdminStep2");
+    const step1Msg = document.getElementById("subAdminStep1Msg");
+    const step2Msg = document.getElementById("subAdminStep2Msg");
+    const otpBanner = document.getElementById("subAdminOtpSentBanner");
+    const sendOtpBtn = document.getElementById("sendSubAdminOtpBtn");
+    const verifyBtn = document.getElementById("verifyCreateSubAdminBtn");
+    const backStepBtn = document.getElementById("backSubAdminStepBtn");
+
+    const editModal = document.getElementById("editSubAdminModal");
+    const closeEditBtn = document.getElementById("closeEditSubAdminModalBtn");
+    const editInfoName = document.getElementById("editSubAdminInfoName");
+    const editInfoId = document.getElementById("editSubAdminInfoId");
+    const editPaperSel = document.getElementById("editSubAdminPaperSelect");
+    const editMsg = document.getElementById("editSubAdminMsg");
+    const saveEditBtn = document.getElementById("saveEditSubAdminBtn");
+    let editingUserId = "";
+
+    const esc = (s) => String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const showMsg = (el, text, isErr) => {
+        if (!el) return;
+        if (!text) {
+            el.style.display = "none";
+            el.textContent = "";
+            return;
+        }
+        el.style.display = "block";
+        el.style.background = isErr ? "#FEE2E2" : "#DCFCE7";
+        el.style.color = isErr ? "#991B1B" : "#166534";
+        el.textContent = text;
+    };
+
+    async function loadSubAdminsList() {
+        if (!tbody) return;
+        tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;color:#6B4D52;">Loading sub-admins...</td></tr>`;
+        try {
+            const res = await fetch("/api/admin/sub-admins", { credentials: "same-origin" });
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.message || "Failed to load");
+            const list = Array.isArray(data.subAdmins) ? data.subAdmins : [];
+            if (countBadge) {
+                countBadge.textContent = `${list.length} ${list.length === 1 ? "Sub-Admin" : "Sub-Admins"}`;
+            }
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="padding:26px;text-align:center;color:#6B4D52;">No paper administrators added yet. Click <strong>+ Add Admin</strong> to create one.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((sa, idx) => {
+                const isP2 = sa.paperKey === "paper2";
+                const pillStyle = isP2
+                    ? "background:#E6EFE6;color:#2E4A30;border:1px solid #C5DAC6;"
+                    : "background:#F5E2E6;color:#5B1024;border:1px solid #E5C2CA;";
+                return `<tr>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;text-align:center;font-weight:700;">${idx + 1}</td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;font-weight:700;color:#24080E;">${esc(sa.name)}</td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;font-family:monospace;font-size:12px;">${esc(sa.userId)}</td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">${esc(sa.phone || "-")}</td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">${esc(sa.email || "-")}</td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">
+                        <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;${pillStyle}">${esc(sa.examCombination)}</span>
+                    </td>
+                    <td style="padding:10px 12px;border:1px solid #EDE1D5;text-align:center;white-space:nowrap;">
+                        <button type="button" class="edit-subadmin-btn" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="padding:5px 10px;border-radius:7px;border:1px solid #D9C3B0;background:#FAF6F0;color:#3A010D;font-size:11.5px;font-weight:700;cursor:pointer;margin-right:6px;">Edit Paper</button>
+                        <button type="button" class="del-subadmin-btn" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="padding:5px 10px;border-radius:7px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;font-size:11.5px;font-weight:700;cursor:pointer;">Delete</button>
+                    </td>
+                </tr>`;
+            }).join("");
+
+            tbody.querySelectorAll(".edit-subadmin-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    editingUserId = btn.getAttribute("data-uid") || "";
+                    if (editInfoName) editInfoName.textContent = btn.getAttribute("data-name") || "";
+                    if (editInfoId) editInfoId.textContent = `User ID: ${editingUserId}`;
+                    if (editPaperSel) editPaperSel.value = btn.getAttribute("data-paper") === "paper2" ? "paper2" : "paper1";
+                    showMsg(editMsg, "", false);
+                    if (editModal) editModal.style.display = "flex";
+                });
+            });
+
+            tbody.querySelectorAll(".del-subadmin-btn").forEach(btn => {
+                btn.addEventListener("click", async () => {
+                    const uid = btn.getAttribute("data-uid");
+                    const name = btn.getAttribute("data-name") || uid;
+                    if (!confirm(`Delete sub-admin "${name}" (${uid})?`)) return;
+                    try {
+                        const r = await fetch(`/api/admin/sub-admins/${encodeURIComponent(uid)}`, {
+                            method: "DELETE",
+                            credentials: "same-origin"
+                        });
+                        const d = await r.json();
+                        if (!r.ok || !d.success) throw new Error(d.message || "Delete failed");
+                        loadSubAdminsList();
+                    } catch (err) {
+                        alert(err.message || "Failed to delete sub-admin.");
+                    }
+                });
+            });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;color:#B91C1C;">${esc(err.message || "Failed to load sub-admins.")}</td></tr>`;
+        }
+    }
+
+    function showSubAdminsSection() {
+        setActiveNav(desktopAdminsNav);
+        hideAllAdminSections();
+        if (sectionEl) sectionEl.style.display = "block";
+        if (pageTitle) pageTitle.textContent = "Paper Administrators";
+        if (pageSubtitle) pageSubtitle.textContent = "Assign and manage paper-scoped sub-admin accounts";
+        document.querySelectorAll(".admin-tab-btn").forEach(b => b.classList.remove("active"));
+        pushAdminHistory("admins");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        loadSubAdminsList();
+    }
+
+    if (desktopAdminsNav) desktopAdminsNav.addEventListener("click", showSubAdminsSection);
+    if (mobileAdminsBtn) mobileAdminsBtn.addEventListener("click", showSubAdminsSection);
+    if (backBtn) backBtn.addEventListener("click", () => {
+        if (questionsNav) questionsNav.click();
+    });
+
+    if (openAddBtn) {
+        openAddBtn.addEventListener("click", () => {
+            ["subAdminNameInput", "subAdminPhoneInput", "subAdminUserIdInput", "subAdminEmailInput", "subAdminPasswordInput", "subAdminOtpInput"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            const pSel = document.getElementById("subAdminPaperSelect");
+            if (pSel) pSel.value = "paper1";
+            if (step1) step1.style.display = "flex";
+            if (step2) step2.style.display = "none";
+            showMsg(step1Msg, "", false);
+            showMsg(step2Msg, "", false);
+            if (addModal) addModal.style.display = "flex";
+        });
+    }
+    if (closeAddBtn) closeAddBtn.addEventListener("click", () => { if (addModal) addModal.style.display = "none"; });
+    if (closeEditBtn) closeEditBtn.addEventListener("click", () => { if (editModal) editModal.style.display = "none"; });
+    if (backStepBtn) backStepBtn.addEventListener("click", () => {
+        if (step2) step2.style.display = "none";
+        if (step1) step1.style.display = "flex";
+        showMsg(step2Msg, "", false);
+    });
+
+    if (sendOtpBtn) {
+        sendOtpBtn.addEventListener("click", async () => {
+            const name = (document.getElementById("subAdminNameInput")?.value || "").trim();
+            const phone = (document.getElementById("subAdminPhoneInput")?.value || "").trim();
+            const userId = (document.getElementById("subAdminUserIdInput")?.value || "").trim();
+            const email = (document.getElementById("subAdminEmailInput")?.value || "").trim();
+            const password = document.getElementById("subAdminPasswordInput")?.value || "";
+            const paper = document.getElementById("subAdminPaperSelect")?.value || "paper1";
+
+            showMsg(step1Msg, "", false);
+            sendOtpBtn.disabled = true;
+            sendOtpBtn.textContent = "Sending Verification...";
+            try {
+                const res = await fetch("/api/admin/sub-admins/send-otp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ name, phone, email, userId, password, paper })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || "Failed to send OTP");
+                if (otpBanner) otpBanner.textContent = data.message || `Verification code sent to ${email}`;
+                if (step1) step1.style.display = "none";
+                if (step2) step2.style.display = "flex";
+                const otpIn = document.getElementById("subAdminOtpInput");
+                if (otpIn) { otpIn.value = ""; otpIn.focus(); }
+            } catch (err) {
+                showMsg(step1Msg, err.message || "Failed to send email verification.", true);
+            } finally {
+                sendOtpBtn.disabled = false;
+                sendOtpBtn.textContent = "Send Email Verification";
+            }
+        });
+    }
+
+    if (verifyBtn) {
+        verifyBtn.addEventListener("click", async () => {
+            const otp = (document.getElementById("subAdminOtpInput")?.value || "").trim();
+            showMsg(step2Msg, "", false);
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = "Creating...";
+            try {
+                const res = await fetch("/api/admin/sub-admins", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ otp })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || "Verification failed");
+                if (addModal) addModal.style.display = "none";
+                loadSubAdminsList();
+            } catch (err) {
+                showMsg(step2Msg, err.message || "Invalid verification code.", true);
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = "Verify & Create Admin";
+            }
+        });
+    }
+
+    if (saveEditBtn) {
+        saveEditBtn.addEventListener("click", async () => {
+            if (!editingUserId) return;
+            const paper = editPaperSel ? editPaperSel.value : "paper1";
+            showMsg(editMsg, "", false);
+            saveEditBtn.disabled = true;
+            saveEditBtn.textContent = "Saving...";
+            try {
+                const res = await fetch(`/api/admin/sub-admins/${encodeURIComponent(editingUserId)}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ paper })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.message || "Failed to update");
+                if (editModal) editModal.style.display = "none";
+                loadSubAdminsList();
+            } catch (err) {
+                showMsg(editMsg, err.message || "Failed to update assigned paper.", true);
+            } finally {
+                saveEditBtn.disabled = false;
+                saveEditBtn.textContent = "Save Changes";
+            }
+        });
+    }
+}
+
+// -----------------------------------------------------
 // INITIALIZE
 // -----------------------------------------------------
 
@@ -4981,6 +5310,7 @@ function initAdminPortal() {
     bindEventListeners();
     initAdminMobileTabs();
     initAdminAnalytics();
+    initAdminSubAdmins();
     initPasswordSecurityModal();
     loadAdminProfile();
     fetchSets();

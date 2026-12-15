@@ -317,8 +317,7 @@ app.get(["/admin", "/admin.html"], (req, res, next) => {
     if (!req.session.candidate) {
         return res.redirect("/login?next=admin");
     }
-    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
-    if (adminRole !== "admin" && adminRole !== "master admin") {
+    if (!isAnyAdminRole(req.session.candidate)) {
         return res.redirect("/tests");
     }
     res.sendFile(path.join(ROOT, "admin.html"));
@@ -328,8 +327,7 @@ app.get(["/authoring-guide", "/authoring-guide.html", "/assets/docs/QUESTION_AUT
     if (!req.session.candidate) {
         return res.redirect("/login?next=admin");
     }
-    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
-    if (adminRole !== "admin" && adminRole !== "master admin") {
+    if (!isAnyAdminRole(req.session.candidate)) {
         return res.redirect("/tests");
     }
     if (req.path === "/assets/docs/QUESTION_AUTHORING_BLUEPRINT.pdf") {
@@ -1223,7 +1221,7 @@ app.get("/api/auth/google/callback", async (req, res) => {
                     unifiedDb.saveCandidateAvatar(candidate.user_id, req.session.candidate.picture, req.session.candidate.email).catch(() => {});
                 }
                 req.session.save(() => {
-                    const nextUrl = candidate.role === "Admin" ? "/admin.html" : "/tests.html";
+                    const nextUrl = isAnyAdminRole(candidate) ? "/admin.html" : "/tests.html";
                     res.redirect(nextUrl + "?auth_token=" + Date.now());
                 });
             };
@@ -1332,7 +1330,7 @@ app.post("/api/auth/google", async (req, res) => {
                     isNew: false,
                     needsPasswordSetup: false,
                     message: `Welcome back, ${googleName}!`,
-                    redirect: candidate.role === "Admin" ? "/admin.html" : "/tests.html",
+                    redirect: isAnyAdminRole(candidate) ? "/admin.html" : "/tests.html",
                     candidate: req.session.candidate
                 });
             });
@@ -1493,13 +1491,17 @@ app.get("/api/me", async (req, res) => {
         if (uid === "admin" || uid === "check") {
             const locked = await unifiedDb.isProfileLocked(uid);
             needsProfileSetup = !locked;
+        }
+        if (isAnyAdminRole(req.session.candidate)) {
             const fresh = await unifiedDb.findCandidateByUserId(req.session.candidate.userId);
             if (fresh) {
                 req.session.candidate = {
                     ...req.session.candidate,
                     name: fresh.candidate_name || req.session.candidate.name,
                     email: fresh.email || req.session.candidate.email,
-                    phone: fresh.phone || req.session.candidate.phone
+                    phone: fresh.phone || req.session.candidate.phone,
+                    examCombination: fresh.examCombination || req.session.candidate.examCombination,
+                    role: fresh.role || req.session.candidate.role
                 };
             }
         }
@@ -1517,10 +1519,15 @@ app.get("/api/me", async (req, res) => {
         }
     } catch (e) {}
 
+    const assignedPaper = getAdminPaperScope(req.session.candidate);
     res.json({
         success: true,
         authenticated: true,
         needsProfileSetup,
+        isMasterAdmin: isMasterAdminRole(req.session.candidate),
+        isSubAdmin: isSubAdminRole(req.session.candidate),
+        assignedPaper,
+        assignedPaperLabel: getPaperLabelForScope(assignedPaper),
         candidate: req.session.candidate
     });
 });
@@ -2054,7 +2061,40 @@ app.post("/api/auth/reset-password", loginLimiter, async (req, res) => {
     }
 });
 
-// Middleware: Master Admin authorization
+// Role & Paper Scope Helpers (Master Admin vs Sub-Admin)
+function isMasterAdminRole(candidate) {
+    const r = String((candidate && candidate.role) || "").trim().toLowerCase();
+    return r === "admin" || r === "master admin";
+}
+
+function isSubAdminRole(candidate) {
+    const r = String((candidate && candidate.role) || "").trim().toLowerCase();
+    return r === "sub-admin";
+}
+
+function isAnyAdminRole(candidate) {
+    return isMasterAdminRole(candidate) || isSubAdminRole(candidate);
+}
+
+function getAdminPaperScope(candidate) {
+    if (!isSubAdminRole(candidate)) return "all";
+    const combo = String((candidate && (candidate.examCombination || candidate.exam_combination)) || "").trim().toLowerCase();
+    return /tamil|paper\s*2|paper2/.test(combo) ? "paper2" : "paper1";
+}
+
+function getPaperLabelForScope(scope) {
+    if (scope === "paper2") return "Paper 2 - Tamil Paper";
+    if (scope === "paper1") return "Paper 1 - General Paper";
+    return "All";
+}
+
+function subjectMatchesAdminScope(subjectStr, scope) {
+    if (!scope || scope === "all") return true;
+    const isP2 = /tamil|paper\s*2|paper2/i.test(String(subjectStr || ""));
+    return scope === "paper2" ? isP2 : !isP2;
+}
+
+// Middleware: Admin authorization (Master Admin or Paper-scoped Sub-Admin)
 function requireAdmin(req, res, next) {
     if (!req.session || !req.session.candidate) {
         return res.status(401).json({
@@ -2062,13 +2102,31 @@ function requireAdmin(req, res, next) {
             message: "Authentication required. Please log in."
         });
     }
-    const adminRole = String(req.session.candidate.role || "").trim().toLowerCase();
-    if (adminRole !== "admin" && adminRole !== "master admin") {
+    if (!isAnyAdminRole(req.session.candidate)) {
+        return res.status(403).json({
+            success: false,
+            message: "Access denied. Administrator privileges required."
+        });
+    }
+    req.adminScope = getAdminPaperScope(req.session.candidate);
+    next();
+}
+
+// Middleware: Master Admin ONLY authorization
+function requireMasterAdmin(req, res, next) {
+    if (!req.session || !req.session.candidate) {
+        return res.status(401).json({
+            success: false,
+            message: "Authentication required. Please log in."
+        });
+    }
+    if (!isMasterAdminRole(req.session.candidate)) {
         return res.status(403).json({
             success: false,
             message: "Access denied. Master Administrator privileges required."
         });
     }
+    req.adminScope = "all";
     next();
 }
 
@@ -2868,8 +2926,8 @@ function invalidateQuestionSetsCache() {
     cachedQuestionSetsAt = 0;
 }
 
-// Real-time Analytics Dashboard data (Admin only)
-app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
+// Real-time Analytics Dashboard data (Master Admin ONLY)
+app.get("/api/admin/analytics", requireMasterAdmin, async (req, res) => {
     try {
         const rawRange = String(req.query.range || "all").trim().toLowerCase();
         const rangeDays = rawRange === "all"
@@ -2886,10 +2944,175 @@ app.get("/api/admin/analytics", requireAdmin, async (req, res) => {
     }
 });
 
-// List all registered students (Admin only, never exposes password hashes)
+// -------------------------------------------------------------
+// SUB-ADMIN MANAGEMENT (MASTER ADMIN ONLY + EMAIL OTP)
+// -------------------------------------------------------------
+
+app.get("/api/admin/sub-admins", requireMasterAdmin, async (req, res) => {
+    try {
+        const subAdmins = await unifiedDb.listSubAdmins();
+        return res.json({ success: true, total: subAdmins.length, subAdmins });
+    } catch (error) {
+        console.error("List sub-admins error:", error);
+        return res.status(500).json({ success: false, message: "Failed to load sub-admins." });
+    }
+});
+
+app.post("/api/admin/sub-admins/send-otp", requireMasterAdmin, async (req, res) => {
+    try {
+        const { name, phone, email, userId, password, paper } = req.body || {};
+        const cleanName = String(name || "").trim();
+        const cleanPhone = String(phone || "").trim();
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanUserId = String(userId || "").trim();
+        const cleanPass = String(password || "");
+        const cleanPaper = paper === "paper2" ? "paper2" : "paper1";
+
+        if (cleanName.length < 2) {
+            return res.status(400).json({ success: false, message: "Please enter a valid admin name." });
+        }
+        if (!/^[0-9+\-\s]{7,18}$/.test(cleanPhone)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid phone number." });
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email ID." });
+        }
+        if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(cleanUserId)) {
+            return res.status(400).json({ success: false, message: "User ID must be 3–32 characters (letters, numbers, ., _, -)." });
+        }
+        if (cleanPass.length < 6) {
+            return res.status(400).json({ success: false, message: "Password must be at least 6 characters." });
+        }
+
+        const existingById = await unifiedDb.findCandidateByUserId(cleanUserId);
+        if (existingById) {
+            return res.status(409).json({ success: false, message: `User ID "${cleanUserId}" is already in use.` });
+        }
+        const existingByEmail = await unifiedDb.findCandidateByEmail(cleanEmail);
+        if (existingByEmail) {
+            return res.status(409).json({ success: false, message: `Email "${cleanEmail}" is already registered.` });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        req.session.subAdminOtp = {
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            userId: cleanUserId,
+            password: cleanPass,
+            paper: cleanPaper,
+            otp,
+            expiresAt: Date.now() + 10 * 60 * 1000
+        };
+
+        const mailResult = await sendRegisterOtpEmail({
+            toEmail: cleanEmail,
+            candidateName: cleanName,
+            otp
+        });
+        if (!mailResult || mailResult.sent === false) {
+            return res.status(500).json({
+                success: false,
+                message: "Email OTP is not configured on the server."
+            });
+        }
+
+        return req.session.save(() => {
+            res.json({ success: true, message: `Verification code sent to ${cleanEmail}.` });
+        });
+    } catch (error) {
+        console.error("Sub-admin send-otp error:", error);
+        return res.status(500).json({ success: false, message: "Failed to send verification email." });
+    }
+});
+
+app.post("/api/admin/sub-admins", requireMasterAdmin, async (req, res) => {
+    try {
+        const cleanOtp = String((req.body && req.body.otp) || "").trim();
+        const pending = req.session.subAdminOtp;
+        if (!pending || Date.now() > pending.expiresAt) {
+            return res.status(400).json({ success: false, message: "Verification session expired. Please request a new code." });
+        }
+        if (!cleanOtp || pending.otp !== cleanOtp) {
+            return res.status(400).json({ success: false, message: "Invalid email verification number." });
+        }
+
+        const existingById = await unifiedDb.findCandidateByUserId(pending.userId);
+        if (existingById) {
+            return res.status(409).json({ success: false, message: `User ID "${pending.userId}" is already in use.` });
+        }
+
+        const passwordHash = await bcrypt.hash(pending.password, 10);
+        const examCombination = pending.paper === "paper2"
+            ? "Paper 2 - Tamil Paper"
+            : "Paper 1 - General Paper";
+
+        const created = await unifiedDb.createCandidate({
+            userId: pending.userId,
+            passwordHash,
+            candidateName: pending.name,
+            email: pending.email,
+            phone: pending.phone,
+            examCombination,
+            role: "Sub-Admin"
+        });
+
+        delete req.session.subAdminOtp;
+        return req.session.save(() => {
+            res.json({
+                success: true,
+                message: `Sub-admin "${pending.name}" created for ${examCombination}.`,
+                subAdmin: {
+                    userId: created.user_id,
+                    name: created.candidate_name,
+                    email: created.email,
+                    phone: created.phone,
+                    examCombination: created.examCombination,
+                    paperKey: pending.paper
+                }
+            });
+        });
+    } catch (error) {
+        console.error("Create sub-admin error:", error);
+        return res.status(500).json({ success: false, message: "Failed to create sub-admin: " + error.message });
+    }
+});
+
+app.put("/api/admin/sub-admins/:userId", requireMasterAdmin, async (req, res) => {
+    try {
+        const userId = String(req.params.userId || "").trim();
+        const paper = (req.body && req.body.paper) === "paper2" ? "paper2" : "paper1";
+        const examCombination = paper === "paper2"
+            ? "Paper 2 - Tamil Paper"
+            : "Paper 1 - General Paper";
+        await unifiedDb.updateSubAdminPaper(userId, examCombination);
+        return res.json({ success: true, message: `Updated assigned paper to ${examCombination}.` });
+    } catch (error) {
+        console.error("Update sub-admin error:", error);
+        return res.status(500).json({ success: false, message: error.message || "Failed to update sub-admin." });
+    }
+});
+
+app.delete("/api/admin/sub-admins/:userId", requireMasterAdmin, async (req, res) => {
+    try {
+        const userId = String(req.params.userId || "").trim();
+        await unifiedDb.deleteSubAdmin(userId);
+        return res.json({ success: true, message: "Sub-admin account deleted." });
+    } catch (error) {
+        console.error("Delete sub-admin error:", error);
+        return res.status(500).json({ success: false, message: error.message || "Failed to delete sub-admin." });
+    }
+});
+
+// List all registered students (Admin only, scoped by Sub-Admin paper)
 app.get("/api/admin/students", requireAdmin, async (req, res) => {
     try {
-        const students = await unifiedDb.listRegisteredStudents();
+        let students = await unifiedDb.listRegisteredStudents();
+        if (req.adminScope !== "all") {
+            students = students
+                .filter(s => subjectMatchesAdminScope(s.examCombination, req.adminScope))
+                .map((s, idx) => ({ ...s, sno: idx + 1 }));
+        }
         return res.json({ success: true, total: students.length, students });
     } catch (error) {
         console.error("Admin fetch students error:", error);
@@ -2897,12 +3120,18 @@ app.get("/api/admin/students", requireAdmin, async (req, res) => {
     }
 });
 
-// Delete a registered student account (Admin only)
+// Delete a registered student account (Admin only, scoped by Sub-Admin paper)
 app.delete("/api/admin/students/:userId", requireAdmin, async (req, res) => {
     try {
         const userId = String(req.params.userId || "").trim();
         if (!userId) {
             return res.status(400).json({ success: false, message: "Student ID is required." });
+        }
+        if (req.adminScope !== "all") {
+            const target = await unifiedDb.findCandidateByUserId(userId);
+            if (!target || !subjectMatchesAdminScope(target.examCombination, req.adminScope)) {
+                return res.status(403).json({ success: false, message: "Access denied for this student's paper." });
+            }
         }
         await unifiedDb.deleteRegisteredStudent(userId);
         return res.json({ success: true });
@@ -2915,7 +3144,10 @@ app.delete("/api/admin/students/:userId", requireAdmin, async (req, res) => {
 // Export registered students as an Excel (.xlsx) spreadsheet
 app.get("/api/admin/students/export", requireAdmin, async (req, res) => {
     try {
-        const students = await unifiedDb.listRegisteredStudents();
+        let students = await unifiedDb.listRegisteredStudents();
+        if (req.adminScope !== "all") {
+            students = students.filter(s => subjectMatchesAdminScope(s.examCombination, req.adminScope));
+        }
         const sheetRows = students.map((s, idx) => ({
             "S.No": idx + 1,
             "User ID": s.userId || "",
@@ -2939,12 +3171,15 @@ app.get("/api/admin/students/export", requireAdmin, async (req, res) => {
     }
 });
 
-// Get all Question Sets
+// Get all Question Sets (scoped by Sub-Admin paper)
 app.get("/api/admin/sets", requireAdmin, async (req, res) => {
     try {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         const rawSets = await getCachedQuestionSets();
-        const sets = rawSets.map(resolveScheduledSetStatus);
+        let sets = rawSets.map(resolveScheduledSetStatus);
+        if (req.adminScope !== "all") {
+            sets = sets.filter(s => subjectMatchesAdminScope(s.subject, req.adminScope));
+        }
         return res.json({ success: true, sets });
     } catch (error) {
         console.error("Admin fetch sets error:", error);
@@ -2960,6 +3195,9 @@ app.get("/api/admin/sets/:id", requireAdmin, async (req, res) => {
 
         if (!row) {
             return res.status(404).json({ success: false, message: "Question set not found." });
+        }
+        if (req.adminScope !== "all" && !subjectMatchesAdminScope(row.subject, req.adminScope)) {
+            return res.status(403).json({ success: false, message: "Access denied for this paper's question set." });
         }
 
         const questions = typeof row.questions_json === "string" ? JSON.parse(row.questions_json) : row.questions_json;
@@ -3061,7 +3299,11 @@ async function saveUploadedQuestionSet({ file, title, subject, duration, release
 // Upload and parse file into a Question Set with single split questions
 app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (req, res) => {
     try {
-        const { title, subject, duration, releaseMode, releaseAt } = req.body;
+        const { title, duration, releaseMode, releaseAt } = req.body;
+        let { subject } = req.body;
+        if (req.adminScope !== "all") {
+            subject = getPaperLabelForScope(req.adminScope);
+        }
         const result = await saveUploadedQuestionSet({ file: req.file, title, subject, duration, releaseMode, releaseAt });
         return res.status(result.status).json(result.body);
     } catch (error) {
@@ -3100,7 +3342,11 @@ app.post("/api/admin/sets/upload-chunk", requireAdmin, async (req, res) => {
 // Assemble chunked upload and parse Question Set
 app.post("/api/admin/sets/upload-complete", requireAdmin, async (req, res) => {
     try {
-        const { uploadId, totalChunks, fileName, mimeType, title, subject, duration, releaseMode, releaseAt } = req.body || {};
+        const { uploadId, totalChunks, fileName, mimeType, title, duration, releaseMode, releaseAt } = req.body || {};
+        let { subject } = req.body || {};
+        if (req.adminScope !== "all") {
+            subject = getPaperLabelForScope(req.adminScope);
+        }
         if (!uploadId || !/^[a-zA-Z0-9_-]{6,80}$/.test(String(uploadId))) {
             return res.status(400).json({ success: false, message: "Invalid uploadId." });
         }
@@ -3147,6 +3393,9 @@ app.post("/api/admin/sets/:id/publish", requireAdmin, async (req, res) => {
         const existing = await unifiedDb.getQuestionSetById(setId);
         if (!existing) {
             return res.status(404).json({ success: false, message: "Question set not found." });
+        }
+        if (req.adminScope !== "all" && !subjectMatchesAdminScope(existing.subject, req.adminScope)) {
+            return res.status(403).json({ success: false, message: "Access denied for this paper's question set." });
         }
 
         const { releaseMode, releaseAt } = req.body || {};
@@ -3311,7 +3560,9 @@ app.post(
             }
 
             const unitNum = Math.min(10, Math.max(1, parseInt(unit, 10) || 1));
-            const paperName = paper && paper.trim() ? paper.trim() : "Paper 1";
+            const paperName = req.adminScope !== "all"
+                ? (req.adminScope === "paper2" ? "Paper 2" : "Paper 1")
+                : (paper && paper.trim() ? paper.trim() : "Paper 1");
             const ext = path.extname(noteFile.originalname).toLowerCase().replace(".", "") || "file";
 
             let scheduledIso = null;
@@ -3395,7 +3646,10 @@ app.post(
 
 app.get("/api/admin/notes", requireAdmin, async (req, res) => {
     try {
-        const notes = await getCachedNotesMeta();
+        let notes = await getCachedNotesMeta();
+        if (req.adminScope !== "all") {
+            notes = notes.filter(n => subjectMatchesAdminScope(n.paper, req.adminScope));
+        }
         return res.json({ success: true, notes });
     } catch (error) {
         console.error("List admin notes error:", error);
@@ -3406,6 +3660,12 @@ app.get("/api/admin/notes", requireAdmin, async (req, res) => {
 app.delete("/api/admin/notes/:id", requireAdmin, async (req, res) => {
     try {
         const existing = await unifiedDb.getStudyNoteById(req.params.id);
+        if (!existing) {
+            return res.status(404).json({ success: false, message: "Note not found." });
+        }
+        if (req.adminScope !== "all" && !subjectMatchesAdminScope(existing.subject, req.adminScope)) {
+            return res.status(403).json({ success: false, message: "Access denied for this paper's note." });
+        }
         const payload = parseNotePayload(existing);
         const deleted = await unifiedDb.deleteStudyNote(req.params.id);
         if (!deleted) {
@@ -3700,6 +3960,15 @@ app.get("/api/notes/:id/download", async (req, res) => {
 app.delete("/api/admin/sets/:id", requireAdmin, async (req, res) => {
     try {
         const setId = req.params.id;
+        if (req.adminScope !== "all") {
+            const existing = await unifiedDb.getQuestionSetById(setId);
+            if (!existing) {
+                return res.status(404).json({ success: false, message: "Question set not found." });
+            }
+            if (!subjectMatchesAdminScope(existing.subject, req.adminScope)) {
+                return res.status(403).json({ success: false, message: "Access denied for this paper's question set." });
+            }
+        }
         const deleted = await unifiedDb.deleteQuestionSet(setId);
         if (!deleted) {
             return res.status(404).json({ success: false, message: "Question set not found." });
@@ -3721,6 +3990,9 @@ app.delete("/api/admin/sets/:id/questions/:qNum", requireAdmin, async (req, res)
         const row = await unifiedDb.getQuestionSetById(setId);
         if (!row) {
             return res.status(404).json({ success: false, message: "Question set not found." });
+        }
+        if (req.adminScope !== "all" && !subjectMatchesAdminScope(row.subject, req.adminScope)) {
+            return res.status(403).json({ success: false, message: "Access denied for this paper's question set." });
         }
 
         let questions = typeof row.questions_json === "string" ? JSON.parse(row.questions_json) : row.questions_json;
@@ -3879,6 +4151,9 @@ app.put("/api/admin/sets/:id", requireAdmin, async (req, res) => {
         if (!row) {
             return res.status(404).json({ success: false, message: "Question set not found." });
         }
+        if (req.adminScope !== "all" && !subjectMatchesAdminScope(row.subject, req.adminScope)) {
+            return res.status(403).json({ success: false, message: "Access denied for this paper's question set." });
+        }
 
         if (title !== undefined && !String(title).trim()) {
             return res.status(400).json({ success: false, message: "Examination title cannot be blank." });
@@ -3889,9 +4164,13 @@ app.put("/api/admin/sets/:id", requireAdmin, async (req, res) => {
             return res.status(400).json({ success: false, message: "Duration must be a positive number of minutes." });
         }
 
+        const safeSubject = req.adminScope !== "all"
+            ? getPaperLabelForScope(req.adminScope)
+            : (subject ? String(subject).trim() : undefined);
+
         const updated = await unifiedDb.updateQuestionSetDetails(setId, {
             title: title ? String(title).trim() : undefined,
-            subject: subject ? String(subject).trim() : undefined,
+            subject: safeSubject,
             duration: durNum
         });
 
@@ -4586,14 +4865,18 @@ app.get("/api/colony/leaderboard", async (req, res) => {
     }
     try {
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-        const isAdmin = String(req.session.candidate.role || "").trim().toLowerCase() === "admin";
+        const isMaster = isMasterAdminRole(req.session.candidate);
+        const isAnyAdmin = isAnyAdminRole(req.session.candidate);
+        const adminScope = getAdminPaperScope(req.session.candidate);
         const comboRaw = String(req.session.candidate.examCombination || "").trim().toLowerCase();
         const studentPaper = (comboRaw.includes("paper2") || comboRaw === "2" || comboRaw.includes("paper 2"))
             ? "paper2"
             : "paper1";
-        const allowedColonies = isAdmin ? ["paper1", "paper2"] : [studentPaper];
+        const allowedColonies = isMaster
+            ? ["paper1", "paper2"]
+            : (isAnyAdmin ? [adminScope] : [studentPaper]);
         const requestedColony = req.query.colony === "paper2" ? "paper2" : "paper1";
-        const paperId = isAdmin ? requestedColony : studentPaper;
+        const paperId = isMaster ? requestedColony : (isAnyAdmin ? adminScope : studentPaper);
 
         const currentUserId = String(req.session.candidate.userId || "").toLowerCase();
         const rawList = await unifiedDb.listColonyLeaderboard(paperId);
@@ -4605,7 +4888,7 @@ app.get("/api/colony/leaderboard", async (req, res) => {
             success: true,
             colony: paperId,
             allowedColonies,
-            isAdmin,
+            isAdmin: isAnyAdmin,
             entries: ranked
         });
     } catch (err) {
