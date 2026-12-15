@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-1",
+  "version": "2026.12.15-2",
   "title": "New Update Available",
-  "message": "Added Paper Sub-Admin management, improved Analytics Dashboard accuracy, and updated Admin portal routing."
+  "message": "Fixed Sub-Admin login & portal guard so Sub-Admin accounts stay in their paper-scoped Admin Console."
 }
