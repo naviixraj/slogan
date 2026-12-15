@@ -1961,11 +1961,14 @@ function lockSelectToPaper(selectEl, paperKey, isNotesSelect) {
     if (!selectEl) return;
     const isP2 = paperKey === "paper2";
     Array.from(selectEl.options || []).forEach(opt => {
-        const val = String(opt.value || "").toLowerCase();
+        const val = String(opt.value || "").trim().toLowerCase();
+        const isAllOpt = val === "all" || val.includes("all");
         const optIsP2 = val.includes("paper 2") || val.includes("paper2") || val.includes("tamil");
-        const keep = isP2 ? optIsP2 : !optIsP2;
+        const optIsP1 = val.includes("paper 1") || val.includes("paper1") || val.includes("general");
+        const keep = !isAllOpt && (isP2 ? optIsP2 : optIsP1);
         opt.hidden = !keep;
         opt.disabled = !keep;
+        if (keep) opt.selected = true;
     });
     const matchingOpt = Array.from(selectEl.options || []).find(opt => !opt.disabled);
     if (matchingOpt) {

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-2",
+  "version": "2026.12.15-3",
   "title": "New Update Available",
-  "message": "Fixed Sub-Admin login & portal guard so Sub-Admin accounts stay in their paper-scoped Admin Console."
+  "message": "Sub-Admin now strictly sees and manages only their registered paper (excluding All/other papers)."
 }

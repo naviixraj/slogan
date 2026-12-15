@@ -2094,7 +2094,9 @@ function getPaperLabelForScope(scope) {
 
 function subjectMatchesAdminScope(subjectStr, scope) {
     if (!scope || scope === "all") return true;
-    const isP2 = /tamil|paper\s*2|paper2/i.test(String(subjectStr || ""));
+    const s = String(subjectStr || "").trim().toLowerCase();
+    if (!s || s === "all" || s.includes("all students") || s.includes("common stream")) return false;
+    const isP2 = /tamil|paper\s*2|paper2/i.test(s);
     return scope === "paper2" ? isP2 : !isP2;
 }
 
