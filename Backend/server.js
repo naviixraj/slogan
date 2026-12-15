@@ -2970,7 +2970,7 @@ app.get("/api/admin/analytics", requireMasterAdmin, async (req, res) => {
         const rawRange = String(req.query.range || "all").trim().toLowerCase();
         const rangeDays = rawRange === "all"
             ? "all"
-            : ([7, 30, 90].includes(Number(rawRange)) ? Number(rawRange) : "all");
+            : (rawRange === "today" ? 1 : ([1, 7, 30, 90].includes(Number(rawRange)) ? Number(rawRange) : "all"));
         const paper = String(req.query.paper || "all").toLowerCase();
         const testId = String(req.query.testId || "all").trim();
         const forceRefresh = req.query.refresh === "1";

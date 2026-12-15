@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-7",
+  "version": "2026.12.15-8",
   "title": "New Update Available",
-  "message": "Fixed Advanced Analytics tooltip clipping on the right edge."
+  "message": "Added a Today filter option to the Analytics Dashboard to view today's registrations, attempts, and activity."
 }

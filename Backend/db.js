@@ -1666,9 +1666,10 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
 }
 
 async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "all", forceRefresh = false } = {}) {
-    const allowedRanges = [7, 30, 90];
-    const isAllTime = String(rangeDays).toLowerCase() === "all" || !allowedRanges.includes(Number(rangeDays));
-    const N = isAllTime ? "all" : Number(rangeDays);
+    const allowedRanges = [1, 7, 30, 90];
+    const normalizedRange = String(rangeDays).toLowerCase() === "today" ? 1 : rangeDays;
+    const isAllTime = String(normalizedRange).toLowerCase() === "all" || !allowedRanges.includes(Number(normalizedRange));
+    const N = isAllTime ? "all" : Number(normalizedRange);
     const paperFilter = ["paper1", "paper2"].includes(String(paper).toLowerCase())
         ? String(paper).toLowerCase()
         : "all";

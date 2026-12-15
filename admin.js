@@ -4506,10 +4506,11 @@ function renderTrendChart(trend) {
 
     const currAreaD = `${currCurveD} L ${getX(n - 1).toFixed(1)},${(h - padB).toFixed(1)} L ${getX(0).toFixed(1)},${(h - padB).toFixed(1)} Z`;
 
+    const isTodayRange = !isAllTime && Number(trend.rangeDays) === 1;
     const legendHtml = isAllTime
         ? `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>All-Time Registrations</span>`
-        : `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>Current ${trend.rangeDays}D</span>
-           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;border-top:2px dashed #C89238;display:inline-block;"></span>Previous ${trend.rangeDays}D</span>`;
+        : `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#5B1422;display:inline-block;"></span>${isTodayRange ? "Today" : `Current ${trend.rangeDays}D`}</span>
+           <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:14px;border-top:2px dashed #C89238;display:inline-block;"></span>${isTodayRange ? "Yesterday" : `Previous ${trend.rangeDays}D`}</span>`;
 
     box.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
@@ -4788,7 +4789,9 @@ function renderKeyInsights(insights, rangeDays) {
         : `${g > 0 ? "+" : ""}${g.toFixed(1)}%`;
     const firstLabel = isAllTime
         ? "Total Registrations (All Time)"
-        : `Registration Growth (vs previous ${rangeDays} days)`;
+        : (Number(rangeDays) === 1
+            ? "Registration Growth (vs yesterday)"
+            : `Registration Growth (vs previous ${rangeDays} days)`);
 
     box.innerHTML = `
         <div class="analytics-insight-item">
