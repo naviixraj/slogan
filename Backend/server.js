@@ -4523,6 +4523,14 @@ app.get("/api/mock-tests/:testId/questions", async (req, res) => {
         if (req.session) {
             req.session.examStartedAt = { testId: rawId, startedAt: Date.now() };
         }
+        if (String(req.query.entry || "") === "1" && !isAnyAdminRole(candidate)) {
+            unifiedDb.recordStudentExamEntry({
+                userId: candidate.userId || candidate.user_id,
+                testId: rawId,
+                subject: (row && row.subject) ? row.subject : "",
+                examCombination: candidate.examCombination || candidate.exam_combination || ""
+            }).catch(() => {});
+        }
 
         res.set("Cache-Control", "no-store");
         return res.json({

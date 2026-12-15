@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-8",
+  "version": "2026.12.15-9",
   "title": "New Update Available",
-  "message": "Added a Today filter option to the Analytics Dashboard to view today's registrations, attempts, and activity."
+  "message": "Exam attempts now count when a student enters an exam (even if they leave early), while Completed counts finished submissions."
 }

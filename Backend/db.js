@@ -1492,6 +1492,82 @@ async function recordStudentLoginActivity({ userId, examCombination } = {}) {
     }
 }
 
+const EXAM_ENTRIES_DOC_ID = "ACTIVITY_EXAM_ENTRIES";
+const EXAM_ENTRY_COOLDOWN_MS = 2 * 60 * 1000;
+const recentExamEntryCache = new Map();
+
+async function getStudentExamEntries() {
+    try {
+        const row = await getQuestionSetById(EXAM_ENTRIES_DOC_ID);
+        if (!row || !row.questions_json) return [];
+        const parsed = typeof row.questions_json === "string"
+            ? JSON.parse(row.questions_json)
+            : row.questions_json;
+        return Array.isArray(parsed && parsed.events) ? parsed.events : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+async function recordStudentExamEntry({ userId, testId, subject, examCombination } = {}) {
+    const cleanUid = String(userId || "").trim().toLowerCase();
+    const cleanTid = String(testId || "").trim().toUpperCase();
+    if (!cleanUid || !cleanTid) return false;
+    const now = Date.now();
+    const cacheKey = `${cleanUid}::${cleanTid}`;
+    const lastCached = recentExamEntryCache.get(cacheKey) || 0;
+    if (now - lastCached < EXAM_ENTRY_COOLDOWN_MS) return false;
+    recentExamEntryCache.set(cacheKey, now);
+    const stream = subject ? classifyPaperStream(subject) : classifyPaperStream(examCombination);
+    try {
+        const existing = await getQuestionSetById(EXAM_ENTRIES_DOC_ID);
+        let events = [];
+        if (existing && existing.questions_json) {
+            const parsed = typeof existing.questions_json === "string"
+                ? JSON.parse(existing.questions_json)
+                : existing.questions_json;
+            if (Array.isArray(parsed && parsed.events)) events = parsed.events;
+        }
+        const cutoffMs = now - 120 * 24 * 60 * 60 * 1000;
+        events = events.filter(e => e && Number(e.ts) >= cutoffMs);
+        const hasRecentPersisted = events.some(
+            e => e
+                && String(e.userId || "").trim().toLowerCase() === cleanUid
+                && String(e.testId || "").trim().toUpperCase() === cleanTid
+                && (now - Number(e.ts || 0)) < EXAM_ENTRY_COOLDOWN_MS
+        );
+        if (hasRecentPersisted) return false;
+        events.push({ userId: cleanUid, testId: cleanTid, stream, ts: now });
+        if (events.length > 5000) events = events.slice(-5000);
+        const payload = { events, updatedAt: now };
+
+        if (existing) {
+            if (isSupabase) {
+                await supabase
+                    .from("question_sets")
+                    .update({ questions_json: payload })
+                    .eq("id", existing.id);
+            } else {
+                sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?")
+                    .run(JSON.stringify(payload), existing.id);
+            }
+        } else {
+            await createQuestionSet({
+                id: EXAM_ENTRIES_DOC_ID,
+                title: "Student Exam Entries Log",
+                subject: "System",
+                duration: 0,
+                status: "hidden",
+                questionsJson: payload
+            });
+        }
+        analyticsRawCache = null;
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
 async function loadAnalyticsSnapshot(forceRefresh = false) {
     const now = Date.now();
     if (!forceRefresh && analyticsRawCache && (now - analyticsRawCacheAt) < ANALYTICS_CACHE_TTL_MS) {
@@ -1502,7 +1578,7 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
     }
 
     analyticsSnapshotPromise = (async () => {
-        const [registeredStudents, allSets, rawAttempts, colonyRows, loginEvents] = await Promise.all([
+        const [registeredStudents, allSets, rawAttempts, colonyRows, loginEvents, examEntryEvents] = await Promise.all([
             listRegisteredStudents(),
             listQuestionSets(),
             (async () => {
@@ -1540,7 +1616,8 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
                     return [];
                 }
             })(),
-            getStudentLoginActivities()
+            getStudentLoginActivities(),
+            getStudentExamEntries()
         ]);
 
         const validSets = (allSets || []).filter(s => {
@@ -1662,7 +1739,26 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
             };
         }).filter(ev => ev.ts > 0);
 
-        const snapshot = { validSets, allStudents, allStudentAttempts, loginActivities };
+        const allExamEntries = (examEntryEvents || []).map(ev => {
+            const ts = Number(ev && ev.ts) || 0;
+            const uid = String((ev && ev.userId) || "").trim().toLowerCase();
+            const tid = String((ev && ev.testId) || "").trim().toUpperCase();
+            const cand = studentMap.get(uid);
+            if (!cand || !tid || !ts) return null;
+            const subjStr = setSubjectMap.get(tid) || "";
+            const stream = (ev && (ev.stream === "paper1" || ev.stream === "paper2"))
+                ? ev.stream
+                : (subjStr ? classifyPaperStream(subjStr) : cand.stream);
+            return {
+                userId: uid,
+                testId: tid,
+                stream,
+                ts,
+                dateKey: toIstDateKey(ts)
+            };
+        }).filter(Boolean);
+
+        const snapshot = { validSets, allStudents, allStudentAttempts, allExamEntries, loginActivities };
         analyticsRawCache = snapshot;
         analyticsRawCacheAt = Date.now();
         return snapshot;
@@ -1686,7 +1782,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const testFilter = String(testId || "all").trim();
     const testFilterUpper = testFilter.toUpperCase();
 
-    const { validSets, allStudents, allStudentAttempts, loginActivities = [] } = await loadAnalyticsSnapshot(forceRefresh);
+    const { validSets, allStudents, allStudentAttempts, allExamEntries = [], loginActivities = [] } = await loadAnalyticsSnapshot(forceRefresh);
 
     const filteredStudents = paperFilter === "all"
         ? allStudents
@@ -1695,6 +1791,12 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const filteredAttempts = allStudentAttempts.filter(a => {
         if (paperFilter !== "all" && a.stream !== paperFilter) return false;
         if (testFilter !== "all" && a.testId !== testFilterUpper) return false;
+        return true;
+    });
+
+    const filteredEntries = allExamEntries.filter(e => {
+        if (paperFilter !== "all" && e.stream !== paperFilter) return false;
+        if (testFilter !== "all" && e.testId !== testFilterUpper) return false;
         return true;
     });
 
@@ -1766,21 +1868,37 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const p2Curr = isAllTime ? p2All : sumKeys(regByDayP2, currentKeys);
     const p2Prev = isAllTime ? 0 : sumKeys(regByDayP2, previousKeys);
 
-    // Attempts & Active students in Current vs Previous window
+    // Attempts (entered OR completed) & Completed (submitted) in Current vs Previous window
+    const completedCurrUsers = new Set();
+    const completedPrevUsers = new Set();
     const attCurrUsers = new Set();
     const attPrevUsers = new Set();
     const attUsersByDay = new Map();
 
     filteredAttempts.forEach(a => {
-        if (inRange(a.dateKey)) attCurrUsers.add(a.userId);
-        else if (!isAllTime && previousSet.has(a.dateKey)) attPrevUsers.add(a.userId);
+        if (inRange(a.dateKey)) {
+            completedCurrUsers.add(a.userId);
+            attCurrUsers.add(a.userId);
+        } else if (!isAllTime && previousSet.has(a.dateKey)) {
+            completedPrevUsers.add(a.userId);
+            attPrevUsers.add(a.userId);
+        }
         if (a.dateKey) {
             if (!attUsersByDay.has(a.dateKey)) attUsersByDay.set(a.dateKey, new Set());
             attUsersByDay.get(a.dateKey).add(a.userId);
         }
     });
 
-    // Active Students = registered students who attended at least one question set in the selected period
+    filteredEntries.forEach(e => {
+        if (inRange(e.dateKey)) attCurrUsers.add(e.userId);
+        else if (!isAllTime && previousSet.has(e.dateKey)) attPrevUsers.add(e.userId);
+        if (e.dateKey) {
+            if (!attUsersByDay.has(e.dateKey)) attUsersByDay.set(e.dateKey, new Set());
+            attUsersByDay.get(e.dateKey).add(e.userId);
+        }
+    });
+
+    // Active Students = registered students who entered/attended at least one question set in the selected period
     const activeCurrUsers = new Set(attCurrUsers);
     const activePrevUsers = new Set(attPrevUsers);
 
@@ -1797,24 +1915,31 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const p2RangeStudents = allStudents.filter(s => s.stream === "paper2" && (isAllTime || inRange(s.dateKey)));
     const p1AttemptUsers = new Set();
     const p2AttemptUsers = new Set();
-    let p1AttemptTotal = 0;
-    let p2AttemptTotal = 0;
+    const p1CompletedUsers = new Set();
+    const p2CompletedUsers = new Set();
     allStudentAttempts
         .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilterUpper))
         .forEach(a => {
             if (a.stream === "paper1") {
-                p1AttemptTotal++;
+                p1CompletedUsers.add(a.userId);
                 p1AttemptUsers.add(a.userId);
             } else {
-                p2AttemptTotal++;
+                p2CompletedUsers.add(a.userId);
                 p2AttemptUsers.add(a.userId);
             }
+        });
+    allExamEntries
+        .filter(e => (isAllTime || inRange(e.dateKey)) && (testFilter === "all" || e.testId === testFilterUpper))
+        .forEach(e => {
+            if (e.stream === "paper1") p1AttemptUsers.add(e.userId);
+            else p2AttemptUsers.add(e.userId);
         });
     const p1NotAttempted = p1RangeStudents.filter(s => !p1AttemptUsers.has(s.userId.toLowerCase())).length;
     const p2NotAttempted = p2RangeStudents.filter(s => !p2AttemptUsers.has(s.userId.toLowerCase())).length;
 
     const totalRangeStudents = rangeStudents.length;
-    const completedUnique = attCurrUsers.size;
+    const attemptsUnique = attCurrUsers.size;
+    const completedUnique = completedCurrUsers.size;
     const notAttemptedCount = rangeStudents.filter(s => !attCurrUsers.has(s.userId.toLowerCase())).length;
     const attemptedRangeStudents = Math.max(0, totalRangeStudents - notAttemptedCount);
     const participationRatePct = totalRangeStudents > 0
@@ -1894,7 +2019,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
             todayRegistrations: { value: todayNew, delta: isAllTime ? null : calcPctDelta(todayNew, yesterdayNew), sparkline: sparkToday },
             paper1Registrations: { value: showP1 ? p1Curr : 0, delta: isAllTime ? null : (showP1 ? calcPctDelta(p1Curr, p1Prev) : 0), sparkline: showP1 ? sparkP1 : [0, 0], hidden: !showP1 },
             paper2Registrations: { value: showP2 ? p2Curr : 0, delta: isAllTime ? null : (showP2 ? calcPctDelta(p2Curr, p2Prev) : 0), sparkline: showP2 ? sparkP2 : [0, 0], hidden: !showP2 },
-            studentsAttempted: { value: completedUnique, delta: isAllTime ? null : calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
+            studentsAttempted: { value: attemptsUnique, delta: isAllTime ? null : calcPctDelta(attCurrUsers.size, attPrevUsers.size), sparkline: sparkAttempts },
             activeStudents: { value: activeCurrUsers.size, delta: isAllTime ? null : calcPctDelta(activeCurrUsers.size, activePrevUsers.size), sparkline: sparkActive }
         },
         registrationTrend: {
@@ -1926,7 +2051,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         },
         participation: {
             registered: totalRangeStudents,
-            attempts: completedUnique,
+            attempts: attemptsUnique,
             completed: completedUnique,
             notAttempted: notAttemptedCount,
             ratePct: participationRatePct,
@@ -1934,14 +2059,14 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
                 visible: showP1,
                 registrations: showP1 ? p1RangeStudents.length : 0,
                 attempts: showP1 ? p1AttemptUsers.size : 0,
-                completed: showP1 ? p1AttemptUsers.size : 0,
+                completed: showP1 ? p1CompletedUsers.size : 0,
                 notAttempted: showP1 ? p1NotAttempted : 0
             },
             paper2: {
                 visible: showP2,
                 registrations: showP2 ? p2RangeStudents.length : 0,
                 attempts: showP2 ? p2AttemptUsers.size : 0,
-                completed: showP2 ? p2AttemptUsers.size : 0,
+                completed: showP2 ? p2CompletedUsers.size : 0,
                 notAttempted: showP2 ? p2NotAttempted : 0
             }
         },
@@ -2008,6 +2133,7 @@ module.exports = {
     getLeaderboardStandings,
     getAnalyticsData,
     recordStudentLoginActivity,
+    recordStudentExamEntry,
     escapePostgrestIlike,
     deduplicateLeaderboardRows,
     normalizeCandidate
