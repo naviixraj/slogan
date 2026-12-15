@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.14-7",
+  "version": "2026.12.15-1",
   "title": "New Update Available",
-  "message": "Analytics Dashboard now filters all KPIs, charts, breakdown cards, tables, and tests strictly by selected Paper."
+  "message": "Added Paper Sub-Admin management, improved Analytics Dashboard accuracy, and updated Admin portal routing."
 }
