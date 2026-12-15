@@ -1334,14 +1334,14 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
                         const { data: cData, error: cErr } = await supabase
                             .from("question_sets")
                             .select("id, questions_json, created_at")
-                            .like("id", "COLONY_STATS_%");
+                            .ilike("id", "COLONY_STATS_%");
                         return !cErr && Array.isArray(cData) ? cData : [];
                     } catch (_) {
                         return [];
                     }
                 }
                 try {
-                    return sqliteDb.prepare("SELECT id, questions_json, created_at FROM question_sets WHERE id LIKE 'COLONY_STATS_%'").all() || [];
+                    return sqliteDb.prepare("SELECT id, questions_json, created_at FROM question_sets WHERE UPPER(id) LIKE 'COLONY_STATS_%'").all() || [];
                 } catch (_) {
                     return [];
                 }
@@ -1354,7 +1354,7 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
             return !id.startsWith("COLONY_") && !id.startsWith("PROFILE_LOCK_") && !id.startsWith("PUSH_") && st !== "hidden";
         }).sort((a, b) => String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true, sensitivity: "base" }));
 
-        const setSubjectMap = new Map(validSets.map(s => [String(s.id || ""), s.subject || "General Paper"]));
+        const setSubjectMap = new Map(validSets.map(s => [String(s.id || "").toUpperCase(), s.subject || "General Paper"]));
 
         const allStudents = (registeredStudents || [])
             .filter(s => {
@@ -1382,7 +1382,7 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
             const uid = String(a.candidate_user_id || "").trim().toLowerCase();
             const cand = studentMap.get(uid);
             if (!cand) return;
-            const tid = String(a.test_id || "");
+            const tid = String(a.test_id || "").trim().toUpperCase();
             const subMs = Date.parse(a.submitted_at || "") || 0;
             const subjStr = a.subject || setSubjectMap.get(tid) || "";
             const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
@@ -1396,20 +1396,48 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
             });
         });
 
-        // Also include historical COLONY_STATS_ attempts if not already in exam_attempts
+        // Parse COLONY_STATS_ attempts (stored as payload.attempts = { "SET02::paper1": { submittedAt, ... } })
         (colonyRows || []).forEach(cs => {
             try {
                 let payload = cs.questions_json;
                 if (typeof payload === "string") payload = JSON.parse(payload);
+                if (payload && typeof payload === "object" && !Array.isArray(payload) && !payload.attempts && payload["0"] !== undefined) {
+                    const joined = Object.keys(payload).filter(k => /^\d+$/.test(k)).sort((a, b) => Number(a) - Number(b)).map(k => payload[k]).join("");
+                    payload = JSON.parse(joined);
+                }
                 if (!payload || typeof payload !== "object" || Array.isArray(payload)) return;
                 const uid = String(payload.userId || String(cs.id || "").replace(/^COLONY_STATS_/i, "")).trim().toLowerCase();
                 const cand = studentMap.get(uid);
                 if (!cand) return;
+
+                const attemptsObj = payload.attempts && typeof payload.attempts === "object" ? payload.attempts : null;
+                if (attemptsObj) {
+                    Object.entries(attemptsObj).forEach(([attemptKey, meta]) => {
+                        const [rawTid, rawPaper] = String(attemptKey || "").split("::");
+                        const tid = String(rawTid || "").trim().toUpperCase();
+                        if (!tid) return;
+                        if (attemptSeenKeys.has(`${uid}::${tid}`)) return;
+                        attemptSeenKeys.add(`${uid}::${tid}`);
+                        const subMs = Number(meta && meta.submittedAt) || Date.parse(payload.updatedAt || cs.created_at || "") || 0;
+                        const subjStr = setSubjectMap.get(tid) || "";
+                        const attStream = (rawPaper === "paper1" || rawPaper === "paper2")
+                            ? rawPaper
+                            : (subjStr ? classifyPaperStream(subjStr) : cand.stream);
+                        allStudentAttempts.push({
+                            userId: uid,
+                            testId: tid,
+                            stream: attStream,
+                            subMs,
+                            dateKey: subMs ? toIstDateKey(subMs) : ""
+                        });
+                    });
+                }
+
                 const seenTests = Array.isArray(payload.attemptedTests) ? payload.attemptedTests : [];
                 const fallbackMs = Date.parse(payload.updatedAt || cs.created_at || "") || 0;
                 seenTests.forEach(tidRaw => {
-                    const tid = String(tidRaw || "");
-                    if (attemptSeenKeys.has(`${uid}::${tid}`)) return;
+                    const tid = String(tidRaw || "").trim().toUpperCase();
+                    if (!tid || attemptSeenKeys.has(`${uid}::${tid}`)) return;
                     attemptSeenKeys.add(`${uid}::${tid}`);
                     const subjStr = setSubjectMap.get(tid) || "";
                     const attStream = subjStr ? classifyPaperStream(subjStr) : cand.stream;
@@ -1445,6 +1473,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         ? String(paper).toLowerCase()
         : "all";
     const testFilter = String(testId || "all").trim();
+    const testFilterUpper = testFilter.toUpperCase();
 
     const { validSets, allStudents, allStudentAttempts } = await loadAnalyticsSnapshot(forceRefresh);
 
@@ -1454,7 +1483,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
 
     const filteredAttempts = allStudentAttempts.filter(a => {
         if (paperFilter !== "all" && a.stream !== paperFilter) return false;
-        if (testFilter !== "all" && a.testId !== testFilter) return false;
+        if (testFilter !== "all" && a.testId !== testFilterUpper) return false;
         return true;
     });
 
@@ -1567,7 +1596,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     let p1AttemptTotal = 0;
     let p2AttemptTotal = 0;
     allStudentAttempts
-        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilter))
+        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilterUpper))
         .forEach(a => {
             if (a.stream === "paper1") {
                 p1AttemptTotal++;
