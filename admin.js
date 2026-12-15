@@ -4693,8 +4693,9 @@ function renderAdvancedChart(adv, mode) {
     const padT = 14;
     const padB = 26;
     const maxV = Math.max(4, ...items.map(x => Number(x.count || 0)));
-    const bw = Math.max(8, Math.floor((w - padL - padR) / items.length) - 5);
     const stepX = (w - padL - padR) / items.length;
+    const bw = Math.max(2, Math.min(28, Number((stepX * 0.68).toFixed(1))));
+    const rx = bw >= 6 ? 3 : 1.5;
     const labelEvery = Math.max(1, Math.ceil(items.length / 7));
 
     const barsHtml = items.map((item, i) => {
@@ -4708,7 +4709,7 @@ function renderAdvancedChart(adv, mode) {
         const lbl = showLbl
             ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B4D52">${item.label}</text>`
             : "";
-        return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="3" fill="#4B644A" style="cursor:pointer;"/>
+        return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="${rx}" fill="#4B644A" style="cursor:pointer;"/>
                 ${lbl}`;
     }).join("");
 
@@ -4731,8 +4732,7 @@ function renderAdvancedChart(adv, mode) {
             const idx = Number(rect.getAttribute("data-idx"));
             const it = items[idx];
             if (!tip || !it) return;
-            const unit = mode === "activeDays" ? "active students" : "registrations";
-            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${unit}`;
+            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} registrations`;
             tip.style.display = "block";
             const boxRect = box.getBoundingClientRect();
             const rRect = rect.getBoundingClientRect();

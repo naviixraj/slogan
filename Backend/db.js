@@ -1751,9 +1751,9 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         dayWiseBuckets[dow].count++;
     });
 
-    const activeDaysBuckets = sparkKeys.map((k, idx) => ({
+    const activeDaysBuckets = currentKeys.map(k => ({
         label: formatShortDateLabel(k),
-        count: sparkActive[idx]
+        count: regByDayFiltered.get(k) || 0
     }));
 
     const showP1 = paperFilter === "all" || paperFilter === "paper1";
