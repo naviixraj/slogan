@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-3",
+  "version": "2026.12.15-4",
   "title": "New Update Available",
-  "message": "Sub-Admin now strictly sees and manages only their registered paper (excluding All/other papers)."
+  "message": "Hidden Analytics icon immediately on load for Sub-Admins and locked Examinations filter to assigned paper."
 }

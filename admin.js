@@ -2009,6 +2009,7 @@ function applySubAdminPermissions(meData) {
         lockSelectToPaper(document.getElementById("pageUploadSubject"), assignedPaper, false);
         lockSelectToPaper(document.getElementById("uploadSubject"), assignedPaper, false);
         lockSelectToPaper(document.getElementById("editSetSubject"), assignedPaper, false);
+        lockSelectToPaper(document.getElementById("adminPaperFilter"), assignedPaper, false);
 
         const filterBtn = document.getElementById("adminStudentsFilterBtn");
         if (filterBtn) filterBtn.style.display = "none";
@@ -2027,15 +2028,19 @@ function applySubAdminPermissions(meData) {
 }
 
 async function loadAdminProfile() {
-    // Fast path: use already verified candidate immediately
+    // Fast path: use already verified candidate immediately (prevents Analytics/Admins flash)
     if (window.slogonVerifiedCandidate) {
         applyAdminProfile(window.slogonVerifiedCandidate);
+        applySubAdminPermissions({ candidate: window.slogonVerifiedCandidate });
     } else {
         const raw = sessionStorage.getItem("slogon_cached_candidate");
         if (raw) {
             try {
                 const c = JSON.parse(raw);
-                if (isAnyAdminRoleClient(c)) applyAdminProfile(c);
+                if (isAnyAdminRoleClient(c)) {
+                    applyAdminProfile(c);
+                    applySubAdminPermissions({ candidate: c });
+                }
             } catch (e) {}
         }
     }
