@@ -34,7 +34,8 @@ function isInternalRecordId(id) {
         upper.startsWith("PUSH_") ||
         upper.startsWith("PROFILE_LOCK_") ||
         upper.startsWith("COLONY_STATS_") ||
-        upper.startsWith("AVATAR_")
+        upper.startsWith("AVATAR_") ||
+        upper.startsWith("ACTIVITY_")
     );
 }
 
@@ -417,13 +418,13 @@ async function listQuestionSets() {
         if (error) console.error("Supabase listQuestionSets error:", error.message);
         return (data || []).filter(row => {
             const upperId = String(row.id || "").toUpperCase();
-            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_") && !upperId.startsWith("COLONY_STATS_") && !upperId.startsWith("AVATAR_");
+            return !upperId.startsWith("NOTE_") && !upperId.startsWith("PUSH_") && !upperId.startsWith("PROFILE_LOCK_") && !upperId.startsWith("COLONY_STATS_") && !upperId.startsWith("AVATAR_") && !upperId.startsWith("ACTIVITY_");
         });
     } else {
         return sqliteDb.prepare(`
             SELECT id, title, subject, file_name, file_type, questions_count, duration, status, created_at
             FROM question_sets
-            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%' AND UPPER(id) NOT LIKE 'COLONY_STATS_%' AND UPPER(id) NOT LIKE 'AVATAR_%'
+            WHERE UPPER(id) NOT LIKE 'NOTE_%' AND UPPER(id) NOT LIKE 'PUSH_%' AND UPPER(id) NOT LIKE 'PROFILE_LOCK_%' AND UPPER(id) NOT LIKE 'COLONY_STATS_%' AND UPPER(id) NOT LIKE 'AVATAR_%' AND UPPER(id) NOT LIKE 'ACTIVITY_%'
             ORDER BY id ASC
         `).all() || [];
     }
@@ -1419,6 +1420,68 @@ let analyticsRawCacheAt = 0;
 let analyticsSnapshotPromise = null;
 const ANALYTICS_CACHE_TTL_MS = 45 * 1000;
 
+const STUDENT_ACTIVITY_DOC_ID = "ACTIVITY_STUDENT_LOGINS";
+
+async function getStudentLoginActivities() {
+    try {
+        const row = await getQuestionSetById(STUDENT_ACTIVITY_DOC_ID);
+        if (!row || !row.questions_json) return [];
+        const parsed = typeof row.questions_json === "string"
+            ? JSON.parse(row.questions_json)
+            : row.questions_json;
+        return Array.isArray(parsed && parsed.events) ? parsed.events : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+async function recordStudentLoginActivity({ userId, examCombination } = {}) {
+    const cleanUid = String(userId || "").trim().toLowerCase();
+    if (!cleanUid) return false;
+    const now = Date.now();
+    const stream = classifyPaperStream(examCombination);
+    try {
+        const existing = await getQuestionSetById(STUDENT_ACTIVITY_DOC_ID);
+        let events = [];
+        if (existing && existing.questions_json) {
+            const parsed = typeof existing.questions_json === "string"
+                ? JSON.parse(existing.questions_json)
+                : existing.questions_json;
+            if (Array.isArray(parsed && parsed.events)) events = parsed.events;
+        }
+        const cutoffMs = now - 120 * 24 * 60 * 60 * 1000;
+        events = events.filter(e => e && Number(e.ts) >= cutoffMs);
+        events.push({ userId: cleanUid, stream, ts: now });
+        if (events.length > 5000) events = events.slice(-5000);
+        const payload = { events, updatedAt: now };
+
+        if (existing) {
+            if (isSupabase) {
+                await supabase
+                    .from("question_sets")
+                    .update({ questions_json: payload })
+                    .eq("id", existing.id);
+            } else {
+                sqliteDb.prepare("UPDATE question_sets SET questions_json = ? WHERE id = ?")
+                    .run(JSON.stringify(payload), existing.id);
+            }
+        } else {
+            await createQuestionSet({
+                id: STUDENT_ACTIVITY_DOC_ID,
+                title: "Student Login Activity Log",
+                subject: "System",
+                duration: 0,
+                status: "hidden",
+                questionsJson: payload
+            });
+        }
+        analyticsRawCache = null;
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
 async function loadAnalyticsSnapshot(forceRefresh = false) {
     const now = Date.now();
     if (!forceRefresh && analyticsRawCache && (now - analyticsRawCacheAt) < ANALYTICS_CACHE_TTL_MS) {
@@ -1429,7 +1492,7 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
     }
 
     analyticsSnapshotPromise = (async () => {
-        const [registeredStudents, allSets, rawAttempts, colonyRows] = await Promise.all([
+        const [registeredStudents, allSets, rawAttempts, colonyRows, loginEvents] = await Promise.all([
             listRegisteredStudents(),
             listQuestionSets(),
             (async () => {
@@ -1466,7 +1529,8 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
                 } catch (_) {
                     return [];
                 }
-            })()
+            })(),
+            getStudentLoginActivities()
         ]);
 
         const validSets = (allSets || []).filter(s => {
@@ -1573,7 +1637,22 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
             } catch (_) {}
         });
 
-        const snapshot = { validSets, allStudents, allStudentAttempts };
+        const loginActivities = (loginEvents || []).map(ev => {
+            const ts = Number(ev && ev.ts) || 0;
+            const uid = String((ev && ev.userId) || "").trim().toLowerCase();
+            const cand = studentMap.get(uid);
+            const stream = (ev && (ev.stream === "paper1" || ev.stream === "paper2"))
+                ? ev.stream
+                : (cand ? cand.stream : "paper1");
+            return {
+                userId: uid,
+                stream,
+                ts,
+                dateKey: ts ? toIstDateKey(ts) : ""
+            };
+        }).filter(ev => ev.ts > 0);
+
+        const snapshot = { validSets, allStudents, allStudentAttempts, loginActivities };
         analyticsRawCache = snapshot;
         analyticsRawCacheAt = Date.now();
         return snapshot;
@@ -1596,7 +1675,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const testFilter = String(testId || "all").trim();
     const testFilterUpper = testFilter.toUpperCase();
 
-    const { validSets, allStudents, allStudentAttempts } = await loadAnalyticsSnapshot(forceRefresh);
+    const { validSets, allStudents, allStudentAttempts, loginActivities = [] } = await loadAnalyticsSnapshot(forceRefresh);
 
     const filteredStudents = paperFilter === "all"
         ? allStudents
@@ -1774,6 +1853,26 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         }))
         .filter(t => paperFilter === "all" || t.stream === paperFilter);
 
+    const actHourlyBuckets = Array.from({ length: 24 }, (_, h) => {
+        const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
+        return { hour: h, label, count: 0 };
+    });
+    const actByDayMap = new Map();
+    const filteredLoginEvents = (loginActivities || []).filter(ev => {
+        if (paperFilter !== "all" && ev.stream !== paperFilter) return false;
+        return isAllTime ? Boolean(ev.dateKey) : inRange(ev.dateKey);
+    });
+    filteredLoginEvents.forEach(ev => {
+        const d = new Date(ev.ts + istOffsetMs);
+        const hr = d.getUTCHours();
+        if (hr >= 0 && hr <= 23) actHourlyBuckets[hr].count++;
+        if (ev.dateKey) actByDayMap.set(ev.dateKey, (actByDayMap.get(ev.dateKey) || 0) + 1);
+    });
+    const actDailyBuckets = currentKeys.map(k => ({
+        label: formatShortDateLabel(k),
+        count: actByDayMap.get(k) || 0
+    }));
+
     return {
         rangeDays: N,
         isAllTime,
@@ -1840,6 +1939,11 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
             dayWise: dayWiseBuckets,
             activeDays: activeDaysBuckets
         },
+        studentActivity: {
+            hourly: actHourlyBuckets,
+            daily: actDailyBuckets,
+            totalEntries: filteredLoginEvents.length
+        },
         insights: {
             isAllTime,
             totalRegistrations: totalRangeStudents,
@@ -1892,6 +1996,7 @@ module.exports = {
     hasAttemptForTest,
     getLeaderboardStandings,
     getAnalyticsData,
+    recordStudentLoginActivity,
     escapePostgrestIlike,
     deduplicateLeaderboardRows,
     normalizeCandidate

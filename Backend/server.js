@@ -460,6 +460,13 @@ app.post("/api/login", loginLimiter, async (req, res) => {
 
     const saveAndRespond = () => {
         req.session.candidate = sessionCandidate;
+        if (!isAnyAdminRole(candidate)) {
+            req.session.lastActivityLoggedAt = Date.now();
+            unifiedDb.recordStudentLoginActivity({
+                userId: candidate.user_id,
+                examCombination: candidateCombo
+            }).catch(() => {});
+        }
         req.session.save((saveError) => {
             if (saveError) {
                 console.error("Session save error:", saveError);
@@ -1224,6 +1231,13 @@ app.get("/api/auth/google/callback", async (req, res) => {
                 if (req.session.candidate.picture) {
                     unifiedDb.saveCandidateAvatar(candidate.user_id, req.session.candidate.picture, req.session.candidate.email).catch(() => {});
                 }
+                if (!isAnyAdminRole(candidate)) {
+                    req.session.lastActivityLoggedAt = Date.now();
+                    unifiedDb.recordStudentLoginActivity({
+                        userId: candidate.user_id,
+                        examCombination: candidateCombo
+                    }).catch(() => {});
+                }
                 req.session.save(() => {
                     const nextUrl = isAnyAdminRole(candidate) ? "/admin.html" : "/tests.html";
                     res.redirect(nextUrl + "?auth_token=" + Date.now());
@@ -1327,6 +1341,13 @@ app.post("/api/auth/google", async (req, res) => {
 
         const saveGoogleAndRespond = () => {
             req.session.candidate = sessionCandidate;
+            if (!isAnyAdminRole(candidate)) {
+                req.session.lastActivityLoggedAt = Date.now();
+                unifiedDb.recordStudentLoginActivity({
+                    userId: candidate.user_id,
+                    examCombination: candidateCombo
+                }).catch(() => {});
+            }
             req.session.save((saveErr) => {
                 if (saveErr) console.error("Session save error:", saveErr);
                 return res.json({
@@ -1522,6 +1543,17 @@ app.get("/api/me", async (req, res) => {
             }
         }
     } catch (e) {}
+
+    if (!isAnyAdminRole(req.session.candidate)) {
+        const lastLog = Number(req.session.lastActivityLoggedAt || 0);
+        if (!lastLog || Date.now() - lastLog > 15 * 60 * 1000) {
+            req.session.lastActivityLoggedAt = Date.now();
+            unifiedDb.recordStudentLoginActivity({
+                userId: req.session.candidate.userId,
+                examCombination: req.session.candidate.examCombination
+            }).catch(() => {});
+        }
+    }
 
     const assignedPaper = getAdminPaperScope(req.session.candidate);
     res.json({

@@ -4302,6 +4302,7 @@ let analyticsState = {
     paper: "all",
     testId: "all",
     advMode: "hourly",
+    actMode: "hourly",
     lastData: null
 };
 
@@ -4677,26 +4678,27 @@ function renderPaperTables(part) {
     box.innerHTML = cardsHtml.join("");
 }
 
-function renderAdvancedChart(adv, mode) {
-    const box = document.getElementById("analyticsAdvancedChart");
-    if (!box || !adv) return;
-    const items = adv[mode] || adv.hourly || [];
-    if (!items.length) {
+function renderBarSeriesChart(boxId, tooltipId, items, opts = {}) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    if (!Array.isArray(items) || !items.length) {
         box.innerHTML = `<div style="padding:30px;text-align:center;color:#6B4D52;font-size:12.5px;">No activity data available.</div>`;
         return;
     }
 
-    const w = 440;
-    const h = 165;
+    const w = opts.width || 440;
+    const h = opts.height || 165;
     const padL = 32;
     const padR = 16;
     const padT = 14;
     const padB = 26;
+    const barColor = opts.barColor || "#4B644A";
+    const unitLabel = opts.unitLabel || "entries";
     const maxV = Math.max(4, ...items.map(x => Number(x.count || 0)));
     const stepX = (w - padL - padR) / items.length;
     const bw = Math.max(2, Math.min(28, Number((stepX * 0.68).toFixed(1))));
     const rx = bw >= 6 ? 3 : 1.5;
-    const labelEvery = Math.max(1, Math.ceil(items.length / 7));
+    const labelEvery = Math.max(1, Math.ceil(items.length / (opts.maxLabels || 7)));
 
     const barsHtml = items.map((item, i) => {
         const val = Number(item.count || 0);
@@ -4709,7 +4711,7 @@ function renderAdvancedChart(adv, mode) {
         const lbl = showLbl
             ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B4D52">${item.label}</text>`
             : "";
-        return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="${rx}" fill="#4B644A" style="cursor:pointer;"/>
+        return `<rect class="adv-bar" data-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="${rx}" fill="${barColor}" style="cursor:pointer;"/>
                 ${lbl}`;
     }).join("");
 
@@ -4724,15 +4726,15 @@ function renderAdvancedChart(adv, mode) {
         ${yAxis}
         ${barsHtml}
     </svg>
-    <div class="analytics-tooltip" id="analyticsAdvTooltip"></div>`;
+    <div class="analytics-tooltip" id="${tooltipId}"></div>`;
 
-    const tip = document.getElementById("analyticsAdvTooltip");
+    const tip = document.getElementById(tooltipId);
     box.querySelectorAll(".adv-bar").forEach(rect => {
         rect.addEventListener("mouseenter", () => {
             const idx = Number(rect.getAttribute("data-idx"));
             const it = items[idx];
             if (!tip || !it) return;
-            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} registrations`;
+            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${unitLabel}`;
             tip.style.display = "block";
             const boxRect = box.getBoundingClientRect();
             const rRect = rect.getBoundingClientRect();
@@ -4742,6 +4744,34 @@ function renderAdvancedChart(adv, mode) {
         rect.addEventListener("mouseleave", () => {
             if (tip) tip.style.display = "none";
         });
+    });
+}
+
+function renderAdvancedChart(adv, mode) {
+    if (!adv) return;
+    const items = adv[mode] || adv.hourly || [];
+    renderBarSeriesChart("analyticsAdvancedChart", "analyticsAdvTooltip", items, {
+        width: 440,
+        height: 165,
+        barColor: "#4B644A",
+        unitLabel: "registrations",
+        maxLabels: 7
+    });
+}
+
+function renderStudentActivityChart(activity, mode) {
+    const badge = document.getElementById("analyticsActivityTotalBadge");
+    if (badge) {
+        const total = Number((activity && activity.totalEntries) || 0);
+        badge.textContent = `${total.toLocaleString()} ${total === 1 ? "Entry" : "Entries"}`;
+    }
+    const items = (activity && (activity[mode] || activity.hourly)) || [];
+    renderBarSeriesChart("analyticsActivityChart", "analyticsActivityTooltip", items, {
+        width: 820,
+        height: 165,
+        barColor: "#5B1422",
+        unitLabel: "account logins",
+        maxLabels: 10
     });
 }
 
@@ -4905,6 +4935,16 @@ function renderAnalyticsSkeletons() {
         `;
     }
 
+    const actBox = document.getElementById("analyticsActivityChart");
+    if (actBox) {
+        const heights = [24, 38, 56, 72, 90, 104, 88, 76, 62, 84, 96, 70, 52, 34];
+        actBox.innerHTML = `
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:148px;padding:12px 10px 22px;border-bottom:1px solid #F3E8DB;">
+                ${heights.map(ht => `<div class="ana-sk" style="flex:1;height:${ht}px;border-radius:4px;"></div>`).join("")}
+            </div>
+        `;
+    }
+
     const insightsBox = document.getElementById("analyticsKeyInsights");
     if (insightsBox) {
         insightsBox.innerHTML = [1, 2, 3].map(() => `
@@ -4945,6 +4985,7 @@ function applyAnalyticsData(a) {
     renderParticipationBarAndGauge(a.participation);
     renderPaperTables(a.participation);
     renderAdvancedChart(a.advanced, analyticsState.advMode);
+    renderStudentActivityChart(a.studentActivity, analyticsState.actMode);
     renderKeyInsights(a.insights, a.rangeDays);
 }
 
@@ -5053,6 +5094,18 @@ function initAdminAnalytics() {
                 advTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(b => b.classList.toggle("active", b === btn));
                 if (analyticsState.lastData) {
                     renderAdvancedChart(analyticsState.lastData.advanced, analyticsState.advMode);
+                }
+            });
+        });
+    }
+    const actTabsWrap = document.getElementById("analyticsActTabs");
+    if (actTabsWrap) {
+        actTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(btn => {
+            btn.addEventListener("click", () => {
+                analyticsState.actMode = btn.getAttribute("data-act") || "hourly";
+                actTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(b => b.classList.toggle("active", b === btn));
+                if (analyticsState.lastData) {
+                    renderStudentActivityChart(analyticsState.lastData.studentActivity, analyticsState.actMode);
                 }
             });
         });
