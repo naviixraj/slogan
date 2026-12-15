@@ -1569,12 +1569,9 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         }
     });
 
+    // Active Students = registered students who attended at least one question set in the selected period
     const activeCurrUsers = new Set(attCurrUsers);
     const activePrevUsers = new Set(attPrevUsers);
-    filteredStudents.forEach(s => {
-        if (inRange(s.dateKey)) activeCurrUsers.add(s.userId.toLowerCase());
-        else if (!isAllTime && previousSet.has(s.dateKey)) activePrevUsers.add(s.userId.toLowerCase());
-    });
 
     const sparkKeys = currentKeys.slice(-14);
     const sparkTotal = sparkKeys.map(k => regByDayFiltered.get(k) || 0);
@@ -1582,11 +1579,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const sparkP1 = sparkKeys.map(k => regByDayP1.get(k) || 0);
     const sparkP2 = sparkKeys.map(k => regByDayP2.get(k) || 0);
     const sparkAttempts = sparkKeys.map(k => (attUsersByDay.get(k) ? attUsersByDay.get(k).size : 0));
-    const sparkActive = sparkKeys.map(k => {
-        const set = new Set(attUsersByDay.get(k) || []);
-        filteredStudents.forEach(s => { if (s.dateKey === k) set.add(s.userId.toLowerCase()); });
-        return set.size;
-    });
+    const sparkActive = sparkKeys.map(k => (attUsersByDay.get(k) ? attUsersByDay.get(k).size : 0));
 
     // Paper-wise Participation Breakdown scoped to selected time period
     const p1RangeStudents = allStudents.filter(s => s.stream === "paper1" && (isAllTime || inRange(s.dateKey)));
