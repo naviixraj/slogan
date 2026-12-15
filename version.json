@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-5",
+  "version": "2026.12.15-6",
   "title": "New Update Available",
-  "message": "Simplified Sub-Admin Student Ranks view by removing the redundant paper tab bar."
+  "message": "Updated Advanced Analytics to show registered accounts in tooltips and added the Student Account Activity chart."
 }

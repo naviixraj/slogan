@@ -4754,7 +4754,7 @@ function renderAdvancedChart(adv, mode) {
         width: 440,
         height: 165,
         barColor: "#4B644A",
-        unitLabel: "registrations",
+        unitLabel: "registered accounts",
         maxLabels: 7
     });
 }
