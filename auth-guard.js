@@ -54,12 +54,16 @@
         try { cachedCandidate = JSON.parse(cachedCandidateRaw); } catch (e) {}
     }
 
+    function isAnyAdminRoleStr(r) {
+        var role = String(r || "").trim().toLowerCase();
+        return role === "admin" || role === "master admin" || role === "sub-admin";
+    }
+
     function hasCopyPasteFreedom(candidate) {
         if (!candidate) return false;
-        var role = String(candidate.role || "").trim().toLowerCase();
         var uid = String(candidate.userId || candidate.user_id || "").trim().toLowerCase();
         var email = String(candidate.email || "").trim().toLowerCase();
-        return role === "admin" || role === "master admin" || uid === "check" || email === "trail@gmail.com";
+        return isAnyAdminRoleStr(candidate.role) || uid === "check" || email === "trail@gmail.com";
     }
 
     function isEditableTarget(el) {
@@ -109,8 +113,7 @@
 
     var canFastReveal = false;
     if (cachedCandidate && cachedCandidate.userId) {
-        var cachedRole = String(cachedCandidate.role || "Student").toLowerCase();
-        if (isAdminPage && (cachedRole === "admin" || cachedRole === "master admin")) {
+        if (isAdminPage && isAnyAdminRoleStr(cachedCandidate.role)) {
             canFastReveal = true;
         } else if (!isAdminPage && !isExamPage) {
             canFastReveal = true;
@@ -155,8 +158,8 @@
             var candidate = data.candidate;
             var role = String(candidate.role || "Student").toLowerCase();
 
-            // Admin Page Guard: Only Admins are permitted
-            if (isAdminPage && role !== "admin") {
+            // Admin Page Guard: Master Admins and Sub-Admins are permitted
+            if (isAdminPage && !isAnyAdminRoleStr(role)) {
                 console.warn("[SECURITY GUARD] Student attempted to access Admin portal. Redirecting to tests.");
                 sessionStorage.removeItem("slogon_cached_candidate");
                 window.location.replace("tests");
@@ -179,7 +182,7 @@
             window.slogonVerifiedCandidate = candidate;
             applyCopyPastePolicy(candidate);
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
-            if (role !== "admin") {
+            if (!isAnyAdminRoleStr(role)) {
                 try { localStorage.setItem("slogon_logged_in_hint", "1"); } catch (e) {}
             }
 

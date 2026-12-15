@@ -6,7 +6,8 @@
     <script>
         try {
             var _c = sessionStorage.getItem("slogon_cached_candidate");
-            if (!_c || JSON.parse(_c).role !== "Admin") {
+            var _r = _c ? String((JSON.parse(_c).role || "")).trim().toLowerCase() : "";
+            if (_r !== "admin" && _r !== "master admin" && _r !== "sub-admin") {
                 document.documentElement.style.visibility = 'hidden';
             }
         } catch (e) {
@@ -14,7 +15,7 @@
         }
     </script>
     <script src="loader.js?v=20261210-lock2"></script>
-    <script src="auth-guard.js?v=20261209-cp1"></script>
+    <script src="auth-guard.js?v=20261215-subadmin1"></script>
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
