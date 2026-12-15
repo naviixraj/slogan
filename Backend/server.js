@@ -277,7 +277,7 @@ app.use((req, res, next) => {
     }
 
     if (/^\/QUESTION_AUTHORING_BLUEPRINT\.pdf$/i.test(req.path)) {
-        const isAdmin = req.session && req.session.candidate && String(req.session.candidate.role || "").toLowerCase() === "admin";
+        const isAdmin = req.session && isAnyAdminRole(req.session.candidate);
         if (!isAdmin) {
             return res.sendStatus(404);
         }

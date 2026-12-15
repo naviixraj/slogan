@@ -926,7 +926,7 @@ async function listRegisteredStudents() {
         .map(normalizeCandidate)
         .filter(r => {
             const role = String((r && r.role) || "Student").trim().toLowerCase();
-            return role !== "admin" && role !== "master admin" && role !== "sub-admin";
+            return !role.includes("admin");
         })
         .map((r, idx) => ({
             sno: idx + 1,

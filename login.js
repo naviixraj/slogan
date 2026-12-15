@@ -17,7 +17,7 @@ if (window.location.hostname === "127.0.0.1" || window.location.hostname === "lo
             .then(data => {
                 if (!data || !data.success || !data.authenticated || !data.candidate) return;
                 const role = String(data.candidate.role || "Student").toLowerCase();
-                if (role === "admin" || role === "master admin") return;
+                if (role === "admin" || role === "master admin" || role === "sub-admin") return;
                 sessionStorage.setItem("slogon_tab_session", "verified_" + Date.now());
                 sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
                 const reqPage = params.get("redirect");
@@ -428,8 +428,8 @@ async function handleGoogleCredentialResponse(response) {
             sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(data.candidate));
         }
 
-        const userRole = (data.candidate && data.candidate.role) || "Student";
-        if (userRole === "Admin" || userRole === "Master Admin") {
+        const userRole = String((data.candidate && data.candidate.role) || "Student").trim().toLowerCase();
+        if (userRole === "admin" || userRole === "master admin" || userRole === "sub-admin") {
             if (window.SLOGONLoader) window.SLOGONLoader.show("Opening Admin Console...");
             window.location.replace("admin");
         } else {
@@ -744,8 +744,8 @@ if (loginForm) {
                 sessionStorage.setItem("slogon_cached_candidate", JSON.stringify(candidate));
             }
 
-            const userRole = (candidate && candidate.role) || "Student";
-            if (userRole === "Admin" || userRole === "Master Admin") {
+            const userRole = String((candidate && candidate.role) || "Student").trim().toLowerCase();
+            if (userRole === "admin" || userRole === "master admin" || userRole === "sub-admin") {
                 if (window.SLOGONLoader) window.SLOGONLoader.show("Opening Admin Console...");
                 window.location.replace("admin");
             } else {
