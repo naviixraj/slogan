@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-4",
+  "version": "2026.12.15-5",
   "title": "New Update Available",
-  "message": "Hidden Analytics icon immediately on load for Sub-Admins and locked Examinations filter to assigned paper."
+  "message": "Simplified Sub-Admin Student Ranks view by removing the redundant paper tab bar."
 }

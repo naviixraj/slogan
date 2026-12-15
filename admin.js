@@ -2018,6 +2018,8 @@ function applySubAdminPermissions(meData) {
             comboFilter.value = assignedPaper === "paper2" ? "Paper 2 - Tamil Paper" : "Paper 1 - General Paper";
         }
 
+        const colonyWrap = document.getElementById("adminColonyTabsWrap");
+        if (colonyWrap) colonyWrap.style.display = "none";
         const p1Tab = document.querySelector('#adminColonyTabsWrap [data-admin-colony-tab="paper1"]');
         const p2Tab = document.querySelector('#adminColonyTabsWrap [data-admin-colony-tab="paper2"]');
         if (p1Tab) p1Tab.style.display = assignedPaper === "paper1" ? "" : "none";
