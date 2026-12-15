@@ -1816,21 +1816,21 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         },
         participation: {
             registered: totalRangeStudents,
-            attempts: rangeAttempts.length,
+            attempts: completedUnique,
             completed: completedUnique,
             notAttempted: notAttemptedCount,
             ratePct: participationRatePct,
             paper1: {
                 visible: showP1,
                 registrations: showP1 ? p1RangeStudents.length : 0,
-                attempts: showP1 ? p1AttemptTotal : 0,
+                attempts: showP1 ? p1AttemptUsers.size : 0,
                 completed: showP1 ? p1AttemptUsers.size : 0,
                 notAttempted: showP1 ? p1NotAttempted : 0
             },
             paper2: {
                 visible: showP2,
                 registrations: showP2 ? p2RangeStudents.length : 0,
-                attempts: showP2 ? p2AttemptTotal : 0,
+                attempts: showP2 ? p2AttemptUsers.size : 0,
                 completed: showP2 ? p2AttemptUsers.size : 0,
                 notAttempted: showP2 ? p2NotAttempted : 0
             }
