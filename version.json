@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-11",
+  "version": "2026.12.16-12",
   "title": "New Update Available",
-  "message": "Replaced Analytics Refresh with a Go button that smoothly fades and rapidly loads the selected filters."
+  "message": "Refined the mobile Notifications popup with a softer warm maroon palette matching the app UI."
 }
