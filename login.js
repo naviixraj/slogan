@@ -12,6 +12,7 @@ if (window.location.hostname === "127.0.0.1" || window.location.hostname === "lo
     try {
         const params = new URLSearchParams(window.location.search);
         if (params.get("logout") === "1") return;
+        if (localStorage.getItem("slogon_logged_in_hint") !== "1") return;
         fetch("/api/me", { method: "GET", credentials: "same-origin", cache: "no-store" })
             .then(r => r.ok ? r.json() : null)
             .then(data => {
@@ -226,11 +227,9 @@ if (linkToLogin) {
     });
 }
 
-// Check URL param: ?tab=login or ?login=1
+// Check URL param: ?tab=login or ?login=1 (registerSlide is already active in HTML by default)
 if (params.get("tab") === "login" || params.get("login") === "1") {
     switchToLogin();
-} else {
-    switchToRegister();
 }
 
 // -------------------------------------------------------------

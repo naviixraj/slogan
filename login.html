@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SLOGON ACADEMY | Candidate Authentication</title>
+    <meta name="description" content="Sign in or register for SLOGON ACADEMY online mock tests, candidate assessment, and exam preparation portal.">
     <link rel="icon" href="/favicon.ico" sizes="192x192">
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon.png">
@@ -25,11 +26,12 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=optional" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=optional" rel="stylesheet"></noscript>
     <link rel="prefetch" href="/tests">
     <link rel="prefetch" href="/auth-guard.js?v=20261209-cp1" as="script">
     <link rel="prefetch" href="/tests.js?v=20261202-push-v2" as="script">
-    <script src="loader.js?v=20261210-lock2"></script>
+    <script src="loader.js?v=20261210-lock2" defer></script>
     <script>
         (function () {
             try {
@@ -39,10 +41,17 @@
                     return;
                 }
                 if (localStorage.getItem("slogon_logged_in_hint") !== "1") return;
-                if (window.SLOGONLoader && typeof window.SLOGONLoader.show === "function") {
-                    window.SLOGONLoader.show("Opening your portal...");
-                }
                 var settled = false;
+                var showLoaderIfPending = function () {
+                    if (!settled && window.SLOGONLoader && typeof window.SLOGONLoader.show === "function") {
+                        window.SLOGONLoader.show("Opening your portal...");
+                    }
+                };
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", showLoaderIfPending, { once: true });
+                } else {
+                    showLoaderIfPending();
+                }
                 var fallbackReveal = setTimeout(function () {
                     if (settled) return;
                     settled = true;
@@ -168,7 +177,7 @@
 
         .brand p {
             margin-top: 6px;
-            color: #65736B;
+            color: #525E57;
             font-size: 12.5px;
         }
 
@@ -202,7 +211,7 @@
             margin: 0 !important;
             background: transparent !important;
             border: none !important;
-            color: #5C6A63 !important;
+            color: #4A5750 !important;
             font-size: 13.5px;
             font-weight: 700;
             letter-spacing: 0.3px;
@@ -269,7 +278,7 @@
         }
 
         .subtitle {
-            color: #738078;
+            color: #525E57;
             font-size: 13px;
             margin: 0 0 18px;
             line-height: 1.45;
@@ -477,7 +486,7 @@
             align-items: center;
             text-align: center;
             margin: 14px 0 12px;
-            color: #94A3B8;
+            color: #526071;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.6px;
@@ -497,7 +506,7 @@
             margin-top: 18px;
             text-align: center;
             font-size: 13px;
-            color: #65736B;
+            color: #525E57;
         }
 
         .auth-switch-hint a {
@@ -523,7 +532,7 @@
         .footer {
             text-align: center;
             margin-top: 24px;
-            color: #89938C;
+            color: #525C55;
             font-size: 12px;
         }
 
@@ -541,7 +550,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #64748B;
+            color: #475569;
             pointer-events: none;
             z-index: 2;
         }
@@ -933,7 +942,7 @@
             }
 
             .login-card .input-with-icon input::placeholder {
-                color: #717D96 !important;
+                color: #525E75 !important;
                 font-size: 13px !important;
             }
 
@@ -944,7 +953,7 @@
             }
 
             .login-card .toggle-password-btn {
-                color: #64748B !important;
+                color: #475569 !important;
             }
 
             .login-card .toggle-password-btn:hover {
@@ -976,7 +985,7 @@
 
             /* Divider */
             .login-card .auth-divider {
-                color: #C4B9D6 !important;
+                color: #E2DAF0 !important;
                 font-size: 11.5px !important;
                 font-weight: 500 !important;
                 margin: 14px 0 12px !important;
@@ -1686,7 +1695,7 @@
 
     </div><!-- /.auth-page-wrapper -->
 
-    <script src="login.js?v=20261215-subadmin1" defer></script>
+    <script src="login.js?v=20261216-perf1" defer></script>
 
 </body>
 </html>
