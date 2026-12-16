@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-2",
+  "version": "2026.12.16-3",
   "title": "New Update Available",
-  "message": "Moved Mock Test & Paper-wise Participation to the bottom of Analytics with its own exam paper selector."
+  "message": "Moved the Student Account Activity entry count badge next to the title and kept Bar/Graph at the top-right."
 }
