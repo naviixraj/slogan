@@ -4303,6 +4303,7 @@ let analyticsState = {
     testId: "all",
     advMode: "hourly",
     actMode: "hourly",
+    actChartType: "bar",
     lastData: null
 };
 
@@ -4761,13 +4762,112 @@ function renderAdvancedChart(adv, mode) {
     });
 }
 
-function renderStudentActivityChart(activity, mode) {
+function renderLineSeriesChart(boxId, tooltipId, items, opts = {}) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    if (!Array.isArray(items) || !items.length) {
+        box.innerHTML = `<div style="padding:30px;text-align:center;color:#6B4D52;font-size:12.5px;">No activity data available.</div>`;
+        return;
+    }
+
+    const w = opts.width || 820;
+    const h = opts.height || 165;
+    const padL = 32;
+    const padR = 16;
+    const padT = 16;
+    const padB = 26;
+    const lineColor = opts.lineColor || "#5B1422";
+    const unitLabel = opts.unitLabel || "entries";
+    const n = items.length;
+    const maxV = Math.max(4, ...items.map(x => Number(x.count || 0)));
+    const niceMax = Math.ceil(maxV / 4) * 4;
+    const getX = i => n === 1 ? (padL + (w - padL - padR) / 2) : padL + (i / (n - 1)) * (w - padL - padR);
+    const getY = v => h - padB - (v / niceMax) * (h - padT - padB);
+
+    const yAxis = [0, 0.5, 1].map(r => {
+        const val = Math.round(niceMax * r);
+        const y = getY(val);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#EFE4D6" stroke-width="1"/>
+                <text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="#7B5E62">${val}</text>`;
+    }).join("");
+
+    const stepX = n > 1 ? (w - padL - padR) / (n - 1) : (w - padL - padR);
+    const labelEvery = Math.max(1, Math.ceil(n / (opts.maxLabels || 10)));
+    const xLabels = items.map((item, i) => {
+        const isLast = i === n - 1;
+        const farEnoughFromLast = (n - 1 - i) * stepX >= 38;
+        const showLbl = isLast || (i % labelEvery === 0 && farEnoughFromLast);
+        if (!showLbl) return "";
+        return `<text x="${getX(i).toFixed(1)}" y="${h - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6B4D52">${item.label}</text>`;
+    }).join("");
+
+    const pts = items.map((item, i) => ({ x: getX(i), y: getY(Number(item.count || 0)) }));
+    const curveD = buildSmoothCurvePath(pts, padT, h - padB);
+    const areaD = n > 1
+        ? `${curveD} L ${getX(n - 1).toFixed(1)},${(h - padB).toFixed(1)} L ${getX(0).toFixed(1)},${(h - padB).toFixed(1)} Z`
+        : "";
+    const gradId = `${boxId}Grad`;
+
+    const colW = Math.max(10, (w - padL - padR) / Math.max(1, n - 1));
+    const hoverTargets = items.map((item, i) => {
+        const x = getX(i).toFixed(1);
+        const y = getY(Number(item.count || 0)).toFixed(1);
+        return `<circle cx="${x}" cy="${y}" r="3.4" fill="${lineColor}" stroke="#FFFFFF" stroke-width="1.2"/>
+                <rect class="adv-line-col" data-idx="${i}" x="${(Number(x) - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${h - padT - padB}" fill="transparent" style="cursor:crosshair;"/>`;
+    }).join("");
+
+    box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;overflow:visible;">
+        <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.0"/>
+            </linearGradient>
+        </defs>
+        ${yAxis}
+        ${xLabels}
+        ${areaD ? `<path d="${areaD}" fill="url(#${gradId})"/>` : ""}
+        <path d="${curveD}" fill="none" stroke="${lineColor}" stroke-width="2.4" stroke-linecap="round"/>
+        ${hoverTargets}
+    </svg>
+    <div class="analytics-tooltip" id="${tooltipId}"></div>`;
+
+    const tip = document.getElementById(tooltipId);
+    box.querySelectorAll(".adv-line-col").forEach(col => {
+        col.addEventListener("mouseenter", () => {
+            const idx = Number(col.getAttribute("data-idx"));
+            const it = items[idx];
+            if (!tip || !it) return;
+            tip.innerHTML = `<strong>${it.label}</strong>: ${it.count} ${unitLabel}`;
+            tip.style.display = "block";
+            const boxRect = box.getBoundingClientRect();
+            const cRect = col.getBoundingClientRect();
+            const tipW = tip.offsetWidth || 180;
+            tip.style.left = Math.max(4, Math.min(boxRect.width - tipW - 6, cRect.left + cRect.width / 2 - boxRect.left - tipW / 2)) + "px";
+            tip.style.top = "6px";
+        });
+        col.addEventListener("mouseleave", () => {
+            if (tip) tip.style.display = "none";
+        });
+    });
+}
+
+function renderStudentActivityChart(activity, mode, chartType = analyticsState.actChartType) {
     const badge = document.getElementById("analyticsActivityTotalBadge");
     if (badge) {
         const total = Number((activity && activity.totalEntries) || 0);
         badge.textContent = `${total.toLocaleString()} ${total === 1 ? "Entry" : "Entries"}`;
     }
     const items = (activity && (activity[mode] || activity.hourly)) || [];
+    if (chartType === "graph") {
+        renderLineSeriesChart("analyticsActivityChart", "analyticsActivityTooltip", items, {
+            width: 820,
+            height: 165,
+            lineColor: "#5B1422",
+            unitLabel: "account logins",
+            maxLabels: 10
+        });
+        return;
+    }
     renderBarSeriesChart("analyticsActivityChart", "analyticsActivityTooltip", items, {
         width: 820,
         height: 165,
@@ -5109,7 +5209,19 @@ function initAdminAnalytics() {
                 analyticsState.actMode = btn.getAttribute("data-act") || "hourly";
                 actTabsWrap.querySelectorAll(".analytics-adv-tab").forEach(b => b.classList.toggle("active", b === btn));
                 if (analyticsState.lastData) {
-                    renderStudentActivityChart(analyticsState.lastData.studentActivity, analyticsState.actMode);
+                    renderStudentActivityChart(analyticsState.lastData.studentActivity, analyticsState.actMode, analyticsState.actChartType);
+                }
+            });
+        });
+    }
+    const actChartTypeWrap = document.getElementById("analyticsActChartTypePills");
+    if (actChartTypeWrap) {
+        actChartTypeWrap.querySelectorAll(".analytics-range-pill").forEach(btn => {
+            btn.addEventListener("click", () => {
+                analyticsState.actChartType = btn.getAttribute("data-chart-type") || "bar";
+                actChartTypeWrap.querySelectorAll(".analytics-range-pill").forEach(b => b.classList.toggle("active", b === btn));
+                if (analyticsState.lastData) {
+                    renderStudentActivityChart(analyticsState.lastData.studentActivity, analyticsState.actMode, analyticsState.actChartType);
                 }
             });
         });

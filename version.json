@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.15-9",
+  "version": "2026.12.16-1",
   "title": "New Update Available",
-  "message": "Exam attempts now count when a student enters an exam (even if they leave early), while Completed counts finished submissions."
+  "message": "Updated Student Account Activity with a Bar / Graph view toggle for both Hourly and Date-wise modes."
 }
