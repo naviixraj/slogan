@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-14",
+  "version": "2026.12.16-15",
   "title": "New Update Available",
-  "message": "Optimized mobile hero and exam carousel animations for butter-smooth 60fps sliding."
+  "message": "Renamed the Analytics filter action button from Go to Apply."
 }
