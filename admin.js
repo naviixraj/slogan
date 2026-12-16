@@ -5106,10 +5106,21 @@ function applyAnalyticsData(a, opts = {}) {
 async function loadAdminAnalytics(opts = {}) {
     const forceRefresh = Boolean(opts && opts.forceRefresh);
     const participationOnly = Boolean(opts && opts.participationOnly);
+    const fade = Boolean(opts && opts.fade);
+    const sectionEl = document.getElementById("analyticsSection");
+    const setFading = (on) => {
+        if (sectionEl) sectionEl.classList.toggle("is-fading", Boolean(on));
+    };
+
     const cacheKey = `${analyticsState.range}|${analyticsState.paper}|${analyticsState.partPaper}|${analyticsState.testId}`;
     const cached = !forceRefresh ? analyticsCache.get(cacheKey) : null;
     if (cached && (Date.now() - cached.ts) < ANALYTICS_CLIENT_CACHE_TTL) {
+        if (fade) {
+            setFading(true);
+            await new Promise(r => setTimeout(r, 85));
+        }
         applyAnalyticsData(cached.data, { participationOnly });
+        setFading(false);
         return;
     }
 
@@ -5119,7 +5130,9 @@ async function loadAdminAnalytics(opts = {}) {
     analyticsAbortController = new AbortController();
 
     const kpiGrid = document.getElementById("analyticsKpiGrid");
-    if ((!analyticsState.lastData || forceRefresh) && !participationOnly) {
+    if (fade) {
+        setFading(true);
+    } else if ((!analyticsState.lastData || forceRefresh) && !participationOnly) {
         renderAnalyticsSkeletons();
     }
     try {
@@ -5141,9 +5154,11 @@ async function loadAdminAnalytics(opts = {}) {
         applyAnalyticsData(data.analytics, { participationOnly });
     } catch (err) {
         if (err && err.name === "AbortError") return;
-        if (kpiGrid && !participationOnly) {
+        if (kpiGrid && !participationOnly && !fade) {
             kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#B91C1C;font-size:13px;">Could not load analytics data. Please refresh.</div>`;
         }
+    } finally {
+        setFading(false);
     }
 }
 
@@ -5151,17 +5166,12 @@ function initAdminAnalytics() {
     const navBtn = document.getElementById("desktopAnalyticsNav");
     if (navBtn) navBtn.addEventListener("click", showAnalyticsSection);
 
-    const refreshBtn = document.getElementById("analyticsRefreshBtn");
-    if (refreshBtn) refreshBtn.addEventListener("click", () => {
-        analyticsCache.clear();
-        loadAdminAnalytics({ forceRefresh: true });
-    });
-
     const mobileAnalyticsBtn = document.getElementById("adminMobileAnalyticsBtn");
     if (mobileAnalyticsBtn) mobileAnalyticsBtn.addEventListener("click", showAnalyticsSection);
 
     const rangeSel = document.getElementById("analyticsRangeSelect");
     const paperSel = document.getElementById("analyticsPaperSelect");
+    const goBtn = document.getElementById("analyticsGoBtn");
     const partPaperSel = document.getElementById("analyticsPartPaperSelect");
     const testSel = document.getElementById("analyticsTestSelect");
     const pillsWrap = document.getElementById("analyticsTrendRangePills");
@@ -5178,24 +5188,19 @@ function initAdminAnalytics() {
         }
     };
 
-    if (rangeSel) {
-        rangeSel.addEventListener("change", () => {
-            syncRangeUi(rangeSel.value);
-            loadAdminAnalytics();
+    if (goBtn) {
+        goBtn.addEventListener("click", () => {
+            if (rangeSel) syncRangeUi(rangeSel.value);
+            if (paperSel) analyticsState.paper = paperSel.value;
+            loadAdminAnalytics({ fade: true });
         });
     }
     if (pillsWrap) {
         pillsWrap.querySelectorAll(".analytics-range-pill").forEach(btn => {
             btn.addEventListener("click", () => {
                 syncRangeUi(btn.getAttribute("data-range"));
-                loadAdminAnalytics();
+                loadAdminAnalytics({ fade: true });
             });
-        });
-    }
-    if (paperSel) {
-        paperSel.addEventListener("change", () => {
-            analyticsState.paper = paperSel.value;
-            loadAdminAnalytics();
         });
     }
     if (partPaperSel) {

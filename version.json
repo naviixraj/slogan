@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-10",
+  "version": "2026.12.16-11",
   "title": "New Update Available",
-  "message": "Modernized the Paper Administrators header, table layout, User ID chips, and action buttons."
+  "message": "Replaced Analytics Refresh with a Go button that smoothly fades and rapidly loads the selected filters."
 }

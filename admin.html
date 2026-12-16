@@ -6464,6 +6464,13 @@
             transform: scale(1.04);
             box-shadow: 0 10px 22px -4px rgba(45, 8, 16, 0.36);
         }
+        #analyticsSection > :not(.analytics-header-bar) {
+            transition: opacity 0.14s ease;
+        }
+        #analyticsSection.is-fading > :not(.analytics-header-bar) {
+            opacity: 0.42;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -7654,9 +7661,9 @@
                             <option value="paper1">General Paper 1</option>
                             <option value="paper2">Paper 2 - Tamil</option>
                         </select>
-                        <button type="button" class="analytics-refresh-btn" id="analyticsRefreshBtn" title="Refresh Analytics">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                            <span>Refresh</span>
+                        <button type="button" class="analytics-refresh-btn" id="analyticsGoBtn" title="Apply Filters">
+                            <span>Go</span>
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                         </button>
                     </div>
                 </div>
@@ -8508,7 +8515,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261216-sa2"></script>
+    <script src="admin.js?v=20261216-go1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>
