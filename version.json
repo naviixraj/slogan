@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-8",
+  "version": "2026.12.16-9",
   "title": "New Update Available",
-  "message": "Added a Paper 1 / Paper 2 selector (default Paper 1) to Exam-wise Participation Analysis to filter tests and all-exam completion counts."
+  "message": "Applied a full visual UI touchup across the Admin Dashboard (sidebar, cards, tables, buttons, and inputs)."
 }

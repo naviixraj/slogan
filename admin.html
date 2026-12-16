@@ -6371,6 +6371,99 @@
             .analytics-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .analytics-kpi-val { font-size: 17px; }
         }
+
+        /* =========================================================
+           PAGE-WIDE MODERN UI TOUCHUP (PURE VISUAL POLISH)
+           ========================================================= */
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(244, 234, 224, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(91, 20, 34, 0.25);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(91, 20, 34, 0.45);
+        }
+        .sidebar {
+            box-shadow: 4px 0 24px rgba(45, 8, 16, 0.06);
+            border-right: 1px solid rgba(222, 196, 168, 0.65);
+        }
+        .sidebar .nav-link {
+            border-radius: 12px;
+            transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .sidebar .nav-link.active {
+            box-shadow: 0 6px 16px -4px rgba(91, 20, 34, 0.38);
+        }
+        .page-heading h1 {
+            letter-spacing: -0.3px;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.35);
+        }
+        .notes-step-card,
+        .question-step-card,
+        .release-timer-card,
+        .question-blueprint-card,
+        .profile-pill-card {
+            border-radius: 18px;
+            border-color: rgba(222, 196, 168, 0.75);
+            box-shadow: 0 8px 24px -10px rgba(45, 8, 16, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .notes-step-card:hover,
+        .question-step-card:hover {
+            box-shadow: 0 12px 28px -10px rgba(45, 8, 16, 0.1);
+            border-color: rgba(200, 146, 56, 0.55);
+        }
+        .btn-toolbar-action,
+        .btn-back-sets,
+        .btn-edit-set-details {
+            border-radius: 12px;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+        }
+        .btn-toolbar-action:hover,
+        .btn-back-sets:hover,
+        .btn-edit-set-details:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+        }
+        input[type="text"]:focus,
+        input[type="search"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #C89238 !important;
+            box-shadow: 0 0 0 3px rgba(200, 146, 56, 0.16);
+        }
+        #adminSubAdminsTable tbody tr,
+        #registeredStudentsTable tbody tr,
+        #leaderboardTable tbody tr {
+            transition: background 0.14s ease;
+        }
+        #adminSubAdminsTable tbody tr:hover,
+        #registeredStudentsTable tbody tr:hover,
+        #leaderboardTable tbody tr:hover {
+            background: rgba(250, 240, 230, 0.55);
+        }
+        .desktop-top-avatar-btn {
+            box-shadow: 0 6px 18px -4px rgba(45, 8, 16, 0.28);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+        }
+        .desktop-top-avatar-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 10px 22px -4px rgba(45, 8, 16, 0.36);
+        }
     </style>
 </head>
 
