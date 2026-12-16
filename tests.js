@@ -544,6 +544,37 @@ function renderTests() {
         }
         if (items.length <= 1 || !dotsEl) return;
 
+        let glideRaf = null;
+        const smoothGlideLeft = (targetLeft, duration = 380) => {
+            if (glideRaf) cancelAnimationFrame(glideRaf);
+            const startLeft = trackEl.scrollLeft;
+            const distance = Math.max(0, targetLeft) - startLeft;
+            if (Math.abs(distance) < 2) {
+                trackEl.scrollLeft = Math.max(0, targetLeft);
+                return;
+            }
+            let startTime = null;
+            const prevSnap = trackEl.style.scrollSnapType;
+            const prevBeh = trackEl.style.scrollBehavior;
+            trackEl.style.scrollSnapType = "none";
+            trackEl.style.scrollBehavior = "auto";
+            const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+            const step = (now) => {
+                if (!startTime) startTime = now;
+                const progress = Math.min(1, (now - startTime) / duration);
+                trackEl.scrollLeft = startLeft + distance * easeOutCubic(progress);
+                if (progress < 1) {
+                    glideRaf = requestAnimationFrame(step);
+                } else {
+                    glideRaf = null;
+                    trackEl.style.scrollSnapType = prevSnap;
+                    trackEl.style.scrollBehavior = prevBeh;
+                    syncControls();
+                }
+            };
+            glideRaf = requestAnimationFrame(step);
+        };
+
         const dots = items.map((_, i) => {
             const dot = document.createElement("button");
             dot.type = "button";
@@ -552,7 +583,7 @@ function renderTests() {
             dot.addEventListener("click", () => {
                 const targetCard = trackEl.children[i];
                 if (targetCard) {
-                    trackEl.scrollTo({ left: targetCard.offsetLeft - trackEl.offsetLeft, behavior: "smooth" });
+                    smoothGlideLeft(targetCard.offsetLeft - trackEl.offsetLeft);
                 }
             });
             dotsEl.appendChild(dot);
@@ -580,8 +611,13 @@ function renderTests() {
             if (nextBtn) nextBtn.disabled = idx >= items.length - 1;
         };
 
+        let scrollSyncRaf = null;
         trackEl.onscroll = () => {
-            syncControls();
+            if (scrollSyncRaf) return;
+            scrollSyncRaf = requestAnimationFrame(() => {
+                scrollSyncRaf = null;
+                syncControls();
+            });
         };
 
         if (prevBtn) {
@@ -589,7 +625,7 @@ function renderTests() {
                 const idx = Math.max(0, getCurrentIndex() - 1);
                 const targetCard = trackEl.children[idx];
                 if (targetCard) {
-                    trackEl.scrollTo({ left: targetCard.offsetLeft - trackEl.offsetLeft, behavior: "smooth" });
+                    smoothGlideLeft(targetCard.offsetLeft - trackEl.offsetLeft);
                 }
             };
         }
@@ -598,7 +634,7 @@ function renderTests() {
                 const idx = Math.min(items.length - 1, getCurrentIndex() + 1);
                 const targetCard = trackEl.children[idx];
                 if (targetCard) {
-                    trackEl.scrollTo({ left: targetCard.offsetLeft - trackEl.offsetLeft, behavior: "smooth" });
+                    smoothGlideLeft(targetCard.offsetLeft - trackEl.offsetLeft);
                 }
             };
         }
@@ -2429,7 +2465,7 @@ function initHeroCardCarousel() {
     let animRaf = null;
 
     function easeInOutQuart(t) {
-        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function goToTrackIndex(targetTrackIdx) {
@@ -2445,7 +2481,7 @@ function initHeroCardCarousel() {
         const startLeft = track.scrollLeft;
         const targetLeft = getCenterOffset(trackIdx);
         const distance = targetLeft - startLeft;
-        const duration = 950;
+        const duration = 520;
         let startTime = null;
 
         // Disable snap, CSS smooth, and CSS transform transition during rAF glide
@@ -2548,13 +2584,17 @@ function initHeroCardCarousel() {
         if (animRaf) {
             cancelAnimationFrame(animRaf);
             animRaf = null;
-            track.style.scrollSnapType = "";
-            track.style.scrollBehavior = "";
-            allCards.forEach(c => { c.style.transition = ""; });
-            isProgrammatic = false;
         }
+        track.style.scrollSnapType = "";
+        track.style.scrollBehavior = "auto";
+        allCards.forEach(c => { c.style.transition = "none"; });
+        isProgrammatic = false;
     }, { passive: true });
-    track.addEventListener("touchend", () => { isPaused = false; restartAutoPlay(); }, { passive: true });
+    track.addEventListener("touchend", () => {
+        isPaused = false;
+        allCards.forEach(c => { c.style.transition = ""; });
+        restartAutoPlay();
+    }, { passive: true });
 
     let scrollTimer = null;
     let scrollRaf = null;
@@ -2588,7 +2628,7 @@ function initHeroCardCarousel() {
                 updateActiveClasses(trackIdx);
                 applyDepthScales(track.scrollLeft);
             }
-        }, 160);
+        }, 110);
     }, { passive: true });
 
     // Start centered on real Slide 1 (index 1) so Slide 4 peeks on the left and Slide 2 on the right

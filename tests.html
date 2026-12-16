@@ -3550,7 +3550,8 @@
             gap: 12px;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
+            overscroll-behavior-x: contain;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             padding: 16px 42px 26px;
@@ -3571,6 +3572,7 @@
             flex: 0 0 min(520px, calc(100% - 10px));
             min-height: 300px;
             scroll-snap-align: center;
+            scroll-snap-stop: always;
             background: linear-gradient(160deg, rgba(255, 251, 246, 0.96) 0%, rgba(244, 223, 202, 0.98) 100%);
             border: 1.25px solid rgba(226, 184, 135, 0.85);
             border-radius: 24px;
@@ -3580,13 +3582,15 @@
             position: relative;
             cursor: pointer;
             transform-origin: center center;
-            transform: translateZ(0) scale(0.84);
+            transform: translate3d(0, 0, 0) scale(0.84);
             opacity: 0.86;
             will-change: transform, opacity;
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                        background 0.65s ease,
-                        border-color 0.65s ease;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.32s ease,
+                        border-color 0.32s ease;
             display: flex;
             flex-direction: column;
             align-items: stretch;
@@ -5868,9 +5872,22 @@
             .modal-content,
             .logout-modal-box,
             .avail-carousel-track,
-            .upcoming-carousel-track {
+            .upcoming-carousel-track,
+            .exam-carousel-track {
                 -webkit-overflow-scrolling: touch;
-                overscroll-behavior: contain;
+                overscroll-behavior-x: contain;
+                scroll-behavior: auto;
+            }
+
+            .hero-slide-bg-art {
+                mix-blend-mode: normal !important;
+            }
+
+            .avail-exam-card,
+            .upcoming-exam-card {
+                scroll-snap-stop: always;
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
             }
         }
     </style>
@@ -7335,7 +7352,7 @@
         </button>
     </nav>
 
-    <script src="tests.js?v=20261214-back1"></script>
+    <script src="tests.js?v=20261216-smooth1"></script>
     <script>
         document.querySelectorAll(".sidebar .nav-link").forEach(function (btn) {
             btn.addEventListener("click", function () {

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-13",
+  "version": "2026.12.16-14",
   "title": "New Update Available",
-  "message": "Removed the Live Metrics badge and modernized the Analytics filter boxes and Go button."
+  "message": "Optimized mobile hero and exam carousel animations for butter-smooth 60fps sliding."
 }
