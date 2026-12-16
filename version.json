@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-7",
+  "version": "2026.12.16-8",
   "title": "New Update Available",
-  "message": "Student Account Activity now averages multiple logins by the same student on the same day into one approximate hour."
+  "message": "Added a Paper 1 / Paper 2 selector (default Paper 1) to Exam-wise Participation Analysis to filter tests and all-exam completion counts."
 }

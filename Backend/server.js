@@ -2972,9 +2972,12 @@ app.get("/api/admin/analytics", requireMasterAdmin, async (req, res) => {
             ? "all"
             : (rawRange === "today" ? 1 : ([1, 7, 30, 90].includes(Number(rawRange)) ? Number(rawRange) : "all"));
         const paper = String(req.query.paper || "all").toLowerCase();
+        const partPaper = ["paper1", "paper2"].includes(String(req.query.partPaper || "").toLowerCase())
+            ? String(req.query.partPaper).toLowerCase()
+            : "paper1";
         const testId = String(req.query.testId || "all").trim();
         const forceRefresh = req.query.refresh === "1";
-        const analytics = await unifiedDb.getAnalyticsData({ rangeDays, paper, testId, forceRefresh });
+        const analytics = await unifiedDb.getAnalyticsData({ rangeDays, paper, partPaper, testId, forceRefresh });
         return res.json({ success: true, analytics });
     } catch (error) {
         console.error("Admin analytics error:", error);

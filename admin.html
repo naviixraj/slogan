@@ -7652,9 +7652,15 @@
                 <!-- ROW 5 (LAST): MOCK TEST PARTICIPATION & PAPER-WISE PARTICIPATION -->
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:18px 0 10px;">
                     <span style="font-size:13px;font-weight:700;color:#5B1024;letter-spacing:0.2px;">Exam-wise Participation Analysis</span>
-                    <select class="analytics-select" id="analyticsTestSelect" aria-label="Exam Paper">
-                        <option value="all" selected>All Tests</option>
-                    </select>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <select class="analytics-select" id="analyticsPartPaperSelect" aria-label="Participation Paper">
+                            <option value="paper1" selected>General Paper 1</option>
+                            <option value="paper2">Paper 2 - Tamil Paper</option>
+                        </select>
+                        <select class="analytics-select" id="analyticsTestSelect" aria-label="Exam Paper">
+                            <option value="all" selected>All Tests</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="analytics-row-even">
                     <div class="analytics-card">
@@ -8409,7 +8415,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261216-sa1"></script>
+    <script src="admin.js?v=20261216-pp1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

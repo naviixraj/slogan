@@ -4300,6 +4300,7 @@ function initPasswordSecurityModal() {
 let analyticsState = {
     range: "all",
     paper: "all",
+    partPaper: "paper1",
     testId: "all",
     advMode: "hourly",
     actMode: "hourly",
@@ -5072,6 +5073,12 @@ function applyAnalyticsData(a, opts = {}) {
     const participationOnly = Boolean(opts && opts.participationOnly);
     analyticsState.lastData = a;
 
+    const partPaperSel = document.getElementById("analyticsPartPaperSelect");
+    if (partPaperSel && a.partPaper) {
+        partPaperSel.value = a.partPaper;
+        analyticsState.partPaper = partPaperSel.value;
+    }
+
     // Sync test selector dropdown options
     const testSel = document.getElementById("analyticsTestSelect");
     if (testSel && Array.isArray(a.testOptions)) {
@@ -5099,7 +5106,7 @@ function applyAnalyticsData(a, opts = {}) {
 async function loadAdminAnalytics(opts = {}) {
     const forceRefresh = Boolean(opts && opts.forceRefresh);
     const participationOnly = Boolean(opts && opts.participationOnly);
-    const cacheKey = `${analyticsState.range}|${analyticsState.paper}|${analyticsState.testId}`;
+    const cacheKey = `${analyticsState.range}|${analyticsState.paper}|${analyticsState.partPaper}|${analyticsState.testId}`;
     const cached = !forceRefresh ? analyticsCache.get(cacheKey) : null;
     if (cached && (Date.now() - cached.ts) < ANALYTICS_CLIENT_CACHE_TTL) {
         applyAnalyticsData(cached.data, { participationOnly });
@@ -5119,6 +5126,7 @@ async function loadAdminAnalytics(opts = {}) {
         const qs = new URLSearchParams({
             range: String(analyticsState.range),
             paper: analyticsState.paper,
+            partPaper: analyticsState.partPaper,
             testId: analyticsState.testId
         });
         if (forceRefresh) qs.set("refresh", "1");
@@ -5154,6 +5162,7 @@ function initAdminAnalytics() {
 
     const rangeSel = document.getElementById("analyticsRangeSelect");
     const paperSel = document.getElementById("analyticsPaperSelect");
+    const partPaperSel = document.getElementById("analyticsPartPaperSelect");
     const testSel = document.getElementById("analyticsTestSelect");
     const pillsWrap = document.getElementById("analyticsTrendRangePills");
     const advTabsWrap = document.getElementById("analyticsAdvTabs");
@@ -5187,6 +5196,14 @@ function initAdminAnalytics() {
         paperSel.addEventListener("change", () => {
             analyticsState.paper = paperSel.value;
             loadAdminAnalytics();
+        });
+    }
+    if (partPaperSel) {
+        partPaperSel.addEventListener("change", () => {
+            analyticsState.partPaper = partPaperSel.value || "paper1";
+            analyticsState.testId = "all";
+            if (testSel) testSel.value = "all";
+            loadAdminAnalytics({ participationOnly: true });
         });
     }
     if (testSel) {

@@ -1771,7 +1771,7 @@ async function loadAnalyticsSnapshot(forceRefresh = false) {
     }
 }
 
-async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "all", forceRefresh = false } = {}) {
+async function getAnalyticsData({ rangeDays = "all", paper = "all", partPaper = "paper1", testId = "all", forceRefresh = false } = {}) {
     const allowedRanges = [1, 7, 30, 90];
     const normalizedRange = String(rangeDays).toLowerCase() === "today" ? 1 : rangeDays;
     const isAllTime = String(normalizedRange).toLowerCase() === "all" || !allowedRanges.includes(Number(normalizedRange));
@@ -1779,6 +1779,9 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const paperFilter = ["paper1", "paper2"].includes(String(paper).toLowerCase())
         ? String(paper).toLowerCase()
         : "all";
+    const partPaperFilter = ["paper1", "paper2"].includes(String(partPaper).toLowerCase())
+        ? String(partPaper).toLowerCase()
+        : "paper1";
     const testFilter = String(testId || "all").trim();
     const testFilterUpper = testFilter.toUpperCase();
 
@@ -1973,11 +1976,12 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
             if (hasAllSets(uid, p2SetIds, userAttemptedSets)) p2AttemptUsers.add(uid);
             if (hasAllSets(uid, p2SetIds, userCompletedSets)) p2CompletedUsers.add(uid);
         });
-        rangeStudents.forEach(s => {
+        const partStudents = partPaperFilter === "paper2" ? p2RangeStudents : p1RangeStudents;
+        const partReqSets = partPaperFilter === "paper2" ? p2SetIds : p1SetIds;
+        partStudents.forEach(s => {
             const uid = s.userId.toLowerCase();
-            const reqSets = s.stream === "paper2" ? p2SetIds : p1SetIds;
-            if (hasAllSets(uid, reqSets, userAttemptedSets)) partAttemptUsers.add(uid);
-            if (hasAllSets(uid, reqSets, userCompletedSets)) partCompletedUsers.add(uid);
+            if (hasAllSets(uid, partReqSets, userAttemptedSets)) partAttemptUsers.add(uid);
+            if (hasAllSets(uid, partReqSets, userCompletedSets)) partCompletedUsers.add(uid);
         });
     } else {
         allStudentAttempts
@@ -1990,23 +1994,17 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
                     p2CompletedUsers.add(a.userId);
                     p2AttemptUsers.add(a.userId);
                 }
+                if (a.stream === partPaperFilter) {
+                    partCompletedUsers.add(a.userId);
+                    partAttemptUsers.add(a.userId);
+                }
             });
         allExamEntries
             .filter(e => (isAllTime || inRange(e.dateKey)) && e.testId === testFilterUpper)
             .forEach(e => {
                 if (e.stream === "paper1") p1AttemptUsers.add(e.userId);
                 else p2AttemptUsers.add(e.userId);
-            });
-        filteredAttempts
-            .filter(a => (isAllTime || inRange(a.dateKey)) && a.testId === testFilterUpper)
-            .forEach(a => {
-                partCompletedUsers.add(a.userId);
-                partAttemptUsers.add(a.userId);
-            });
-        filteredEntries
-            .filter(e => (isAllTime || inRange(e.dateKey)) && e.testId === testFilterUpper)
-            .forEach(e => {
-                partAttemptUsers.add(e.userId);
+                if (e.stream === partPaperFilter) partAttemptUsers.add(e.userId);
             });
     }
 
@@ -2022,12 +2020,14 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         ? Number(((attemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
         : 0.0;
 
+    const partRangeStudents = partPaperFilter === "paper2" ? p2RangeStudents : p1RangeStudents;
+    const partTotalRegistered = partRangeStudents.length;
     const partAttemptsUnique = partAttemptUsers.size;
     const partCompletedUnique = partCompletedUsers.size;
-    const partNotAttemptedCount = rangeStudents.filter(s => !partAttemptUsers.has(s.userId.toLowerCase())).length;
-    const partAttemptedRangeStudents = Math.max(0, totalRangeStudents - partNotAttemptedCount);
-    const partParticipationRatePct = totalRangeStudents > 0
-        ? Number(((partAttemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
+    const partNotAttemptedCount = partRangeStudents.filter(s => !partAttemptUsers.has(s.userId.toLowerCase())).length;
+    const partAttemptedRangeStudents = Math.max(0, partTotalRegistered - partNotAttemptedCount);
+    const partParticipationRatePct = partTotalRegistered > 0
+        ? Number(((partAttemptedRangeStudents / partTotalRegistered) * 100).toFixed(1))
         : 0.0;
 
     // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Registrations (Mon - Sun), Active Days (last 14 days)
@@ -2069,9 +2069,10 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
             title: s.title,
             subject: s.subject || "General Paper",
             stream: classifyPaperStream(s.subject),
+            isAllSubject: /^all$/i.test(String(s.subject || "").trim()),
             seqNum: idx + 1
         }))
-        .filter(t => paperFilter === "all" || t.stream === paperFilter);
+        .filter(t => t.isAllSubject || t.stream === partPaperFilter);
 
     const actHourlyBuckets = Array.from({ length: 24 }, (_, h) => {
         const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
@@ -2112,6 +2113,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         rangeDays: N,
         isAllTime,
         paper: paperFilter,
+        partPaper: partPaperFilter,
         testId: testFilter,
         kpis: {
             totalRegistered: { value: totalRangeStudents, delta: isAllTime ? null : calcPctDelta(currRegTotal, prevRegTotal), sparkline: sparkTotal },
@@ -2149,24 +2151,24 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
             }
         },
         participation: {
-            registered: totalRangeStudents,
+            registered: partTotalRegistered,
             attempts: partAttemptsUnique,
             completed: partCompletedUnique,
             notAttempted: partNotAttemptedCount,
             ratePct: partParticipationRatePct,
             paper1: {
-                visible: showP1,
-                registrations: showP1 ? p1RangeStudents.length : 0,
-                attempts: showP1 ? p1AttemptUsers.size : 0,
-                completed: showP1 ? p1CompletedUsers.size : 0,
-                notAttempted: showP1 ? p1NotAttempted : 0
+                visible: partPaperFilter === "paper1",
+                registrations: partPaperFilter === "paper1" ? p1RangeStudents.length : 0,
+                attempts: partPaperFilter === "paper1" ? p1AttemptUsers.size : 0,
+                completed: partPaperFilter === "paper1" ? p1CompletedUsers.size : 0,
+                notAttempted: partPaperFilter === "paper1" ? p1NotAttempted : 0
             },
             paper2: {
-                visible: showP2,
-                registrations: showP2 ? p2RangeStudents.length : 0,
-                attempts: showP2 ? p2AttemptUsers.size : 0,
-                completed: showP2 ? p2CompletedUsers.size : 0,
-                notAttempted: showP2 ? p2NotAttempted : 0
+                visible: partPaperFilter === "paper2",
+                registrations: partPaperFilter === "paper2" ? p2RangeStudents.length : 0,
+                attempts: partPaperFilter === "paper2" ? p2AttemptUsers.size : 0,
+                completed: partPaperFilter === "paper2" ? p2CompletedUsers.size : 0,
+                notAttempted: partPaperFilter === "paper2" ? p2NotAttempted : 0
             }
         },
         advanced: {
