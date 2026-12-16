@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-4",
+  "version": "2026.12.16-5",
   "title": "New Update Available",
-  "message": "Modernized the Analytics Dashboard UI with cleaner cards, segmented tabs, and refined spacing."
+  "message": "Updated Paper Administrators Actions column with compact Edit and Delete SVG icons."
 }
