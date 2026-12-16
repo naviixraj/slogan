@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-5",
+  "version": "2026.12.16-6",
   "title": "New Update Available",
-  "message": "Updated Paper Administrators Actions column with compact Edit and Delete SVG icons."
+  "message": "Updated All Tests participation analysis to count only students who attempted/completed all live exams."
 }

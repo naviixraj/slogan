@@ -1906,30 +1906,110 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
     const sparkAttempts = sparkKeys.map(k => (attUsersByDay.get(k) ? attUsersByDay.get(k).size : 0));
     const sparkActive = sparkKeys.map(k => (attUsersByDay.get(k) ? attUsersByDay.get(k).size : 0));
 
-    // Paper-wise Participation Breakdown scoped to selected time period
+    // Paper-wise & Mock Test Participation Breakdown scoped to selected time period & testFilter
     const p1RangeStudents = allStudents.filter(s => s.stream === "paper1" && (isAllTime || inRange(s.dateKey)));
     const p2RangeStudents = allStudents.filter(s => s.stream === "paper2" && (isAllTime || inRange(s.dateKey)));
     const p1AttemptUsers = new Set();
     const p2AttemptUsers = new Set();
     const p1CompletedUsers = new Set();
     const p2CompletedUsers = new Set();
-    allStudentAttempts
-        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilterUpper))
-        .forEach(a => {
-            if (a.stream === "paper1") {
-                p1CompletedUsers.add(a.userId);
-                p1AttemptUsers.add(a.userId);
+    const partAttemptUsers = new Set();
+    const partCompletedUsers = new Set();
+
+    if (testFilter === "all") {
+        // For "All Tests", count only students who attempted/completed ALL live exams in their paper stream
+        const p1SetIds = new Set();
+        const p2SetIds = new Set();
+        validSets.forEach(s => {
+            const st = String(s.status || "").toLowerCase();
+            if (st === "testing" || st === "scheduled" || st === "hidden") return;
+            const tid = String(s.id || "").trim().toUpperCase();
+            if (!tid) return;
+            const subj = String(s.subject || "").trim().toLowerCase();
+            if (!subj || subj === "all" || subj.includes("all")) {
+                p1SetIds.add(tid);
+                p2SetIds.add(tid);
+            } else if (classifyPaperStream(subj) === "paper2") {
+                p2SetIds.add(tid);
             } else {
-                p2CompletedUsers.add(a.userId);
-                p2AttemptUsers.add(a.userId);
+                p1SetIds.add(tid);
             }
         });
-    allExamEntries
-        .filter(e => (isAllTime || inRange(e.dateKey)) && (testFilter === "all" || e.testId === testFilterUpper))
-        .forEach(e => {
-            if (e.stream === "paper1") p1AttemptUsers.add(e.userId);
-            else p2AttemptUsers.add(e.userId);
+
+        const userAttemptedSets = new Map();
+        const userCompletedSets = new Map();
+        allStudentAttempts
+            .filter(a => isAllTime || inRange(a.dateKey))
+            .forEach(a => {
+                if (!userCompletedSets.has(a.userId)) userCompletedSets.set(a.userId, new Set());
+                userCompletedSets.get(a.userId).add(a.testId);
+                if (!userAttemptedSets.has(a.userId)) userAttemptedSets.set(a.userId, new Set());
+                userAttemptedSets.get(a.userId).add(a.testId);
+            });
+        allExamEntries
+            .filter(e => isAllTime || inRange(e.dateKey))
+            .forEach(e => {
+                if (!userAttemptedSets.has(e.userId)) userAttemptedSets.set(e.userId, new Set());
+                userAttemptedSets.get(e.userId).add(e.testId);
+            });
+
+        const hasAllSets = (uid, requiredSetIds, map) => {
+            if (!requiredSetIds.size) return false;
+            const got = map.get(uid);
+            if (!got || got.size < requiredSetIds.size) return false;
+            for (const tid of requiredSetIds) {
+                if (!got.has(tid)) return false;
+            }
+            return true;
+        };
+
+        p1RangeStudents.forEach(s => {
+            const uid = s.userId.toLowerCase();
+            if (hasAllSets(uid, p1SetIds, userAttemptedSets)) p1AttemptUsers.add(uid);
+            if (hasAllSets(uid, p1SetIds, userCompletedSets)) p1CompletedUsers.add(uid);
         });
+        p2RangeStudents.forEach(s => {
+            const uid = s.userId.toLowerCase();
+            if (hasAllSets(uid, p2SetIds, userAttemptedSets)) p2AttemptUsers.add(uid);
+            if (hasAllSets(uid, p2SetIds, userCompletedSets)) p2CompletedUsers.add(uid);
+        });
+        rangeStudents.forEach(s => {
+            const uid = s.userId.toLowerCase();
+            const reqSets = s.stream === "paper2" ? p2SetIds : p1SetIds;
+            if (hasAllSets(uid, reqSets, userAttemptedSets)) partAttemptUsers.add(uid);
+            if (hasAllSets(uid, reqSets, userCompletedSets)) partCompletedUsers.add(uid);
+        });
+    } else {
+        allStudentAttempts
+            .filter(a => (isAllTime || inRange(a.dateKey)) && a.testId === testFilterUpper)
+            .forEach(a => {
+                if (a.stream === "paper1") {
+                    p1CompletedUsers.add(a.userId);
+                    p1AttemptUsers.add(a.userId);
+                } else {
+                    p2CompletedUsers.add(a.userId);
+                    p2AttemptUsers.add(a.userId);
+                }
+            });
+        allExamEntries
+            .filter(e => (isAllTime || inRange(e.dateKey)) && e.testId === testFilterUpper)
+            .forEach(e => {
+                if (e.stream === "paper1") p1AttemptUsers.add(e.userId);
+                else p2AttemptUsers.add(e.userId);
+            });
+        filteredAttempts
+            .filter(a => (isAllTime || inRange(a.dateKey)) && a.testId === testFilterUpper)
+            .forEach(a => {
+                partCompletedUsers.add(a.userId);
+                partAttemptUsers.add(a.userId);
+            });
+        filteredEntries
+            .filter(e => (isAllTime || inRange(e.dateKey)) && e.testId === testFilterUpper)
+            .forEach(e => {
+                partAttemptUsers.add(e.userId);
+            });
+    }
+
     const p1NotAttempted = p1RangeStudents.filter(s => !p1AttemptUsers.has(s.userId.toLowerCase())).length;
     const p2NotAttempted = p2RangeStudents.filter(s => !p2AttemptUsers.has(s.userId.toLowerCase())).length;
 
@@ -1942,20 +2022,6 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         ? Number(((attemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
         : 0.0;
 
-    // Mock Test Participation section (specifically scoped by testFilter)
-    const partAttemptUsers = new Set();
-    const partCompletedUsers = new Set();
-    filteredAttempts
-        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilterUpper))
-        .forEach(a => {
-            partCompletedUsers.add(a.userId);
-            partAttemptUsers.add(a.userId);
-        });
-    filteredEntries
-        .filter(e => (isAllTime || inRange(e.dateKey)) && (testFilter === "all" || e.testId === testFilterUpper))
-        .forEach(e => {
-            partAttemptUsers.add(e.userId);
-        });
     const partAttemptsUnique = partAttemptUsers.size;
     const partCompletedUnique = partCompletedUsers.size;
     const partNotAttemptedCount = rangeStudents.filter(s => !partAttemptUsers.has(s.userId.toLowerCase())).length;
