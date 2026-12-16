@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-1",
+  "version": "2026.12.16-2",
   "title": "New Update Available",
-  "message": "Updated Student Account Activity with a Bar / Graph view toggle for both Hourly and Date-wise modes."
+  "message": "Moved Mock Test & Paper-wise Participation to the bottom of Analytics with its own exam paper selector."
 }

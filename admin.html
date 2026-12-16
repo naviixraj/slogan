@@ -7517,9 +7517,6 @@
                             <option value="paper1">General Paper 1</option>
                             <option value="paper2">Paper 2 - Tamil</option>
                         </select>
-                        <select class="analytics-select" id="analyticsTestSelect" aria-label="Exam Set">
-                            <option value="all" selected>All Tests</option>
-                        </select>
                         <button type="button" class="analytics-refresh-btn" id="analyticsRefreshBtn" title="Refresh Analytics">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                             <span>Refresh</span>
@@ -7561,31 +7558,7 @@
                     </div>
                 </div>
 
-                <!-- ROW 3: MOCK TEST PARTICIPATION & PAPER-WISE PARTICIPATION -->
-                <div class="analytics-row-even">
-                    <div class="analytics-card">
-                        <div class="analytics-card-head">
-                            <h3>Mock Test Participation</h3>
-                        </div>
-                        <div class="analytics-card-body">
-                            <div class="analytics-funnel-wrap">
-                                <div class="analytics-chart-box" id="analyticsParticipationBar"></div>
-                                <div class="analytics-chart-box" id="analyticsParticipationGauge"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="analytics-card">
-                        <div class="analytics-card-head">
-                            <h3>Paper-wise Test Participation</h3>
-                        </div>
-                        <div class="analytics-card-body">
-                            <div class="analytics-paper-tables" id="analyticsPaperTables"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ROW 4: ADVANCED ANALYTICS & KEY INSIGHTS -->
+                <!-- ROW 3: ADVANCED ANALYTICS & KEY INSIGHTS -->
                 <div class="analytics-row-even">
                     <div class="analytics-card">
                         <div class="analytics-card-head">
@@ -7611,7 +7584,7 @@
                     </div>
                 </div>
 
-                <!-- ROW 5: STUDENT ACCOUNT ACTIVITY (LOGIN & ENTRY TIMES) -->
+                <!-- ROW 4: STUDENT ACCOUNT ACTIVITY -->
                 <div class="analytics-card" style="margin-top: 14px;">
                     <div class="analytics-card-head">
                         <h3>Student Account Activity</h3>
@@ -7629,6 +7602,36 @@
                             <button type="button" class="analytics-adv-tab" data-act="daily">Date-wise</button>
                         </div>
                         <div class="analytics-chart-box" id="analyticsActivityChart"></div>
+                    </div>
+                </div>
+
+                <!-- ROW 5 (LAST): MOCK TEST PARTICIPATION & PAPER-WISE PARTICIPATION -->
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:18px 0 10px;">
+                    <span style="font-size:13px;font-weight:700;color:#5B1024;letter-spacing:0.2px;">Exam-wise Participation Analysis</span>
+                    <select class="analytics-select" id="analyticsTestSelect" aria-label="Exam Paper">
+                        <option value="all" selected>All Tests</option>
+                    </select>
+                </div>
+                <div class="analytics-row-even">
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Mock Test Participation</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-funnel-wrap">
+                                <div class="analytics-chart-box" id="analyticsParticipationBar"></div>
+                                <div class="analytics-chart-box" id="analyticsParticipationGauge"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <div class="analytics-card-head">
+                            <h3>Paper-wise Test Participation</h3>
+                        </div>
+                        <div class="analytics-card-body">
+                            <div class="analytics-paper-tables" id="analyticsPaperTables"></div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -8362,7 +8365,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261216-graph1"></script>
+    <script src="admin.js?v=20261216-part1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>

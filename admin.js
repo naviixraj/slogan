@@ -5067,8 +5067,9 @@ const analyticsCache = new Map();
 const ANALYTICS_CLIENT_CACHE_TTL = 60 * 1000;
 let analyticsAbortController = null;
 
-function applyAnalyticsData(a) {
+function applyAnalyticsData(a, opts = {}) {
     if (!a) return;
+    const participationOnly = Boolean(opts && opts.participationOnly);
     analyticsState.lastData = a;
 
     // Sync test selector dropdown options
@@ -5083,22 +5084,25 @@ function applyAnalyticsData(a) {
         analyticsState.testId = testSel.value;
     }
 
+    renderParticipationBarAndGauge(a.participation);
+    renderPaperTables(a.participation);
+    if (participationOnly) return;
+
     renderAnalyticsKpis(a.kpis);
     renderTrendChart(a.registrationTrend);
     renderPaperDonutAndCards(a.paperSplit);
-    renderParticipationBarAndGauge(a.participation);
-    renderPaperTables(a.participation);
     renderAdvancedChart(a.advanced, analyticsState.advMode);
-    renderStudentActivityChart(a.studentActivity, analyticsState.actMode);
+    renderStudentActivityChart(a.studentActivity, analyticsState.actMode, analyticsState.actChartType);
     renderKeyInsights(a.insights, a.rangeDays);
 }
 
 async function loadAdminAnalytics(opts = {}) {
     const forceRefresh = Boolean(opts && opts.forceRefresh);
+    const participationOnly = Boolean(opts && opts.participationOnly);
     const cacheKey = `${analyticsState.range}|${analyticsState.paper}|${analyticsState.testId}`;
     const cached = !forceRefresh ? analyticsCache.get(cacheKey) : null;
     if (cached && (Date.now() - cached.ts) < ANALYTICS_CLIENT_CACHE_TTL) {
-        applyAnalyticsData(cached.data);
+        applyAnalyticsData(cached.data, { participationOnly });
         return;
     }
 
@@ -5108,7 +5112,7 @@ async function loadAdminAnalytics(opts = {}) {
     analyticsAbortController = new AbortController();
 
     const kpiGrid = document.getElementById("analyticsKpiGrid");
-    if (!analyticsState.lastData || forceRefresh) {
+    if ((!analyticsState.lastData || forceRefresh) && !participationOnly) {
         renderAnalyticsSkeletons();
     }
     try {
@@ -5126,10 +5130,10 @@ async function loadAdminAnalytics(opts = {}) {
         const data = await res.json();
         if (!data.success || !data.analytics) throw new Error("Invalid analytics response");
         analyticsCache.set(cacheKey, { data: data.analytics, ts: Date.now() });
-        applyAnalyticsData(data.analytics);
+        applyAnalyticsData(data.analytics, { participationOnly });
     } catch (err) {
         if (err && err.name === "AbortError") return;
-        if (kpiGrid) {
+        if (kpiGrid && !participationOnly) {
             kpiGrid.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#B91C1C;font-size:13px;">Could not load analytics data. Please refresh.</div>`;
         }
     }
@@ -5188,7 +5192,7 @@ function initAdminAnalytics() {
     if (testSel) {
         testSel.addEventListener("change", () => {
             analyticsState.testId = testSel.value;
-            loadAdminAnalytics();
+            loadAdminAnalytics({ participationOnly: true });
         });
     }
     if (advTabsWrap) {

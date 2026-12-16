@@ -1788,17 +1788,13 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         ? allStudents
         : allStudents.filter(s => s.stream === paperFilter);
 
-    const filteredAttempts = allStudentAttempts.filter(a => {
-        if (paperFilter !== "all" && a.stream !== paperFilter) return false;
-        if (testFilter !== "all" && a.testId !== testFilterUpper) return false;
-        return true;
-    });
+    const filteredAttempts = paperFilter === "all"
+        ? allStudentAttempts
+        : allStudentAttempts.filter(a => a.stream === paperFilter);
 
-    const filteredEntries = allExamEntries.filter(e => {
-        if (paperFilter !== "all" && e.stream !== paperFilter) return false;
-        if (testFilter !== "all" && e.testId !== testFilterUpper) return false;
-        return true;
-    });
+    const filteredEntries = paperFilter === "all"
+        ? allExamEntries
+        : allExamEntries.filter(e => e.stream === paperFilter);
 
     // Build exact N-day Current vs Previous windows (or full All-Time span) in IST
     const nowMs = Date.now();
@@ -1946,6 +1942,28 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         ? Number(((attemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
         : 0.0;
 
+    // Mock Test Participation section (specifically scoped by testFilter)
+    const partAttemptUsers = new Set();
+    const partCompletedUsers = new Set();
+    filteredAttempts
+        .filter(a => (isAllTime || inRange(a.dateKey)) && (testFilter === "all" || a.testId === testFilterUpper))
+        .forEach(a => {
+            partCompletedUsers.add(a.userId);
+            partAttemptUsers.add(a.userId);
+        });
+    filteredEntries
+        .filter(e => (isAllTime || inRange(e.dateKey)) && (testFilter === "all" || e.testId === testFilterUpper))
+        .forEach(e => {
+            partAttemptUsers.add(e.userId);
+        });
+    const partAttemptsUnique = partAttemptUsers.size;
+    const partCompletedUnique = partCompletedUsers.size;
+    const partNotAttemptedCount = rangeStudents.filter(s => !partAttemptUsers.has(s.userId.toLowerCase())).length;
+    const partAttemptedRangeStudents = Math.max(0, totalRangeStudents - partNotAttemptedCount);
+    const partParticipationRatePct = totalRangeStudents > 0
+        ? Number(((partAttemptedRangeStudents / totalRangeStudents) * 100).toFixed(1))
+        : 0.0;
+
     // Advanced Analytics: Hourly Registrations (24h IST), Day-wise Registrations (Mon - Sun), Active Days (last 14 days)
     const hourlyBuckets = Array.from({ length: 24 }, (_, h) => {
         const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
@@ -2051,10 +2069,10 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         },
         participation: {
             registered: totalRangeStudents,
-            attempts: attemptsUnique,
-            completed: completedUnique,
-            notAttempted: notAttemptedCount,
-            ratePct: participationRatePct,
+            attempts: partAttemptsUnique,
+            completed: partCompletedUnique,
+            notAttempted: partNotAttemptedCount,
+            ratePct: partParticipationRatePct,
             paper1: {
                 visible: showP1,
                 registrations: showP1 ? p1RangeStudents.length : 0,
