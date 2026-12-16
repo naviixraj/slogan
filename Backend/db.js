@@ -2077,16 +2077,31 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         const label = h === 0 ? "12AM" : h === 12 ? "12PM" : h > 12 ? `${h - 12}PM` : `${h}AM`;
         return { hour: h, label, count: 0 };
     });
-    const actByDayMap = new Map();
+    // Group login events per (userId, dateKey): multiple logins by the same student
+    // on the same day count once, placed at their rounded average IST hour for that day.
+    const actUserDayMap = new Map();
     const filteredLoginEvents = (loginActivities || []).filter(ev => {
         if (paperFilter !== "all" && ev.stream !== paperFilter) return false;
         return isAllTime ? Boolean(ev.dateKey) : inRange(ev.dateKey);
     });
     filteredLoginEvents.forEach(ev => {
+        if (!ev.userId || !ev.dateKey) return;
         const d = new Date(ev.ts + istOffsetMs);
-        const hr = d.getUTCHours();
-        if (hr >= 0 && hr <= 23) actHourlyBuckets[hr].count++;
-        if (ev.dateKey) actByDayMap.set(ev.dateKey, (actByDayMap.get(ev.dateKey) || 0) + 1);
+        const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+        const key = `${ev.userId}::${ev.dateKey}`;
+        if (!actUserDayMap.has(key)) {
+            actUserDayMap.set(key, { dateKey: ev.dateKey, sumMins: 0, count: 0 });
+        }
+        const entry = actUserDayMap.get(key);
+        entry.sumMins += mins;
+        entry.count++;
+    });
+
+    const actByDayMap = new Map();
+    actUserDayMap.forEach(({ dateKey, sumMins, count }) => {
+        const avgHour = Math.min(23, Math.max(0, Math.round((sumMins / count) / 60)));
+        actHourlyBuckets[avgHour].count++;
+        actByDayMap.set(dateKey, (actByDayMap.get(dateKey) || 0) + 1);
     });
     const actDailyBuckets = currentKeys.map(k => ({
         label: formatShortDateLabel(k),
@@ -2162,7 +2177,7 @@ async function getAnalyticsData({ rangeDays = "all", paper = "all", testId = "al
         studentActivity: {
             hourly: actHourlyBuckets,
             daily: actDailyBuckets,
-            totalEntries: filteredLoginEvents.length
+            totalEntries: actUserDayMap.size
         },
         insights: {
             isAllTime,

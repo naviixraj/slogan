@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-6",
+  "version": "2026.12.16-7",
   "title": "New Update Available",
-  "message": "Updated All Tests participation analysis to count only students who attempted/completed all live exams."
+  "message": "Student Account Activity now averages multiple logins by the same student on the same day into one approximate hour."
 }
