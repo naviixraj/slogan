@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-12",
+  "version": "2026.12.16-13",
   "title": "New Update Available",
-  "message": "Refined the mobile Notifications popup with a softer warm maroon palette matching the app UI."
+  "message": "Removed the Live Metrics badge and modernized the Analytics filter boxes and Go button."
 }
