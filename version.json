@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-9",
+  "version": "2026.12.16-10",
   "title": "New Update Available",
-  "message": "Applied a full visual UI touchup across the Admin Dashboard (sidebar, cards, tables, buttons, and inputs)."
+  "message": "Modernized the Paper Administrators header, table layout, User ID chips, and action buttons."
 }

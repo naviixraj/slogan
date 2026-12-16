@@ -5322,19 +5322,19 @@ function initAdminSubAdmins() {
                     ? "background:#E6EFE6;color:#2E4A30;border:1px solid #C5DAC6;"
                     : "background:#F5E2E6;color:#5B1024;border:1px solid #E5C2CA;";
                 return `<tr>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;text-align:center;font-weight:700;">${idx + 1}</td>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;font-weight:700;color:#24080E;">${esc(sa.name)}</td>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;font-family:monospace;font-size:12px;">${esc(sa.userId)}</td>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">${esc(sa.phone || "-")}</td>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">${esc(sa.email || "-")}</td>
-                    <td style="padding:10px 12px;border:1px solid #EDE1D5;">
-                        <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;${pillStyle}">${esc(sa.examCombination)}</span>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;text-align:center;font-weight:700;color:#7B5E62;">${idx + 1}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;font-weight:700;color:#1F070C;">${esc(sa.name)}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;"><span style="display:inline-block;padding:3px 9px;border-radius:7px;background:#F7EFE7;border:1px solid #EBDAC8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:#4A2C30;">${esc(sa.userId)}</span></td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;color:#4A2C30;font-variant-numeric:tabular-nums;">${esc(sa.phone || "-")}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;color:#4A2C30;">${esc(sa.email || "-")}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;">
+                        <span style="display:inline-block;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;${pillStyle}">${esc(sa.examCombination)}</span>
                     </td>
-                    <td style="padding:8px;border:1px solid #EDE1D5;text-align:center;white-space:nowrap;width:88px;">
-                        <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #D9C3B0;background:#FAF6F0;color:#3A010D;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:4px;vertical-align:middle;">
+                    <td style="padding:10px;border-bottom:1px solid #F1E6DA;text-align:center;white-space:nowrap;width:92px;">
+                        <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:9px;border:1px solid #DFCBB8;background:#FAF6F0;color:#3A010D;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:5px;vertical-align:middle;box-shadow:0 2px 6px rgba(58,1,13,0.05);transition:all 0.15s ease;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                         </button>
-                        <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:30px;height:30px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;">
+                        <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:9px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;box-shadow:0 2px 6px rgba(185,28,28,0.06);transition:all 0.15s ease;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                         </button>
                     </td>

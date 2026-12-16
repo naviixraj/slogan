@@ -7505,38 +7505,38 @@
                  MASTER ADMIN: PAPER ADMINISTRATORS (SUB-ADMINS)
             =============================================== -->
             <section id="adminSubAdminsSection" style="display: none;">
-                <div style="background: linear-gradient(135deg, #5B1024 0%, #3A010D 100%); border-radius: 20px; padding: 16px 18px; color: #FDF4EE; margin-bottom: 12px; border: 1px solid rgba(232, 192, 136, 0.35); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
-                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                        <button type="button" id="adminSubAdminsBackBtn" aria-label="Back" title="Back" style="width: 30px; height: 30px; padding: 0; flex-shrink: 0; border: none; background: transparent; color: #FBDEC7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <div style="background: linear-gradient(135deg, #631328 0%, #3A010D 100%); border-radius: 20px; padding: 18px 22px; color: #FDF4EE; margin-bottom: 16px; border: 1px solid rgba(232, 192, 136, 0.3); box-shadow: 0 14px 32px -10px rgba(58, 1, 13, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                        <button type="button" id="adminSubAdminsBackBtn" aria-label="Back" title="Back" style="width: 36px; height: 36px; padding: 0; flex-shrink: 0; border-radius: 10px; border: 1px solid rgba(251, 222, 199, 0.2); background: rgba(255, 255, 255, 0.08); color: #FBDEC7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.16s ease;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                         </button>
                         <div style="min-width: 0;">
-                            <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; color: #FBDEC7; line-height: 1.2;">Paper Administrators</h2>
-                            <span id="adminSubAdminsCountBadge" style="display: block; margin-top: 3px; color: #E8C088; font-size: 12px; font-weight: 600; line-height: 1.3;">0 Sub-Admins</span>
+                            <h2 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; color: #FBDEC7; line-height: 1.2; letter-spacing: -0.2px;">Paper Administrators</h2>
+                            <span id="adminSubAdminsCountBadge" style="display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(232, 192, 136, 0.22); color: #F5D5A7; font-size: 11.5px; font-weight: 700; line-height: 1.3;">0 Sub-Admins</span>
                         </div>
                     </div>
-                    <button type="button" id="openAddSubAdminModalBtn" style="background: linear-gradient(135deg, #FBDEC7 0%, #E8C088 100%); color: #3A010D; border: none; padding: 9px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.22); white-space: nowrap;">
+                    <button type="button" id="openAddSubAdminModalBtn" style="background: linear-gradient(135deg, #FCE3CE 0%, #E6BC82 100%); color: #3A010D; border: none; padding: 10px 18px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6); white-space: nowrap; transition: transform 0.16s ease, filter 0.16s ease;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                         <span>Add Admin</span>
                     </button>
                 </div>
 
-                <div style="background: #FFFFFF; border: 1.5px solid #D9C3B0; border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(58, 1, 13, 0.08);">
+                <div style="background: #FFFFFF; border: 1px solid rgba(222, 196, 168, 0.78); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px -10px rgba(45, 8, 16, 0.08), 0 2px 6px rgba(45, 8, 16, 0.03);">
                     <div style="overflow-x: auto; max-height: 68vh;">
-                        <table id="adminSubAdminsTable" style="width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; min-width: 720px;">
-                            <thead style="position: sticky; top: 0; z-index: 2; background: #F4EAE0; color: #3A010D;">
+                        <table id="adminSubAdminsTable" style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 720px;">
+                            <thead style="position: sticky; top: 0; z-index: 2; background: #FAF3EB; color: #6B4D52;">
                                 <tr>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800; width: 52px; text-align: center;">#</th>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Admin Name</th>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">User ID</th>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Phone Number</th>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Email ID</th>
-                                    <th style="padding: 10px 12px; border: 1px solid #DFCFC0; font-weight: 800;">Assigned Paper</th>
-                                    <th style="padding: 10px 8px; border: 1px solid #DFCFC0; font-weight: 800; text-align: center; width: 88px;">Actions</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800; width: 52px; text-align: center;">#</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;">Admin Name</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;">User ID</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;">Phone Number</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;">Email ID</th>
+                                    <th style="padding: 12px 14px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800;">Assigned Paper</th>
+                                    <th style="padding: 12px 10px; border-bottom: 1.5px solid #EBDAC8; font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 800; text-align: center; width: 92px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="adminSubAdminsTableBody">
-                                <tr><td colspan="7" style="padding: 18px; text-align: center; color: #6B4D52;">Loading sub-admins...</td></tr>
+                                <tr><td colspan="7" style="padding: 24px; text-align: center; color: #6B4D52;">Loading sub-admins...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -8508,7 +8508,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261216-pp1"></script>
+    <script src="admin.js?v=20261216-sa2"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>
