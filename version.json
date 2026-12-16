@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-3",
+  "version": "2026.12.16-4",
   "title": "New Update Available",
-  "message": "Moved the Student Account Activity entry count badge next to the title and kept Bar/Graph at the top-right."
+  "message": "Modernized the Analytics Dashboard UI with cleaner cards, segmented tabs, and refined spacing."
 }
