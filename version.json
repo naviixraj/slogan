@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.18-4",
+  "version": "2026.12.18-5",
   "title": "New Update Available",
-  "message": "Updated Admin and Sub-Admin Profile UI to match the dark-navy doodle-banner glowing-pill design."
+  "message": "Adapted Admin and Sub-Admin Profile page to a full-width horizontal layout on desktop."
 }
