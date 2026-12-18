@@ -4153,6 +4153,23 @@ function initAdminMobileTabs() {
     if (adminMobileLogoutBtn) {
         adminMobileLogoutBtn.addEventListener("click", openLogoutModal);
     }
+
+    const qHome = document.getElementById("adminQuickHomeBtn");
+    const qStudents = document.getElementById("adminQuickStudentsBtn");
+    const qRanks = document.getElementById("adminQuickRanksBtn");
+    const qHelp = document.getElementById("adminQuickHelpBtn");
+    if (qHome) qHome.addEventListener("click", () => { if (questionsNav) questionsNav.click(); });
+    if (qStudents) qStudents.addEventListener("click", () => {
+        const sBtn = document.getElementById("desktopStudentsNav");
+        if (sBtn) sBtn.click();
+    });
+    if (qRanks) qRanks.addEventListener("click", () => {
+        const rBtn = document.getElementById("desktopRanksNav");
+        if (rBtn) rBtn.click();
+    });
+    if (qHelp) qHelp.addEventListener("click", () => {
+        if (adminMobileHelpBtn) adminMobileHelpBtn.click();
+    });
 }
 
 function initPasswordSecurityModal() {

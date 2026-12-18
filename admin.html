@@ -4439,278 +4439,343 @@
                 margin-top: 8px;
             }
 
-            /* Luxury Warm Ivory & Rose-Burgundy Admin Profile */
-            .admin-profile-layout {
+            /* Dark Midnight-Navy & Warm-Gold Admin Profile (Matching Student Profile Aesthetic) */
+            #adminProfileSection .admin-profile-shell {
                 width: 100%;
-                max-width: 1040px;
+                max-width: 980px;
                 margin: 0 auto;
-                display: grid;
-                grid-template-columns: 340px minmax(0, 1fr);
-                gap: 22px;
-                align-items: start;
-            }
-
-            .mobile-profile-hero {
-                background:
-                    radial-gradient(ellipse at 50% 8%, rgba(232, 192, 136, 0.3) 0%, transparent 58%),
-                    linear-gradient(155deg, #821D36 0%, #631227 58%, #4F0C1E 100%);
-                border-radius: 26px;
-                border: 1.5px solid #E8C088;
-                box-shadow: 0 18px 38px -12px rgba(58, 1, 13, 0.32), inset 0 1px 0 rgba(251, 222, 199, 0.18);
-                padding: 32px 22px 26px;
+                background: linear-gradient(180deg, #131D2E 0%, #0F172A 100%);
+                border-radius: 30px;
+                border: 1.5px solid rgba(232, 192, 136, 0.55);
+                box-shadow: 0 24px 56px -14px rgba(10, 17, 32, 0.55), 0 0 26px rgba(232, 192, 136, 0.16);
+                overflow: hidden;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                text-align: center;
-                gap: 8px;
-                color: #FDF4EE;
+                padding-bottom: 28px;
+                color: #F1F5F9;
+            }
+
+            #adminProfileSection .profile-banner-header {
+                width: 100%;
                 position: relative;
                 overflow: hidden;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                background: #F4F6FB;
             }
 
-            .mobile-profile-hero::after {
-                content: "";
+            #adminProfileSection .profile-banner-img,
+            #adminProfileSection .profile-banner-header picture {
+                width: 100%;
+                height: 185px;
+                display: block;
+                object-fit: cover;
+                object-position: center 40%;
+            }
+
+            #adminProfileSection .profile-banner-curve {
                 position: absolute;
-                inset: 0;
-                background: radial-gradient(circle at 85% 90%, rgba(232, 192, 136, 0.14) 0%, transparent 48%);
+                left: 0;
+                right: 0;
+                bottom: -1px;
+                width: 100%;
+                height: clamp(24px, 4.5vw, 34px);
+                display: block;
                 pointer-events: none;
+                z-index: 1;
             }
 
-            .profile-avatar-circle {
+            #adminProfileSection .profile-avatar-wrapper {
+                position: relative;
+                margin-top: -50px;
+                display: inline-block;
+                z-index: 2;
+            }
+
+            #adminProfileSection .profile-avatar-circle {
                 width: 86px;
                 height: 86px;
                 border-radius: 50%;
-                background: linear-gradient(145deg, #FBDEC7 0%, #E8C088 100%);
-                border: 3px solid #FFFFFF;
-                color: #4F0C1E;
-                font-family: "Playfair Display", Georgia, serif;
-                font-size: 28px;
-                font-weight: 800;
+                background: linear-gradient(145deg, #1E3A5F 0%, #0F172A 100%);
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                box-shadow: 0 0 0 4px rgba(232, 192, 136, 0.25), 0 10px 24px rgba(24, 0, 5, 0.35);
-                margin-bottom: 6px;
-                position: relative;
-                z-index: 1;
-            }
-
-            .profile-user-name {
+                color: #E2E8F0;
                 font-family: "Playfair Display", Georgia, serif;
-                font-size: 23px;
-                font-weight: 700;
-                color: #FDF4EE;
-                margin: 2px 0 0;
-                line-height: 1.2;
-                position: relative;
-                z-index: 1;
-            }
-
-            .profile-user-email {
-                font-size: 13px;
-                color: rgba(251, 222, 199, 0.88);
-                word-break: break-word;
-                position: relative;
-                z-index: 1;
-            }
-
-            .profile-status-badge {
-                margin-top: 8px;
-                padding: 5px 14px;
-                border-radius: 999px;
-                background: rgba(255, 255, 255, 0.12);
-                border: 1px solid rgba(232, 192, 136, 0.65);
-                font-size: 10px;
+                font-size: 28px;
                 font-weight: 800;
-                letter-spacing: 1px;
-                color: #FBDEC7;
-                text-transform: uppercase;
-                position: relative;
-                z-index: 1;
+                border: 4px solid rgba(30, 41, 59, 0.92);
+                box-shadow: 0 0 24px rgba(100, 160, 255, 0.25), 0 8px 24px rgba(10, 17, 32, 0.55), 0 0 0 2px rgba(232, 192, 136, 0.35);
+                overflow: hidden;
+                margin-bottom: 0;
             }
 
-            .mobile-profile-container {
-                background: linear-gradient(165deg, #FFFFFF 0%, #FCF9F5 55%, #F8F0E8 100%);
-                border-radius: 26px;
-                border: 1.5px solid #E2B887;
-                box-shadow: 0 14px 32px -12px rgba(58, 1, 13, 0.1), inset 0 1px 0 #FFFFFF;
-                padding: 22px;
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                color: #3A010D;
-            }
-
-            .profile-meta-grid {
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 10px;
-            }
-
-            .profile-pill-card {
+            #adminProfileSection .profile-avatar-circle img {
                 width: 100%;
-                background: #FAF2EA;
-                border: 1px solid rgba(218, 175, 122, 0.55);
-                border-radius: 16px;
-                padding: 12px 14px;
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                justify-content: center;
-                gap: 4px;
-                font-size: 11.5px;
-                font-weight: 600;
-                color: #7D5358;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 50%;
+                display: block;
             }
 
-            .profile-pill-card strong {
-                color: #3A010D;
-                font-size: 14px;
-                font-weight: 800;
+            #adminProfileSection .profile-verified-badge {
+                position: absolute;
+                bottom: 2px;
+                right: 2px;
+                width: 23px;
+                height: 23px;
+                background: linear-gradient(135deg, #3B82F6, #2563EB);
+                border: 2.5px solid #0F172A;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 0 10px rgba(59, 130, 246, 0.55);
+            }
+
+            #adminProfileSection .profile-verified-badge svg {
+                width: 11px;
+                height: 11px;
+                stroke: #FFFFFF;
+                stroke-width: 3.5;
+                fill: none;
+            }
+
+            #adminProfileSection .profile-user-name {
+                font-family: "Playfair Display", Georgia, serif;
+                font-size: 24px;
+                font-weight: 700;
+                color: #F8FAFC;
+                margin: 10px 0 0;
+                text-align: center;
+                line-height: 1.2;
+            }
+
+            #adminProfileSection .profile-user-email {
+                font-size: 13px;
+                color: #94A3B8;
+                margin-top: 3px;
+                text-align: center;
+                font-weight: 500;
                 word-break: break-word;
             }
 
-            .profile-section-heading {
+            #adminProfileSection .profile-status-badge {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                font-size: 10.5px;
+                font-weight: 800;
+                letter-spacing: 1.4px;
+                color: #60A5FA;
+                margin-top: 6px;
+                text-align: center;
+                text-transform: uppercase;
+                background: transparent;
+                border: none;
+                padding: 0;
+            }
+
+            #adminProfileSection .profile-quick-actions {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 16px;
+                margin: 18px 0 24px;
+                padding: 0 16px;
+            }
+
+            #adminProfileSection .quick-action-btn {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: rgba(30, 41, 59, 0.88);
+                border: 1px solid rgba(100, 116, 139, 0.48);
+                box-shadow: 0 4px 12px rgba(10, 17, 32, 0.35), inset 0 1px 0 rgba(248, 250, 252, 0.08);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #CBD5E1;
+                cursor: pointer;
+                transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+            }
+
+            #adminProfileSection .quick-action-btn:hover {
+                transform: translateY(-2px);
+                background: rgba(30, 58, 95, 0.92);
+                border-color: #60A5FA;
+                box-shadow: 0 0 14px rgba(96, 165, 250, 0.3), 0 6px 14px rgba(10, 17, 32, 0.4);
+                color: #FFFFFF;
+            }
+
+            #adminProfileSection .quick-action-btn svg {
+                width: 19px;
+                height: 19px;
+            }
+
+            #adminProfileSection .admin-profile-columns {
+                width: 100%;
+                padding: 0 28px;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 22px;
+                align-items: start;
+                box-sizing: border-box;
+            }
+
+            #adminProfileSection .profile-col-stack {
+                display: flex;
+                flex-direction: column;
+                gap: 11px;
+                width: 100%;
+            }
+
+            #adminProfileSection .profile-section-heading {
                 font-size: 11px;
                 font-weight: 800;
-                letter-spacing: 0.9px;
+                letter-spacing: 1px;
                 text-transform: uppercase;
-                color: #8A5A60;
-                padding: 6px 4px 0;
+                color: #8E9AAF;
+                padding: 2px 6px 2px;
             }
 
-            .profile-action-list {
+            #adminProfileSection .profile-pill-card {
+                width: 100%;
+                background: rgba(24, 35, 56, 0.92);
+                border: 1.2px solid rgba(232, 192, 136, 0.52);
+                border-radius: 999px;
+                padding: 13px 18px;
                 display: flex;
-                flex-direction: column;
-                gap: 9px;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                font-size: 13.5px;
+                color: #E2E8F0;
+                box-shadow: 0 0 18px rgba(232, 192, 136, 0.16), 0 6px 14px rgba(8, 13, 25, 0.35);
+                box-sizing: border-box;
             }
 
-            .profile-action-card {
+            #adminProfileSection .pill-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 11px;
+                font-weight: 700;
+                color: #F1F5F9;
+                min-width: 0;
+            }
+
+            #adminProfileSection .pill-icon {
+                width: 18px;
+                height: 18px;
+                color: #60A5FA;
+                flex-shrink: 0;
+            }
+
+            #adminProfileSection .profile-pill-card strong {
+                color: #CBD5E1;
+                font-size: 13px;
+                font-weight: 600;
+                text-align: right;
+                word-break: break-word;
+            }
+
+            #adminProfileSection .pill-status-live {
+                color: #34D399 !important;
+                font-weight: 700 !important;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            #adminProfileSection .status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #34D399;
+                box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+                display: inline-block;
+            }
+
+            #adminProfileSection .profile-action-card {
                 width: 100%;
                 appearance: none;
                 -webkit-appearance: none;
-                background: #FFFFFF;
-                border: 1.25px solid rgba(218, 175, 122, 0.72);
-                border-radius: 16px;
-                padding: 12px 14px;
-                color: #3A010D;
+                background: rgba(24, 35, 56, 0.92);
+                border: 1.2px solid rgba(232, 192, 136, 0.52);
+                border-radius: 999px;
+                padding: 13px 18px;
+                color: #F1F5F9;
                 font-size: 13.5px;
                 font-weight: 700;
                 cursor: pointer;
                 display: flex;
                 align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                text-align: left;
+                justify-content: center;
+                gap: 10px;
+                box-shadow: 0 0 18px rgba(232, 192, 136, 0.16), 0 6px 14px rgba(8, 13, 25, 0.35);
                 transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+                box-sizing: border-box;
             }
 
-            .profile-action-card:hover {
-                background: #FDF7F0;
-                border-color: #C89238;
-                box-shadow: 0 8px 18px -10px rgba(91, 16, 36, 0.18);
+            #adminProfileSection .profile-action-card svg {
+                color: #60A5FA;
+                flex-shrink: 0;
+            }
+
+            #adminProfileSection .profile-action-card:hover {
+                background: rgba(33, 47, 74, 0.98);
+                border-color: #E8C088;
+                box-shadow: 0 0 22px rgba(232, 192, 136, 0.28), 0 8px 18px rgba(8, 13, 25, 0.45);
                 transform: translateY(-1px);
             }
 
-            .profile-action-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                min-width: 0;
-            }
-
-            .profile-action-icon {
-                width: 38px;
-                height: 38px;
-                border-radius: 12px;
-                background: linear-gradient(145deg, #FAF0E6 0%, #F3DFC8 100%);
-                border: 1px solid rgba(218, 175, 122, 0.65);
-                color: #781931;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-            }
-
-            .profile-action-text {
-                display: flex;
-                flex-direction: column;
-                gap: 2px;
-                min-width: 0;
-            }
-
-            .profile-action-title {
-                font-size: 13.5px;
-                font-weight: 700;
-                color: #3A010D;
-                line-height: 1.2;
-            }
-
-            .profile-action-sub {
-                font-size: 11.5px;
-                font-weight: 500;
-                color: #7D5358;
-                line-height: 1.25;
-            }
-
-            .profile-action-chevron {
-                color: #8A5A60;
-                opacity: 0.78;
-                flex-shrink: 0;
-            }
-
-            .profile-action-card.logout-card {
+            #adminProfileSection .profile-action-card.logout-card {
                 background: linear-gradient(135deg, #7C1B34 0%, #5B1024 100%);
-                border-color: rgba(232, 192, 136, 0.7);
+                border-color: rgba(232, 192, 136, 0.72);
                 color: #FDF4EE;
-                justify-content: center;
-                padding: 14px 16px;
-                margin-top: 4px;
-                box-shadow: 0 8px 20px -6px rgba(88, 14, 34, 0.34);
+                margin-top: 2px;
             }
 
-            .profile-action-card.logout-card:hover {
-                background: linear-gradient(135deg, #8B203C 0%, #68132A 100%);
+            #adminProfileSection .profile-action-card.logout-card svg {
+                color: #FBDEC7;
+            }
+
+            #adminProfileSection .profile-action-card.logout-card:hover {
+                background: linear-gradient(135deg, #8E203D 0%, #6B132B 100%);
                 border-color: #E8C088;
             }
 
-            .profile-action-card.logout-card .profile-action-desc {
-                color: #FCA5A5;
-            }
-
             @media (max-width: 900px) {
-                .admin-profile-layout {
+                #adminProfileSection .admin-profile-shell {
+                    border-radius: 28px;
+                    padding-bottom: 20px;
+                }
+
+                #adminProfileSection .profile-banner-img,
+                #adminProfileSection .profile-banner-header picture {
+                    height: auto;
+                    max-height: 155px;
+                }
+
+                #adminProfileSection .profile-avatar-wrapper {
+                    margin-top: -46px;
+                }
+
+                #adminProfileSection .profile-avatar-circle {
+                    width: 80px;
+                    height: 80px;
+                    font-size: 26px;
+                }
+
+                #adminProfileSection .profile-user-name {
+                    font-size: 22px;
+                }
+
+                #adminProfileSection .admin-profile-columns {
                     grid-template-columns: 1fr;
                     gap: 14px;
-                }
-
-                .mobile-profile-hero {
-                    padding: 22px 16px 18px;
-                    gap: 6px;
-                }
-
-                .profile-avatar-circle {
-                    width: 74px;
-                    height: 74px;
-                    font-size: 25px;
-                }
-
-                .profile-user-name {
-                    font-size: 21px;
-                }
-
-                .mobile-profile-container {
-                    padding: 16px;
-                    gap: 10px;
-                }
-
-                .profile-meta-grid {
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
-                    gap: 8px;
-                }
-
-                .profile-pill-card--role {
-                    grid-column: span 2;
+                    padding: 0 15px;
                 }
             }
 
@@ -7804,105 +7869,109 @@
                     </div>
                 </div>
 
-                <div class="admin-profile-layout">
-                    <div class="mobile-profile-hero">
-                        <div class="profile-avatar-circle" id="adminMobileAvatar">MA</div>
-                        <h2 class="profile-user-name" id="adminMobileName">Master Administrator</h2>
-                        <div class="profile-user-email" id="adminMobileEmail">admin@slogon.edu</div>
-                        <div class="profile-status-badge" id="adminProfileBadge">SLOGON ACADEMY &bull; MASTER ADMIN</div>
+                <div class="admin-profile-shell">
+                    <div class="profile-banner-header">
+                        <picture>
+                            <source type="image/svg+xml" srcset="/assets/images/profile-banner-exact.svg">
+                            <img src="/assets/images/profile-banner-exact.svg" srcset="/assets/images/profile-banner-exact.svg 1x, /assets/images/profile-banner-exact@4x.png 4x, /assets/images/profile-banner-exact.png 1x" alt="Slogon Education Header" class="profile-banner-img">
+                        </picture>
+                        <svg class="profile-banner-curve" viewBox="0 0 422 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0,28 L0,26 Q211,-8 422,26 L422,28 Z" fill="#121C2D"></path>
+                        </svg>
                     </div>
 
-                    <div class="mobile-profile-container">
-                        <div class="profile-meta-grid">
+                    <div class="profile-avatar-wrapper">
+                        <div class="profile-avatar-circle" id="adminMobileAvatar">MA</div>
+                        <div class="profile-verified-badge" title="Verified Administrator">
+                            <svg viewBox="0 0 24 24">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h2 class="profile-user-name" id="adminMobileName">Master Administrator</h2>
+                    <div class="profile-user-email" id="adminMobileEmail">admin@slogon.edu</div>
+                    <div class="profile-status-badge" id="adminProfileBadge">SLOGON ACADEMY &bull; MASTER ADMIN</div>
+
+                    <div class="profile-quick-actions">
+                        <button class="quick-action-btn" id="adminQuickHomeBtn" type="button" aria-label="Question Sets" title="Question Sets">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                        </button>
+                        <button class="quick-action-btn" id="adminQuickStudentsBtn" type="button" aria-label="Students" title="Students">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </button>
+                        <button class="quick-action-btn" id="adminQuickRanksBtn" type="button" aria-label="Student Ranks" title="Student Ranks">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H7"/><path d="M14 14.66V17c0 .55.45 1 1 1h2"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                        </button>
+                        <button class="quick-action-btn" id="adminQuickHelpBtn" type="button" aria-label="Help" title="Help">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="admin-profile-columns">
+                        <div class="profile-col-stack">
                             <div class="profile-pill-card">
-                                <span>Admin ID</span>
+                                <span class="pill-left">
+                                    <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M15 10h2M15 14h2"/></svg>
+                                    <span>Admin ID</span>
+                                </span>
                                 <strong id="adminMobileId">admin</strong>
                             </div>
                             <div class="profile-pill-card">
-                                <span>Cloud Sync</span>
-                                <strong style="color:#15803D;">Live</strong>
+                                <span class="pill-left">
+                                    <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+                                    <span>Institution</span>
+                                </span>
+                                <strong>SLOGON ACADEMY</strong>
                             </div>
-                            <div class="profile-pill-card profile-pill-card--role">
-                                <span>Access Role</span>
-                                <strong style="color:#7C1B34;" id="adminMobileRole">Admin</strong>
+                            <div class="profile-pill-card">
+                                <span class="pill-left">
+                                    <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                    <span>Access Role</span>
+                                </span>
+                                <strong id="adminMobileRole">Master Admin</strong>
+                            </div>
+                            <div class="profile-pill-card">
+                                <span class="pill-left">
+                                    <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span>Cloud Sync</span>
+                                </span>
+                                <strong class="pill-status-live"><span class="status-dot"></span>Live</strong>
                             </div>
                         </div>
 
-                        <div class="profile-section-heading">Account &amp; Security</div>
-                        <div class="profile-action-list">
+                        <div class="profile-col-stack">
+                            <div class="profile-section-heading">Account</div>
                             <button type="button" class="profile-action-card" id="adminEditAccountDetailsBtn">
-                                <span class="profile-action-left">
-                                    <span class="profile-action-icon">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                                    </span>
-                                    <span class="profile-action-text">
-                                        <span class="profile-action-title">Edit Account Details</span>
-                                        <span class="profile-action-sub">Update display name and contact email</span>
-                                    </span>
-                                </span>
-                                <svg class="profile-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                <span>Edit Account Details</span>
                             </button>
 
                             <button type="button" class="profile-action-card" id="adminProfilePasswordSecurityBtn">
-                                <span class="profile-action-left">
-                                    <span class="profile-action-icon">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                    </span>
-                                    <span class="profile-action-text">
-                                        <span class="profile-action-title">Password &amp; Security</span>
-                                        <span class="profile-action-sub">Change password and account credentials</span>
-                                    </span>
-                                </span>
-                                <svg class="profile-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>Password &amp; Security</span>
                             </button>
-                        </div>
 
-                        <div class="profile-section-heading">Console Tools</div>
-                        <div class="profile-action-list">
                             <button type="button" class="profile-action-card" id="adminMobileAdminsBtn" style="display: none;">
-                                <span class="profile-action-left">
-                                    <span class="profile-action-icon">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                    </span>
-                                    <span class="profile-action-text">
-                                        <span class="profile-action-title">Manage Admins</span>
-                                        <span class="profile-action-sub">Create and manage paper administrators</span>
-                                    </span>
-                                </span>
-                                <svg class="profile-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                <span>Manage Admins</span>
                             </button>
 
                             <button type="button" class="profile-action-card" id="adminMobileAnalyticsBtn" style="display: none;">
-                                <span class="profile-action-left">
-                                    <span class="profile-action-icon">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
-                                    </span>
-                                    <span class="profile-action-text">
-                                        <span class="profile-action-title">Analytics Dashboard</span>
-                                        <span class="profile-action-sub">Monitor student activity and exam metrics</span>
-                                    </span>
-                                </span>
-                                <svg class="profile-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                                <span>Analytics Dashboard</span>
                             </button>
 
                             <button type="button" class="profile-action-card" id="adminMobileHelpBtn">
-                                <span class="profile-action-left">
-                                    <span class="profile-action-icon">
-                                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                    </span>
-                                    <span class="profile-action-text">
-                                        <span class="profile-action-title">Help &amp; Knowledge Base</span>
-                                        <span class="profile-action-sub">Guides for sets, uploads, and grading</span>
-                                    </span>
-                                </span>
-                                <svg class="profile-action-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                <span>Help &amp; Knowledge Base</span>
+                            </button>
+
+                            <button type="button" class="profile-action-card logout-card" id="adminMobileLogoutBtn">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                <span>Log Out Session</span>
                             </button>
                         </div>
-
-                        <button type="button" class="profile-action-card logout-card" id="adminMobileLogoutBtn">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                            <span>Log Out Session</span>
-                        </button>
                     </div>
                 </div>
             </section>
@@ -8779,7 +8848,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261218-prof2"></script>
+    <script src="admin.js?v=20261218-prof3"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
 </body>
