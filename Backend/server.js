@@ -178,7 +178,7 @@ app.use((err, req, res, next) => {
 // Login attempt protection (only failed attempts count so shared campus Wi-Fi users aren't blocked)
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 100,
+    limit: 25,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
@@ -854,7 +854,8 @@ app.post("/api/register", loginLimiter, async (req, res) => {
         }
 
         const mailSetup = createMailTransporter();
-        if (mailSetup.configured || otpToken) {
+        const isProdEnv = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+        if (isProdEnv || mailSetup.configured || otpToken) {
             const cleanOtp = String(otp || "").trim();
             if (!cleanOtp || !otpToken || !verifyRegisterOtpToken({ tokenStr: otpToken, email: cleanEmail, otp: cleanOtp })) {
                 return res.status(400).json({
@@ -2027,7 +2028,7 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
                 success: false,
                 smtpNotConfigured: true,
                 maskedEmail: masked,
-                message: `Email delivery is not configured yet on the server (set GMAIL_USER / GMAIL_APP_PASSWORD or SMTP_* env vars).`
+                message: "Email delivery is temporarily unavailable. Please contact the administrator."
             });
         }
 
@@ -2043,7 +2044,7 @@ app.post("/api/account/forgot-password", loginLimiter, async (req, res) => {
         console.error("Forgot password error:", error);
         return res.status(500).json({
             success: false,
-            message: "Failed to send password reset email: " + error.message
+            message: "Failed to send password reset email. Please try again later."
         });
     }
 });
@@ -2935,8 +2936,7 @@ app.get("/api/push/vapid-public-key", async (req, res) => {
     return res.json({
         success: true,
         configured: Boolean(wp && webpushConfigured && publicKey),
-        publicKey,
-        ...(wp && webpushConfigured ? {} : { reason: webpushInitError || "unknown" })
+        publicKey
     });
 });
 
@@ -3414,7 +3414,7 @@ app.post("/api/admin/sets/upload", requireAdmin, upload.single("file"), async (r
         return res.status(result.status).json(result.body);
     } catch (error) {
         console.error("Upload question set error:", error);
-        return res.status(500).json({ success: false, message: "Failed to process and save question set: " + error.message });
+        return res.status(500).json({ success: false, message: "Failed to process and save question set." });
     }
 });
 
@@ -3441,7 +3441,7 @@ app.post("/api/admin/sets/upload-chunk", requireAdmin, async (req, res) => {
         return res.json({ success: true, chunkIndex: idx });
     } catch (error) {
         console.error("Upload chunk error:", error);
-        return res.status(500).json({ success: false, message: "Failed to store upload chunk: " + error.message });
+        return res.status(500).json({ success: false, message: "Failed to store upload chunk." });
     }
 });
 
@@ -3485,7 +3485,7 @@ app.post("/api/admin/sets/upload-complete", requireAdmin, async (req, res) => {
         return res.status(result.status).json(result.body);
     } catch (error) {
         console.error("Upload complete error:", error);
-        return res.status(500).json({ success: false, message: "Failed to assemble and save question set: " + error.message });
+        return res.status(500).json({ success: false, message: "Failed to assemble and save question set." });
     }
 });
 
