@@ -2425,6 +2425,57 @@ function formatStatementsVertical(text) {
     return formatted;
 }
 
+// Helper: normalize an answer token (A-D, 1-4, அ-ஈ, i-iv, (B), Option C, or matching option text) to A/B/C/D
+function normalizeAnswerLetter(rawVal, options) {
+    if (rawVal === undefined || rawVal === null) return null;
+    const cleaned = String(rawVal)
+        .replace(/\*{1,2}|_{1,2}/g, "")
+        .trim();
+    if (!cleaned) return null;
+
+    const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
+    const numMap = { "1": "A", "2": "B", "3": "C", "4": "D" };
+    const romanMap = { "I": "A", "II": "B", "III": "C", "IV": "D" };
+
+    // Match explicit option letter/number/Tamil/Roman with optional "Option" prefix and brackets, requiring boundary after
+    const tokenMatch = cleaned.match(/^(?:(?:Option|Choice|Opt|விருப்பம்)\s*)?(?:\(|\[)?(iv|iii|ii|i|[1-4A-Da-dஅஆஇஈ])(?:\)|\])?(?=$|[\s\.\)\],;:\-–—])/i);
+    if (tokenMatch) {
+        const tok = tokenMatch[1].toUpperCase();
+        if (["A", "B", "C", "D"].includes(tok)) return tok;
+        if (numMap[tok]) return numMap[tok];
+        if (tamilMap[tok]) return tamilMap[tok];
+        if (romanMap[tok]) return romanMap[tok];
+    }
+
+    // Fallback: match against option text if provided (e.g. Excel/Word cell has full answer text)
+    if (options && typeof options === "object") {
+        const norm = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+        const target = norm(cleaned);
+        if (target.length >= 1) {
+            for (const key of ["A", "B", "C", "D"]) {
+                const optVal = norm(options[key]);
+                if (optVal && optVal === target) return key;
+            }
+        }
+    }
+
+    return null;
+}
+
+// Helper: extract inline answer & explanation block safely from the end of a question chunk
+function extractInlineAnswerBlock(chunk) {
+    if (!chunk || typeof chunk !== "string") return null;
+    // Require either line-start + keyword + separator (: - – —) OR explicit "Correct Answer / சரியான விடை"
+    const re = /(?:^|\n)\s*(?:\*{1,2})?(?:(?:Correct\s*Answer|Right\s*Answer|Correct\s*Option|சரியான\s*விடை)(?:\*{1,2})?\s*[:\-–—\s]+|(?:Answer|Ans|Key|பதில்|விடை)(?:\*{1,2})?\s*[:\-–—]\s*)([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)(?:\*{1,2})?[:\s\n]+([\s\S]*))?$/i;
+    const m = chunk.match(re);
+    if (!m) return null;
+    return {
+        index: m.index,
+        ansText: (m[1] || "").trim(),
+        explanation: (m[2] || "").replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim()
+    };
+}
+
 // Helper: robust parser for MCQ questions from text (PDF, Word, or plain text)
 function parseMcqText(rawText) {
     if (!rawText || typeof rawText !== "string") return [];
@@ -2435,24 +2486,23 @@ function parseMcqText(rawText) {
     let fbMatch;
     while ((fbMatch = facultyBlockRegex.exec(rawText)) !== null) {
         const block = fbMatch[0];
-        const itemRegex = /(?:Q|வினா\s*எண்|வினா)?\s*(\d+)[:\.]\s*(?:Correct\s*Answer[:\s]+(?:\(([1-4A-Da-dஅஆஇஈ])\)|([1-4A-Da-dஅஆஇஈ]))|சரியான\s*விடை[:\s]+(?:\(([1-4A-Da-dஅஆஇஈ])\)|([1-4A-Da-dஅஆஇஈ]))|பதில்[:\s]+(?:\(([1-4A-Da-dஅஆஇஈ])\)|([1-4A-Da-dஅஆஇஈ])))?\s*(?:(?:Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*?))(?=(?:(?:Q|வினா\s*எண்|வினா)?\s*\d+[:\.]|SECTION|$))/gi;
+        const itemRegex = /(?:Q|வினா\s*எண்|வினா)?\s*(\d+)[:\.\)]\s*(?:(?:Correct\s*Answer|Answer|Ans|Key|சரியான\s*விடை|பதில்|விடை)[:\s\-–—]+)?([^\n]*?)(?:\n\s*(?:Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*?))?(?=(?:(?:^|\n)\s*(?:Q|வினா\s*எண்|வினா)?\s*\d+[:\.\)]|SECTION|$))/gi;
         let im;
         while ((im = itemRegex.exec(block)) !== null) {
             const qNum = parseInt(im[1], 10);
-            const ansRaw = (im[2] || im[3] || im[4] || im[5] || im[6] || im[7] || "A").toUpperCase();
-            const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
-            const ans = tamilMap[ansRaw] || (ansRaw === "1" ? "A" : ansRaw === "2" ? "B" : ansRaw === "3" ? "C" : ansRaw === "4" ? "D" : ansRaw);
-            const exp = (im[8] || "").trim();
-            facultyKeys.set(qNum, { answer: ans, explanation: exp });
+            const ans = normalizeAnswerLetter(im[2]);
+            const exp = (im[3] || "").trim();
+            if (ans) {
+                facultyKeys.set(qNum, { answer: ans, explanation: exp });
+            }
         }
 
-        const tableItemRegex = /Q(\d+)\s*\(([1-4A-Da-d])\)/gi;
+        const tableItemRegex = /Q?\s*(\d+)\s*[:\.\-\s]*\(([1-4A-Da-dஅஆஇஈ])\)/gi;
         let tim;
         while ((tim = tableItemRegex.exec(block)) !== null) {
             const qNum = parseInt(tim[1], 10);
-            const ansRaw = tim[2].toUpperCase();
-            const ans = ansRaw === "1" ? "A" : ansRaw === "2" ? "B" : ansRaw === "3" ? "C" : ansRaw === "4" ? "D" : ansRaw;
-            if (!facultyKeys.has(qNum)) {
+            const ans = normalizeAnswerLetter(tim[2]);
+            if (ans && !facultyKeys.has(qNum)) {
                 facultyKeys.set(qNum, { answer: ans, explanation: "Passage-grounded direct comprehension response." });
             }
         }
@@ -2501,22 +2551,14 @@ function parseMcqText(rawText) {
 
     // Standalone single question fallback (e.g. user pasted 1 question without explicit Q number header)
     if (validMatches.length === 0) {
-        const smartRes = splitOptionsSmart(cleanDoc);
+        const inlineAns = extractInlineAnswerBlock(cleanDoc);
+        const bodyForOpts = inlineAns ? cleanDoc.slice(0, inlineAns.index).trim() : cleanDoc;
+        const smartRes = splitOptionsSmart(bodyForOpts) || splitOptionsSmart(cleanDoc);
         if (smartRes) {
-            let answer = "A";
-            let explanation = "";
-            let questionPrompt = cleanDoc;
-
-            const ansExpMatch = cleanDoc.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?\s*(?:(?:(?:Short\s*)?Explanation|விளக்கம்|குறுகிய\s*விளக்கம்)[:\s]+([\s\S]*))?$/i);
-            if (ansExpMatch) {
-                const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
-                const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
-                answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
-                if (ansExpMatch[4]) explanation = ansExpMatch[4].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
-            }
-
-            questionPrompt = smartRes.body;
-            questionPrompt = formatStatementsVertical(questionPrompt);
+            const parsedAns = inlineAns ? normalizeAnswerLetter(inlineAns.ansText, smartRes.options) : null;
+            const answer = parsedAns || "A";
+            const explanation = inlineAns ? inlineAns.explanation : "";
+            let questionPrompt = formatStatementsVertical(smartRes.body);
 
             return [{
                 id: 1,
@@ -2586,34 +2628,17 @@ function parseMcqText(rawText) {
         // Merge faculty key if present
         if (facultyKeys.has(qNum)) {
             const fk = facultyKeys.get(qNum);
-            answer = fk.answer || answer;
-            explanation = fk.explanation || explanation;
+            if (fk.answer) answer = fk.answer;
+            if (fk.explanation) explanation = fk.explanation;
         }
 
-        // Inline answer and explanation
-        const ansExpMatch = rawChunk.match(/(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)[:\s]+(?:\(?([1-4A-Da-dஅஆஇஈ])\)?\.?|\[([1-4A-Da-dஅஆஇஈ])\])(?:[ \t]*([^\n]+))?(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
-        if (ansExpMatch) {
-            const rawLetter = (ansExpMatch[1] || ansExpMatch[2] || "A").toUpperCase();
-            const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
-            answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
-            if (!explanation && ansExpMatch[4]) {
-                explanation = ansExpMatch[4].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
+        // Inline answer and explanation (extracted safely so prose words like "Answer any" never false-match)
+        const inlineAns = extractInlineAnswerBlock(rawChunk);
+        if (inlineAns) {
+            if (!explanation && inlineAns.explanation) {
+                explanation = inlineAns.explanation;
             }
-            rawChunk = rawChunk.slice(0, ansExpMatch.index).trim();
-        } else {
-            const valAnsMatch = rawChunk.match(/\n\s*(?:Correct\s*Answer|சரியான\s*விடை|Answer|Ans|பதில்|விடை)\s*[:\-]\s*([^\n]+)(?:\s*(?:Solution\s*(?:\/\s*Explanation)?|(?:Short\s*)?Explanation|சுருக்கமான\s*விளக்கம்|விரிவான\s*விளக்கம்|குறுகிய\s*விளக்கம்|தடயவியல்\s*பகுப்பாய்வு|விளக்கம்)[:\s\n]+([\s\S]*))?$/i);
-            if (valAnsMatch) {
-                const leadLetter = valAnsMatch[1].trim().match(/^\(?([1-4A-Da-dஅஆஇஈ])\)?[\.\s\-:]/) || valAnsMatch[1].trim().match(/\bOption\s*\(?([A-Da-d])\)?/i);
-                if (leadLetter) {
-                    const rawLetter = leadLetter[1].toUpperCase();
-                    const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
-                    answer = tamilMap[rawLetter] || (rawLetter === "1" ? "A" : rawLetter === "2" ? "B" : rawLetter === "3" ? "C" : rawLetter === "4" ? "D" : rawLetter);
-                }
-                if (!explanation && valAnsMatch[2]) {
-                    explanation = valAnsMatch[2].replace(/\s*(?:Directions\s*:|Passage\s*:|SECTION\s+[A-Z]|Read\s+the\s+(?:following\s+)?passage)[\s\S]*$/i, "").trim();
-                }
-                rawChunk = rawChunk.slice(0, valAnsMatch.index).trim();
-            }
+            rawChunk = rawChunk.slice(0, inlineAns.index).trim();
         }
 
         // Remove options label e.g. விருப்பங்கள் / தெரிவுகள் / Options:
@@ -2628,6 +2653,11 @@ function parseMcqText(rawText) {
             options = smartRes.options;
             optionLabels = smartRes.optionLabels || optionLabels;
             questionPrompt = smartRes.body;
+        }
+
+        if (inlineAns) {
+            const resolved = normalizeAnswerLetter(inlineAns.ansText, options);
+            if (resolved) answer = resolved;
         }
 
         // Attach header line if it contains title info (like "பொருத்துக (சங்க இலக்கியச் சொற்களும் பொருள்களும்)")
@@ -2717,38 +2747,58 @@ async function parseUploadedQuestions(file) {
     } else if (ext === ".json") {
         const parsed = JSON.parse(file.buffer.toString("utf8"));
         if (Array.isArray(parsed)) {
-            questions = parsed.map((q, idx) => ({
-                id: q.id || idx + 1,
-                number: q.number || q.id || idx + 1,
-                section: q.section || "Paper 1",
-                question: q.question || q.text || "",
-                text: q.question || q.text || "",
-                options: {
+            questions = parsed.map((q, idx) => {
+                const opts = {
                     A: String(q.options?.A || q.option_a || q.A || ""),
                     B: String(q.options?.B || q.option_b || q.B || ""),
                     C: String(q.options?.C || q.option_c || q.C || ""),
                     D: String(q.options?.D || q.option_d || q.D || "")
-                },
-                correctAnswer: String(q.correctAnswer || q.answer || "A").trim().toUpperCase(),
-                answer: String(q.correctAnswer || q.answer || "A").trim().toUpperCase(),
-                explanation: q.explanation || ""
-            }));
+                };
+                const ans = normalizeAnswerLetter(q.correctAnswer ?? q.answer ?? q.correct, opts) || "A";
+                return {
+                    id: q.id || idx + 1,
+                    number: q.number || q.id || idx + 1,
+                    section: q.section || "Paper 1",
+                    question: q.question || q.text || "",
+                    text: q.question || q.text || "",
+                    options: opts,
+                    correctAnswer: ans,
+                    answer: ans,
+                    explanation: q.explanation || ""
+                };
+            });
         }
     } else if (ext === ".xlsx" || ext === ".xls" || ext === ".csv" || ext === ".tsv") {
         const workbook = xlsx.read(file.buffer, { type: "buffer" });
         const sheetName = workbook.SheetNames[0];
         const rows = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "" });
+        const pickCol = (row, names) => {
+            const entries = Object.entries(row);
+            for (const name of names) {
+                if (row[name] !== undefined && row[name] !== "") return row[name];
+                const target = name.toLowerCase();
+                const found = entries.find(([k, v]) => k.trim().toLowerCase() === target && v !== undefined && v !== "");
+                if (found) return found[1];
+            }
+            return "";
+        };
 
         questions = rows.map((row, idx) => {
-            const qText = row.Question || row.question || row.Text || row.text || row.Q || row["Question Text"] || row["வினா"] || `Question ${idx + 1}`;
-            const optA = row["Option A"] || row.OptionA || row.option_a || row.A || row.a || "";
-            const optB = row["Option B"] || row.OptionB || row.option_b || row.B || row.b || "";
-            const optC = row["Option C"] || row.OptionC || row.option_c || row.C || row.c || "";
-            const optD = row["Option D"] || row.OptionD || row.option_d || row.D || row.d || "";
-            const ansRaw = String(row["Correct Answer"] || row.Answer || row.answer || row.Correct || row.correct || row["விடை"] || "A").trim().toUpperCase();
-            const ans = ["A", "B", "C", "D"].includes(ansRaw[0]) ? ansRaw[0] : "A";
-            const exp = row.Explanation || row.explanation || row.Solution || row.solution || row["விளக்கம்"] || "";
-            const sec = row.Section || row.section || "Paper 1";
+            const qText = pickCol(row, ["Question", "Text", "Q", "Question Text", "வினா"]) || `Question ${idx + 1}`;
+            const optA = pickCol(row, ["Option A", "OptionA", "option_a", "A"]);
+            const optB = pickCol(row, ["Option B", "OptionB", "option_b", "B"]);
+            const optC = pickCol(row, ["Option C", "OptionC", "option_c", "C"]);
+            const optD = pickCol(row, ["Option D", "OptionD", "option_d", "D"]);
+            const opts = {
+                A: String(optA).trim(),
+                B: String(optB).trim(),
+                C: String(optC).trim(),
+                D: String(optD).trim()
+            };
+            const ansRaw = pickCol(row, ["Correct Answer", "Answer", "Correct", "Correct Option", "Right Answer", "Ans", "Key", "சரியான விடை", "விடை", "பதில்"]);
+            const ans = normalizeAnswerLetter(ansRaw, opts) || "A";
+            const exp = pickCol(row, ["Explanation", "Solution", "விளக்கம்"]);
+            const sec = pickCol(row, ["Section"]) || "Paper 1";
 
             return {
                 id: idx + 1,
@@ -2756,12 +2806,7 @@ async function parseUploadedQuestions(file) {
                 section: sec,
                 question: String(qText).trim(),
                 text: String(qText).trim(),
-                options: {
-                    A: String(optA).trim(),
-                    B: String(optB).trim(),
-                    C: String(optC).trim(),
-                    D: String(optD).trim()
-                },
+                options: opts,
                 correctAnswer: ans,
                 answer: ans,
                 explanation: String(exp).trim()
