@@ -5103,7 +5103,7 @@ app.use((err, req, res, next) => {
         }
         return res.status(400).json({
             success: false,
-            message: `Upload error: ${err.message}`
+            message: "Invalid file upload. Please check the file size and format."
         });
     }
     if (err && err.type === "entity.too.large") {

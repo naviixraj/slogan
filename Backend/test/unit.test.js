@@ -171,6 +171,6 @@ test("getAnalyticsData returns structured KPIs, 7D trend comparison, paper split
     assert.ok(typeof data.kpis.totalRegistered.value === "number");
     assert.ok(typeof data.kpis.todayRegistrations.delta === "number");
     assert.ok(Array.isArray(data.advanced.hourly));
-    assert.equal(data.advanced.hourly.length, 16);
+    assert.equal(data.advanced.hourly.length, 24);
     assert.equal(data.advanced.dayWise.length, 7);
 });
