@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.18-6",
+  "version": "2026.12.19-1",
   "title": "New Update Available",
-  "message": "Matched Admin Profile desktop and mobile view to the centered 440px student profile card."
+  "message": "Modernized Answer Review UI with maroon/ivory/gold theme, added mobile responsiveness, and synced stylesheets and async fonts."
 }
