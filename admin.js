@@ -1996,6 +1996,9 @@ function applySubAdminPermissions(meData) {
     if (mobileAdminsBtn) mobileAdminsBtn.style.display = isMaster ? "" : "none";
     if (desktopAnalyticsNav) desktopAnalyticsNav.style.display = isMaster ? "" : "none";
     if (mobileAnalyticsBtn) mobileAnalyticsBtn.style.display = isMaster ? "" : "none";
+    document.querySelectorAll(".admin-menu-admins-btn").forEach(b => { b.style.display = isMaster ? "flex" : "none"; });
+    document.querySelectorAll(".admin-menu-analytics-btn").forEach(b => { b.style.display = isMaster ? "flex" : "none"; });
+    document.querySelectorAll(".admin-menu-master-divider").forEach(d => { d.style.display = isMaster ? "" : "none"; });
 
     const mobileRoleEl = document.getElementById("adminMobileRole");
     if (mobileRoleEl) {
@@ -3287,6 +3290,14 @@ function initAdminMobileTabs() {
 
     document.querySelectorAll(".admin-menu-students-btn").forEach(btn => {
         btn.addEventListener("click", openAdminStudentsSection);
+    });
+
+    document.querySelectorAll(".admin-menu-analytics-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+            document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+            if (typeof showAnalyticsSection === "function") showAnalyticsSection();
+        });
     });
 
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
@@ -5381,6 +5392,8 @@ function initAdminSubAdmins() {
     }
 
     function showSubAdminsSection() {
+        document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+        document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
         setActiveNav(desktopAdminsNav);
         hideAllAdminSections();
         if (sectionEl) sectionEl.style.display = "block";
@@ -5394,6 +5407,9 @@ function initAdminSubAdmins() {
 
     if (desktopAdminsNav) desktopAdminsNav.addEventListener("click", showSubAdminsSection);
     if (mobileAdminsBtn) mobileAdminsBtn.addEventListener("click", showSubAdminsSection);
+    document.querySelectorAll(".admin-menu-admins-btn").forEach(btn => {
+        btn.addEventListener("click", showSubAdminsSection);
+    });
     if (backBtn) backBtn.addEventListener("click", () => {
         if (questionsNav) questionsNav.click();
     });
