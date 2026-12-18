@@ -2006,6 +2006,12 @@ function applySubAdminPermissions(meData) {
             ? `Sub-Admin (${assignedPaper === "paper2" ? "Paper 2" : "Paper 1"})`
             : "Master Admin";
     }
+    const profileBadgeEl = document.getElementById("adminProfileBadge");
+    if (profileBadgeEl) {
+        profileBadgeEl.textContent = isSub
+            ? `SLOGON ACADEMY \u2022 SUB-ADMIN (${assignedPaper === "paper2" ? "PAPER 2" : "PAPER 1"})`
+            : "SLOGON ACADEMY \u2022 MASTER ADMIN";
+    }
 
     if (isSub) {
         lockSelectToPaper(document.getElementById("notePaperSelect"), assignedPaper, true);
