@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.18-5",
+  "version": "2026.12.18-6",
   "title": "New Update Available",
-  "message": "Adapted Admin and Sub-Admin Profile page to a full-width horizontal layout on desktop."
+  "message": "Matched Admin Profile desktop and mobile view to the centered 440px student profile card."
 }

@@ -4439,19 +4439,20 @@
                 margin-top: 8px;
             }
 
-            /* Dark Midnight-Navy & Warm-Gold Admin Profile (Mobile Banner + Desktop Executive Layout) */
+            /* Dark Midnight-Navy & Warm-Gold Admin Profile (Matching Student Profile Card) */
             #adminProfileSection .admin-profile-shell {
                 width: 100%;
+                max-width: 440px;
                 margin: 0 auto;
                 background: linear-gradient(180deg, #131D2E 0%, #0F172A 100%);
-                border-radius: 26px;
+                border-radius: 30px;
                 border: 1.5px solid rgba(232, 192, 136, 0.55);
-                box-shadow: 0 24px 56px -14px rgba(10, 17, 32, 0.52), 0 0 24px rgba(232, 192, 136, 0.14);
+                box-shadow: 0 24px 56px -14px rgba(10, 17, 32, 0.52), 0 0 24px rgba(232, 192, 136, 0.16);
                 overflow: hidden;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                padding-bottom: 28px;
+                padding-bottom: 24px;
                 color: #F1F5F9;
             }
 
@@ -4469,10 +4470,8 @@
             #adminProfileSection .profile-banner-header picture {
                 width: 100%;
                 height: auto;
-                max-height: 155px;
                 display: block;
-                object-fit: cover;
-                object-position: center 40%;
+                object-fit: contain;
             }
 
             #adminProfileSection .profile-banner-curve {
@@ -4481,7 +4480,7 @@
                 right: 0;
                 bottom: -1px;
                 width: 100%;
-                height: clamp(24px, 4.5vw, 34px);
+                height: 28px;
                 display: block;
                 pointer-events: none;
                 z-index: 1;
@@ -4509,7 +4508,7 @@
 
             #adminProfileSection .profile-avatar-wrapper {
                 position: relative;
-                margin-top: -46px;
+                margin-top: -48px;
                 display: inline-block;
                 z-index: 2;
                 flex-shrink: 0;
@@ -4545,8 +4544,8 @@
                 position: absolute;
                 bottom: 2px;
                 right: 2px;
-                width: 23px;
-                height: 23px;
+                width: 22px;
+                height: 22px;
                 background: linear-gradient(135deg, #3B82F6, #2563EB);
                 border: 2.5px solid #0F172A;
                 border-radius: 50%;
@@ -4566,7 +4565,7 @@
 
             #adminProfileSection .profile-user-name {
                 font-family: "Playfair Display", Georgia, serif;
-                font-size: 23px;
+                font-size: 22px;
                 font-weight: 700;
                 color: #F8FAFC;
                 margin: 10px 0 0;
@@ -4601,8 +4600,8 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 14px;
-                margin: 18px 0 22px;
+                gap: 16px;
+                margin: 18px 0 20px;
                 padding: 0 16px;
             }
 
@@ -4636,10 +4635,10 @@
 
             #adminProfileSection .admin-profile-columns {
                 width: 100%;
-                padding: 0 28px;
+                padding: 0 16px;
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 24px;
+                grid-template-columns: 1fr;
+                gap: 14px;
                 align-items: start;
                 box-sizing: border-box;
             }
@@ -4647,7 +4646,7 @@
             #adminProfileSection .profile-col-stack {
                 display: flex;
                 flex-direction: column;
-                gap: 11px;
+                gap: 10px;
                 width: 100%;
             }
 
@@ -4657,7 +4656,7 @@
                 letter-spacing: 1px;
                 text-transform: uppercase;
                 color: #8E9AAF;
-                padding: 2px 6px 2px;
+                padding: 4px 6px 0;
             }
 
             #adminProfileSection .profile-pill-card {
@@ -4765,92 +4764,6 @@
             #adminProfileSection .profile-action-card.logout-card:hover {
                 background: linear-gradient(135deg, #8E203D 0%, #6B132B 100%);
                 border-color: #E8C088;
-            }
-
-            @media (min-width: 901px) {
-                #adminProfileSection .profile-banner-header {
-                    display: none;
-                }
-
-                #adminProfileSection .profile-identity-band {
-                    flex-direction: row;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 24px;
-                    padding: 28px 32px;
-                    background:
-                        radial-gradient(circle at 88% 18%, rgba(96, 165, 250, 0.14) 0%, transparent 45%),
-                        radial-gradient(circle at 12% 85%, rgba(232, 192, 136, 0.12) 0%, transparent 42%),
-                        linear-gradient(135deg, #17243A 0%, #0F172A 100%);
-                    border-bottom: 1px solid rgba(232, 192, 136, 0.24);
-                    margin-bottom: 24px;
-                }
-
-                #adminProfileSection .profile-identity-left {
-                    flex-direction: row;
-                    align-items: center;
-                    gap: 20px;
-                    text-align: left;
-                }
-
-                #adminProfileSection .profile-identity-meta {
-                    align-items: flex-start;
-                }
-
-                #adminProfileSection .profile-avatar-wrapper {
-                    margin-top: 0;
-                }
-
-                #adminProfileSection .profile-avatar-circle {
-                    width: 88px;
-                    height: 88px;
-                    font-size: 28px;
-                }
-
-                #adminProfileSection .profile-user-name,
-                #adminProfileSection .profile-user-email,
-                #adminProfileSection .profile-status-badge {
-                    text-align: left;
-                }
-
-                #adminProfileSection .profile-user-name {
-                    margin-top: 0;
-                    font-size: 26px;
-                }
-
-                #adminProfileSection .profile-quick-actions {
-                    margin: 0;
-                    padding: 0;
-                    gap: 12px;
-                }
-
-                #adminProfileSection .admin-profile-columns {
-                    padding: 0 32px;
-                    gap: 28px;
-                }
-            }
-
-            @media (max-width: 900px) {
-                #adminProfileSection .admin-profile-shell {
-                    border-radius: 28px;
-                    padding-bottom: 20px;
-                }
-
-                #adminProfileSection .profile-avatar-circle {
-                    width: 80px;
-                    height: 80px;
-                    font-size: 26px;
-                }
-
-                #adminProfileSection .profile-user-name {
-                    font-size: 22px;
-                }
-
-                #adminProfileSection .admin-profile-columns {
-                    grid-template-columns: 1fr;
-                    gap: 14px;
-                    padding: 0 15px;
-                }
             }
 
             /* Floating Gold-Rimmed Pill Tab Bar (Mobile Only) */
