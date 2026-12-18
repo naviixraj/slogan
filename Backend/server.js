@@ -239,10 +239,17 @@ app.use(
     })
 );
 
-// CSRF defense-in-depth: verify Origin/Referer matches host on state-changing API calls
+// CSRF defense-in-depth: verify Origin/Referer (or Sec-Fetch-Site) on state-changing API calls
 app.use((req, res, next) => {
     if (!req.path.startsWith("/api/") || !["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
         return next();
+    }
+    const fetchSite = String(req.get("sec-fetch-site") || "").trim().toLowerCase();
+    if (fetchSite === "cross-site") {
+        return res.status(403).json({
+            success: false,
+            message: "Cross-origin state-changing requests are not permitted."
+        });
     }
     const sourceHeader = req.get("origin") || req.get("referer");
     if (!sourceHeader) {
@@ -2446,7 +2453,7 @@ function formatStatementsVertical(text) {
     return formatted;
 }
 
-// Helper: normalize an answer token (A-D, 1-4, அ-ஈ, i-iv, (B), Option C, or matching option text) to A/B/C/D
+// Helper: normalize an answer token (A-D, 1-4, அ-ஈ, i-iv, (B), Option C, [Option D], or matching option text) to A/B/C/D
 function normalizeAnswerLetter(rawVal, options) {
     if (rawVal === undefined || rawVal === null) return null;
     const cleaned = String(rawVal)
@@ -2457,21 +2464,34 @@ function normalizeAnswerLetter(rawVal, options) {
     const tamilMap = { "அ": "A", "ஆ": "B", "இ": "C", "ஈ": "D" };
     const numMap = { "1": "A", "2": "B", "3": "C", "4": "D" };
     const romanMap = { "I": "A", "II": "B", "III": "C", "IV": "D" };
-
-    // Match explicit option letter/number/Tamil/Roman with optional "Option" prefix and brackets, requiring boundary after
-    const tokenMatch = cleaned.match(/^(?:(?:Option|Choice|Opt|விருப்பம்)\s*)?(?:\(|\[)?(iv|iii|ii|i|[1-4A-Da-dஅஆஇஈ])(?:\)|\])?(?=$|[\s\.\)\],;:\-–—])/i);
-    if (tokenMatch) {
-        const tok = tokenMatch[1].toUpperCase();
+    const mapTok = (rawTok) => {
+        const tok = String(rawTok || "").toUpperCase();
         if (["A", "B", "C", "D"].includes(tok)) return tok;
         if (numMap[tok]) return numMap[tok];
         if (tamilMap[tok]) return tamilMap[tok];
         if (romanMap[tok]) return romanMap[tok];
+        return null;
+    };
+
+    // 1. Match explicit option token at start (e.g. "C", "(3)", "[B]", "Option C", "D - text")
+    const tokenMatch = cleaned.match(/^(?:(?:Option|Choice|Opt|விருப்பம்)\s*)?(?:\(|\[)?(iv|iii|ii|i|[1-4A-Da-dஅஆஇஈ])(?:\)|\])?(?=$|[\s\.\)\],;:\-–—])/i);
+    if (tokenMatch) {
+        const mapped = mapTok(tokenMatch[1]);
+        if (mapped) return mapped;
     }
 
-    // Fallback: match against option text if provided (e.g. Excel/Word cell has full answer text)
+    // 2. Match explicit "[Option D]" / "(Option B)" / "Option C" anywhere in the answer line
+    const embeddedOptMatch = cleaned.match(/(?:\(|\[)\s*(?:Option|Choice|Opt|விருப்பம்)\s*([1-4A-Da-dஅஆஇஈ])\s*(?:\)|\])/i)
+        || cleaned.match(/\b(?:Option|Choice|Opt|விருப்பம்)\s*\(?([1-4A-Da-dஅஆஇஈ])\)?(?=$|[\s\.\)\],;:\-–—])/i);
+    if (embeddedOptMatch) {
+        const mapped = mapTok(embeddedOptMatch[1]);
+        if (mapped) return mapped;
+    }
+
+    // 3. Fallback: match against option text if provided (ignoring trailing punctuation)
     if (options && typeof options === "object") {
-        const norm = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
-        const target = norm(cleaned);
+        const norm = s => String(s || "").replace(/\s+/g, " ").replace(/[\.\s]+$/, "").trim().toLowerCase();
+        const target = norm(cleaned.replace(/[\[\(]\s*(?:Option|Choice|Opt|விருப்பம்)?\s*[1-4A-Da-dஅஆஇஈ]\s*[\]\)]\s*$/i, ""));
         if (target.length >= 1) {
             for (const key of ["A", "B", "C", "D"]) {
                 const optVal = norm(options[key]);
