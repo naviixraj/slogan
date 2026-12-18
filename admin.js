@@ -3306,6 +3306,20 @@ function initAdminMobileTabs() {
         });
     });
 
+    document.querySelectorAll(".admin-menu-help-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".admin-header-dropdown").forEach(d => { d.style.display = "none"; });
+            document.querySelectorAll(".admin-header-menu-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+            hideAllAdminSections();
+            if (helpSection) helpSection.style.display = "block";
+            setActiveNav(document.getElementById("helpNav"));
+            setActiveAdminTab(null);
+            if (pageTitle) pageTitle.textContent = "Help & Knowledge Base";
+            pushAdminHistory("help");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
+
     const desktopStudentsNav = document.getElementById("desktopStudentsNav");
     if (desktopStudentsNav) {
         desktopStudentsNav.addEventListener("click", openAdminStudentsSection);

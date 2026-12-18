@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.18-2",
+  "version": "2026.12.18-3",
   "title": "New Update Available",
-  "message": "Modernized Admin and Sub-Admin Profile page UI across desktop and mobile."
+  "message": "Added Authoring Guide to the mobile header menu and fixed Help to open Help & Knowledge Base."
 }
