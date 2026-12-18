@@ -1568,7 +1568,7 @@ app.get("/api/me", async (req, res) => {
     });
 });
 
-app.post("/api/account/profile-setup/send-otp", async (req, res) => {
+app.post("/api/account/profile-setup/send-otp", loginLimiter, async (req, res) => {
     if (!req.session || !req.session.candidate) {
         return res.status(401).json({ success: false, message: "Please log in." });
     }
@@ -1584,10 +1584,11 @@ app.post("/api/account/profile-setup/send-otp", async (req, res) => {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ success: false, message: "Please enter a valid email address." });
         }
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        const otp = String(crypto.randomInt(100000, 1000000));
         req.session.profileSetupOtp = {
             email,
             otp,
+            attempts: 0,
             expiresAt: Date.now() + 10 * 60 * 1000
         };
         const mailResult = await sendRegisterOtpEmail({
@@ -1605,7 +1606,7 @@ app.post("/api/account/profile-setup/send-otp", async (req, res) => {
     }
 });
 
-app.post("/api/account/profile-setup/complete", async (req, res) => {
+app.post("/api/account/profile-setup/complete", loginLimiter, async (req, res) => {
     if (!req.session || !req.session.candidate) {
         return res.status(401).json({ success: false, message: "Please log in." });
     }
@@ -1631,7 +1632,16 @@ app.post("/api/account/profile-setup/complete", async (req, res) => {
             return res.status(400).json({ success: false, message: "Please enter a valid phone number." });
         }
         const pending = req.session.profileSetupOtp;
-        if (!pending || pending.email !== email || pending.otp !== otp || Date.now() > pending.expiresAt) {
+        if (!pending || Date.now() > pending.expiresAt) {
+            delete req.session.profileSetupOtp;
+            return res.status(400).json({ success: false, message: "Invalid or expired OTP." });
+        }
+        if (pending.email !== email || pending.otp !== otp) {
+            pending.attempts = (pending.attempts || 0) + 1;
+            if (pending.attempts >= 5) {
+                delete req.session.profileSetupOtp;
+                return res.status(429).json({ success: false, message: "Too many invalid OTP attempts. Please request a new OTP." });
+            }
             return res.status(400).json({ success: false, message: "Invalid or expired OTP." });
         }
         await unifiedDb.lockAndSaveProfile(req.session.candidate.userId, { name, email, phone });
@@ -1649,7 +1659,7 @@ app.post("/api/account/profile-setup/complete", async (req, res) => {
     }
 });
 
-app.post("/api/admin/profile/verify-password", requireAdmin, async (req, res) => {
+app.post("/api/admin/profile/verify-password", loginLimiter, requireAdmin, async (req, res) => {
     try {
         const password = String((req.body && req.body.password) || "");
         if (!password) {
@@ -1678,7 +1688,7 @@ app.post("/api/admin/profile/verify-password", requireAdmin, async (req, res) =>
     }
 });
 
-app.post("/api/admin/profile/send-email-otp", requireAdmin, async (req, res) => {
+app.post("/api/admin/profile/send-email-otp", loginLimiter, requireAdmin, async (req, res) => {
     try {
         if (!req.session.adminProfileVerifiedAt || Date.now() - req.session.adminProfileVerifiedAt > 15 * 60 * 1000) {
             return res.status(403).json({ success: false, message: "Please verify your current password first." });
@@ -1687,10 +1697,11 @@ app.post("/api/admin/profile/send-email-otp", requireAdmin, async (req, res) => 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({ success: false, message: "Please enter a valid email address." });
         }
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        const otp = String(crypto.randomInt(100000, 1000000));
         req.session.adminEmailOtp = {
             email,
             otp,
+            attempts: 0,
             expiresAt: Date.now() + 10 * 60 * 1000
         };
         const mailResult = await sendRegisterOtpEmail({
@@ -1708,7 +1719,7 @@ app.post("/api/admin/profile/send-email-otp", requireAdmin, async (req, res) => 
     }
 });
 
-app.post("/api/admin/profile/update", requireAdmin, async (req, res) => {
+app.post("/api/admin/profile/update", loginLimiter, requireAdmin, async (req, res) => {
     try {
         if (!req.session.adminProfileVerifiedAt || Date.now() - req.session.adminProfileVerifiedAt > 15 * 60 * 1000) {
             return res.status(403).json({ success: false, message: "Please verify your current password first." });
@@ -1728,7 +1739,16 @@ app.post("/api/admin/profile/update", requireAdmin, async (req, res) => {
         const currentEmail = String(req.session.candidate.email || "").trim().toLowerCase();
         if (email !== currentEmail) {
             const pending = req.session.adminEmailOtp;
-            if (!pending || pending.email !== email || pending.otp !== otp || Date.now() > pending.expiresAt) {
+            if (!pending || Date.now() > pending.expiresAt) {
+                delete req.session.adminEmailOtp;
+                return res.status(400).json({ success: false, message: "Please enter the valid OTP sent to your new email." });
+            }
+            if (pending.email !== email || pending.otp !== otp) {
+                pending.attempts = (pending.attempts || 0) + 1;
+                if (pending.attempts >= 5) {
+                    delete req.session.adminEmailOtp;
+                    return res.status(429).json({ success: false, message: "Too many invalid OTP attempts. Please request a new OTP." });
+                }
                 return res.status(400).json({ success: false, message: "Please enter the valid OTP sent to your new email." });
             }
             delete req.session.adminEmailOtp;
