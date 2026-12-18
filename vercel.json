@@ -183,6 +183,14 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/(Backend|backend|data|certs)/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/(package\\.json|package-lock\\.json|vercel\\.json|README\\.md)",
+      "destination": "/api/index.js"
+    },
+    {
       "source": "/",
       "destination": "/login.html"
     },
@@ -192,35 +200,35 @@
     },
     {
       "source": "/tests",
-      "destination": "/tests.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/admin",
-      "destination": "/admin.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/exam",
-      "destination": "/exam.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/instructions",
-      "destination": "/instructions.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/result",
-      "destination": "/result.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/review",
-      "destination": "/review.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/note-viewer",
-      "destination": "/note-viewer.html"
+      "destination": "/api/index.js"
     },
     {
       "source": "/authoring-guide",
-      "destination": "/authoring-guide.html"
+      "destination": "/api/index.js"
     }
   ]
 }
