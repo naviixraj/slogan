@@ -49,18 +49,23 @@ try {
     // Seed default Admin and Student accounts if missing (unless disabled via DISABLE_DEFAULT_SEED=true)
     if (process.env.DISABLE_DEFAULT_SEED !== "true") {
         const bcrypt = require("bcryptjs");
+        const isProdEnv = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
         try {
             const adminExists = db.prepare("SELECT id FROM candidates WHERE user_id = 'admin'").get();
             if (!adminExists) {
-                const defaultAdminPwd = process.env.ADMIN_DEFAULT_PASSWORD || "admin123";
-                if (!process.env.ADMIN_DEFAULT_PASSWORD) {
-                    console.warn("[SECURITY WARNING] Seeding 'admin' with default dev password. Set ADMIN_DEFAULT_PASSWORD in .env for production.");
+                const defaultAdminPwd = process.env.ADMIN_DEFAULT_PASSWORD || (isProdEnv ? "" : "admin123");
+                if (!defaultAdminPwd) {
+                    console.error("[SECURITY] Skipping default 'admin' seed in production because ADMIN_DEFAULT_PASSWORD is not set.");
+                } else {
+                    if (!process.env.ADMIN_DEFAULT_PASSWORD) {
+                        console.warn("[SECURITY WARNING] Seeding local dev 'admin' with dev password. Set ADMIN_DEFAULT_PASSWORD in .env for production.");
+                    }
+                    const adminHash = bcrypt.hashSync(defaultAdminPwd, 12);
+                    db.prepare(`
+                        INSERT INTO candidates (user_id, password_hash, candidate_name, email, role, active)
+                        VALUES (?, ?, ?, ?, ?, 1)
+                    `).run("admin", adminHash, "Master Administrator", "admin@slogon.edu", "Admin");
                 }
-                const adminHash = bcrypt.hashSync(defaultAdminPwd, 12);
-                db.prepare(`
-                    INSERT INTO candidates (user_id, password_hash, candidate_name, email, role, active)
-                    VALUES (?, ?, ?, ?, ?, 1)
-                `).run("admin", adminHash, "Master Administrator", "admin@slogon.edu", "Admin");
             }
 
             const naviExists = db.prepare("SELECT id FROM candidates WHERE user_id = 'navi'").get();
