@@ -69,6 +69,23 @@ flowchart TB
     resultJs -->|loads/saves results| serverJs
     reviewJs -->|loads saved review| serverJs
     reviewJs -->|formats questions| qFmt
+
+    classDef actor fill:#781931,stroke:#E8C088,stroke-width:2px,color:#FDF4EE
+    classDef authNode fill:#1E3A5F,stroke:#60A5FA,stroke-width:1.5px,color:#F1F5F9
+    classDef adminNode fill:#5B1024,stroke:#E8C088,stroke-width:1.5px,color:#FDF4EE
+    classDef runtimeNode fill:#14532D,stroke:#34D399,stroke-width:1.5px,color:#ECFDF5
+    classDef learnNode fill:#7C2D12,stroke:#FDBA74,stroke-width:1.5px,color:#FFF7ED
+
+    class Student,Admin actor
+    class login,authGuard,profileSetup authNode
+    class adminJs,adminEdit adminNode
+    class indexJs,serverJs,dbJs,sqliteDb,strikeJs runtimeNode
+    class testsJs,examJs,timerJs,resultJs,reviewJs,colonyJs,qFmt learnNode
+
+    style AUTH fill:#0F172A,stroke:#3B82F6,stroke-width:1.5px,color:#93C5FD
+    style ADMIN fill:#3A010D,stroke:#E8C088,stroke-width:1.5px,color:#FBDEC7
+    style RUNTIME fill:#064E3B,stroke:#34D399,stroke-width:1.5px,color:#A7F3D0
+    style LEARN fill:#431407,stroke:#FB923C,stroke-width:1.5px,color:#FED7AA
 ```
 
 ---
