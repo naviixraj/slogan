@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.19-1",
+  "version": "2026.12.22-1",
   "title": "New Update Available",
-  "message": "Modernized Answer Review UI with maroon/ivory/gold theme, added mobile responsiveness, and synced stylesheets and async fonts."
+  "message": "Fixed mobile header menu dropdown appearing behind the leaderboard podium crown."
 }
