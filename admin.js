@@ -5337,6 +5337,27 @@ function initAdminSubAdmins() {
     const editMsg = document.getElementById("editSubAdminMsg");
     const saveEditBtn = document.getElementById("saveEditSubAdminBtn");
     let editingUserId = "";
+    let activeSubAdminPaperTab = "paper1";
+    let cachedSubAdmins = [];
+
+    function updateSubAdminPaperTabButtons() {
+        document.querySelectorAll("[data-subadmin-paper-tab]").forEach(btn => {
+            const isActive = btn.getAttribute("data-subadmin-paper-tab") === activeSubAdminPaperTab;
+            btn.style.border = isActive ? "1.5px solid #5c1322" : "1.5px solid #e2b887";
+            btn.style.background = isActive ? "linear-gradient(135deg, #5c1322 0%, #4a0e1b 100%)" : "#faf6f0";
+            btn.style.color = isActive ? "#f5d78e" : "#4a0e1b";
+        });
+    }
+
+    document.querySelectorAll("[data-subadmin-paper-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const nextTab = btn.getAttribute("data-subadmin-paper-tab") === "paper2" ? "paper2" : "paper1";
+            if (nextTab === activeSubAdminPaperTab) return;
+            activeSubAdminPaperTab = nextTab;
+            updateSubAdminPaperTabButtons();
+            renderSubAdminsList();
+        });
+    });
 
     const esc = (s) => String(s || "")
         .replace(/&/g, "&amp;")
@@ -5357,6 +5378,118 @@ function initAdminSubAdmins() {
         el.textContent = text;
     };
 
+    function renderSubAdminsList() {
+        if (!tbody) return;
+        const cardsWrap = document.getElementById("adminSubAdminsCardsList");
+        const list = cachedSubAdmins.filter(sa => (sa.paperKey === "paper2" ? "paper2" : "paper1") === activeSubAdminPaperTab);
+        const paperLabel = activeSubAdminPaperTab === "paper2" ? "Paper 2" : "Paper 1";
+        if (countBadge) {
+            countBadge.textContent = `${list.length} ${list.length === 1 ? "Sub-Admin" : "Sub-Admins"}`;
+        }
+        if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="padding:26px;text-align:center;color:#64748B;">No ${paperLabel} administrators added yet. Click <strong>+ Add Admin</strong> to create one.</td></tr>`;
+            if (cardsWrap) cardsWrap.innerHTML = `<div class="subadmin-mobile-card" style="text-align:center;color:#64748B;font-size:13px;padding:22px 16px;">No ${paperLabel} administrators added yet. Tap <strong>+ Add Admin</strong> to create one.</div>`;
+            return;
+        }
+        tbody.innerHTML = list.map((sa, idx) => {
+            const isP2 = sa.paperKey === "paper2";
+            const pillStyle = isP2
+                ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
+                : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
+            return `<tr>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;white-space:nowrap;">${esc(sa.name)}</td>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;"><span style="display:inline-block;padding:3px 9px;border-radius:6px;background:#F8FAFC;border:1px solid #E2E8F0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:#1E293B;white-space:nowrap;">${esc(sa.userId)}</span></td>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;font-variant-numeric:tabular-nums;white-space:nowrap;">${esc(sa.phone || "-")}</td>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;">${esc(sa.email || "-")}</td>
+                <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;white-space:nowrap;">
+                    <span style="display:inline-block;padding:3px 10px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;${pillStyle}">${esc(sa.examCombination)}</span>
+                </td>
+                <td style="padding:10px;border-bottom:1px solid #E2E8F0;text-align:center;white-space:nowrap;width:92px;">
+                    <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:5px;vertical-align:middle;transition:all 0.15s ease;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                    <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;transition:all 0.15s ease;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    </button>
+                </td>
+            </tr>`;
+        }).join("");
+
+        if (cardsWrap) {
+            cardsWrap.innerHTML = list.map((sa, idx) => {
+                const isP2 = sa.paperKey === "paper2";
+                const pillStyle = isP2
+                    ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
+                    : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
+                return `<article class="subadmin-mobile-card">
+                    <div class="subadmin-card-top">
+                        <div class="subadmin-card-identity">
+                            <span class="subadmin-card-num">${idx + 1}</span>
+                            <div class="subadmin-card-name-wrap">
+                                <div class="subadmin-card-name">${esc(sa.name)}</div>
+                                <span class="subadmin-card-paper" style="${pillStyle}">${esc(sa.examCombination)}</span>
+                            </div>
+                        </div>
+                        <div class="subadmin-card-actions">
+                            <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            </button>
+                            <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="subadmin-card-meta">
+                        <div class="subadmin-meta-item">
+                            <span class="subadmin-meta-lbl">User ID</span>
+                            <span class="subadmin-meta-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(sa.userId)}</span>
+                        </div>
+                        <div class="subadmin-meta-item">
+                            <span class="subadmin-meta-lbl">Phone</span>
+                            <span class="subadmin-meta-val">${esc(sa.phone || "-")}</span>
+                        </div>
+                        <div class="subadmin-meta-item subadmin-meta-item--full">
+                            <span class="subadmin-meta-lbl">Email ID</span>
+                            <span class="subadmin-meta-val">${esc(sa.email || "-")}</span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join("");
+        }
+
+        const scopeRoot = sectionEl || document;
+        scopeRoot.querySelectorAll(".edit-subadmin-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                editingUserId = btn.getAttribute("data-uid") || "";
+                if (editInfoName) editInfoName.textContent = btn.getAttribute("data-name") || "";
+                if (editInfoId) editInfoId.textContent = `User ID: ${editingUserId}`;
+                if (editPaperSel) editPaperSel.value = btn.getAttribute("data-paper") === "paper2" ? "paper2" : "paper1";
+                showMsg(editMsg, "", false);
+                if (editModal) editModal.style.display = "flex";
+            });
+        });
+
+        scopeRoot.querySelectorAll(".del-subadmin-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                const uid = btn.getAttribute("data-uid");
+                const name = btn.getAttribute("data-name") || uid;
+                if (!confirm(`Delete sub-admin "${name}" (${uid})?`)) return;
+                try {
+                    const r = await fetch(`/api/admin/sub-admins/${encodeURIComponent(uid)}`, {
+                        method: "DELETE",
+                        credentials: "same-origin"
+                    });
+                    const d = await r.json();
+                    if (!r.ok || !d.success) throw new Error(d.message || "Delete failed");
+                    loadSubAdminsList();
+                } catch (err) {
+                    alert(err.message || "Failed to delete sub-admin.");
+                }
+            });
+        });
+    }
+
     async function loadSubAdminsList() {
         if (!tbody) return;
         const cardsWrap = document.getElementById("adminSubAdminsCardsList");
@@ -5366,112 +5499,9 @@ function initAdminSubAdmins() {
             const res = await fetch("/api/admin/sub-admins", { credentials: "same-origin" });
             const data = await res.json();
             if (!res.ok || !data.success) throw new Error(data.message || "Failed to load");
-            const list = Array.isArray(data.subAdmins) ? data.subAdmins : [];
-            if (countBadge) {
-                countBadge.textContent = `${list.length} ${list.length === 1 ? "Sub-Admin" : "Sub-Admins"}`;
-            }
-            if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="padding:26px;text-align:center;color:#6B4D52;">No paper administrators added yet. Click <strong>+ Add Admin</strong> to create one.</td></tr>`;
-                if (cardsWrap) cardsWrap.innerHTML = `<div class="subadmin-mobile-card" style="text-align:center;color:#6B4D52;font-size:13px;">No paper administrators added yet. Tap <strong>+ Add Admin</strong> to create one.</div>`;
-                return;
-            }
-            tbody.innerHTML = list.map((sa, idx) => {
-                const isP2 = sa.paperKey === "paper2";
-                const pillStyle = isP2
-                    ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
-                    : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
-                return `<tr>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;white-space:nowrap;">${esc(sa.name)}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;"><span style="display:inline-block;padding:3px 9px;border-radius:6px;background:#F8FAFC;border:1px solid #E2E8F0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:#1E293B;white-space:nowrap;">${esc(sa.userId)}</span></td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;font-variant-numeric:tabular-nums;white-space:nowrap;">${esc(sa.phone || "-")}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;">${esc(sa.email || "-")}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;white-space:nowrap;">
-                        <span style="display:inline-block;padding:3px 10px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;${pillStyle}">${esc(sa.examCombination)}</span>
-                    </td>
-                    <td style="padding:10px;border-bottom:1px solid #E2E8F0;text-align:center;white-space:nowrap;width:92px;">
-                        <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:5px;vertical-align:middle;transition:all 0.15s ease;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        </button>
-                        <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;transition:all 0.15s ease;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                        </button>
-                    </td>
-                </tr>`;
-            }).join("");
-
-            if (cardsWrap) {
-                cardsWrap.innerHTML = list.map((sa, idx) => {
-                    const isP2 = sa.paperKey === "paper2";
-                    const pillStyle = isP2
-                        ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
-                        : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
-                    return `<article class="subadmin-mobile-card">
-                        <div class="subadmin-card-top">
-                            <div class="subadmin-card-identity">
-                                <span class="subadmin-card-num">${idx + 1}</span>
-                                <div class="subadmin-card-name-wrap">
-                                    <div class="subadmin-card-name">${esc(sa.name)}</div>
-                                    <span class="subadmin-card-paper" style="${pillStyle}">${esc(sa.examCombination)}</span>
-                                </div>
-                            </div>
-                            <div class="subadmin-card-actions">
-                                <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                                </button>
-                                <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="subadmin-card-meta">
-                            <div class="subadmin-meta-item">
-                                <span class="subadmin-meta-lbl">User ID</span>
-                                <span class="subadmin-meta-val" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(sa.userId)}</span>
-                            </div>
-                            <div class="subadmin-meta-item">
-                                <span class="subadmin-meta-lbl">Phone</span>
-                                <span class="subadmin-meta-val">${esc(sa.phone || "-")}</span>
-                            </div>
-                            <div class="subadmin-meta-item subadmin-meta-item--full">
-                                <span class="subadmin-meta-lbl">Email ID</span>
-                                <span class="subadmin-meta-val">${esc(sa.email || "-")}</span>
-                            </div>
-                        </div>
-                    </article>`;
-                }).join("");
-            }
-
-            const scopeRoot = sectionEl || document;
-            scopeRoot.querySelectorAll(".edit-subadmin-btn").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    editingUserId = btn.getAttribute("data-uid") || "";
-                    if (editInfoName) editInfoName.textContent = btn.getAttribute("data-name") || "";
-                    if (editInfoId) editInfoId.textContent = `User ID: ${editingUserId}`;
-                    if (editPaperSel) editPaperSel.value = btn.getAttribute("data-paper") === "paper2" ? "paper2" : "paper1";
-                    showMsg(editMsg, "", false);
-                    if (editModal) editModal.style.display = "flex";
-                });
-            });
-
-            scopeRoot.querySelectorAll(".del-subadmin-btn").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    const uid = btn.getAttribute("data-uid");
-                    const name = btn.getAttribute("data-name") || uid;
-                    if (!confirm(`Delete sub-admin "${name}" (${uid})?`)) return;
-                    try {
-                        const r = await fetch(`/api/admin/sub-admins/${encodeURIComponent(uid)}`, {
-                            method: "DELETE",
-                            credentials: "same-origin"
-                        });
-                        const d = await r.json();
-                        if (!r.ok || !d.success) throw new Error(d.message || "Delete failed");
-                        loadSubAdminsList();
-                    } catch (err) {
-                        alert(err.message || "Failed to delete sub-admin.");
-                    }
-                });
-            });
+            cachedSubAdmins = Array.isArray(data.subAdmins) ? data.subAdmins : [];
+            updateSubAdminPaperTabButtons();
+            renderSubAdminsList();
         } catch (err) {
             tbody.innerHTML = `<tr><td colspan="7" style="padding:18px;text-align:center;color:#B91C1C;">${esc(err.message || "Failed to load sub-admins.")}</td></tr>`;
             if (cardsWrap) cardsWrap.innerHTML = `<div class="subadmin-mobile-card" style="text-align:center;color:#B91C1C;font-size:13px;">${esc(err.message || "Failed to load sub-admins.")}</div>`;
