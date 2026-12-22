@@ -2562,58 +2562,91 @@
 
             .podium-avatar-wrap {
                 position: relative;
-                margin-bottom: 6px;
+                margin-bottom: 8px;
+                perspective: 360px;
+                transform-style: preserve-3d;
             }
 
             .podium-avatar {
+                position: relative;
                 border-radius: 50%;
                 color: #FDF4EE;
                 display: grid;
                 place-items: center;
                 font-weight: 800;
-                box-shadow: 0 6px 16px rgba(58, 1, 13, 0.28);
-                background: linear-gradient(145deg, #570215 0%, #2D010A 100%);
+                background: radial-gradient(circle at 32% 28%, #821D36 0%, #570215 55%, #2D010A 100%);
+                transform: rotateX(10deg);
+                transform-style: preserve-3d;
+                box-shadow:
+                    0 4px 0 rgba(45, 1, 10, 0.72),
+                    0 10px 22px rgba(45, 1, 10, 0.34),
+                    inset 0 2px 5px rgba(255, 255, 255, 0.38),
+                    inset 0 -3px 6px rgba(0, 0, 0, 0.38);
+                overflow: hidden;
+            }
+
+            .podium-avatar::after {
+                content: "";
+                position: absolute;
+                inset: 2px 6px 52%;
+                border-radius: 50% 50% 42% 42%;
+                background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+                pointer-events: none;
             }
 
             .podium-avatar-1 {
-                width: 58px;
-                height: 58px;
+                width: 60px;
+                height: 60px;
                 font-size: 17px;
-                border: 3px solid #E8C088;
-                box-shadow: 0 0 16px rgba(232, 192, 136, 0.48), 0 6px 18px rgba(58, 1, 13, 0.34);
+                border: 3px solid #F4CF7B;
+                box-shadow:
+                    0 4px 0 #9A6616,
+                    0 0 20px rgba(244, 207, 123, 0.55),
+                    0 12px 24px rgba(58, 1, 13, 0.38),
+                    inset 0 2px 6px rgba(255, 251, 224, 0.5),
+                    inset 0 -4px 7px rgba(0, 0, 0, 0.42);
             }
 
             .podium-avatar-2 {
-                width: 46px;
-                height: 46px;
+                width: 48px;
+                height: 48px;
                 font-size: 13px;
                 border: 2.5px solid #E2E8F0;
-                box-shadow: 0 4px 12px rgba(58, 1, 13, 0.24);
+                box-shadow:
+                    0 3.5px 0 #64748B,
+                    0 8px 18px rgba(30, 41, 59, 0.3),
+                    inset 0 2px 4px rgba(255, 255, 255, 0.45),
+                    inset 0 -3px 5px rgba(0, 0, 0, 0.35);
             }
 
             .podium-avatar-3 {
-                width: 44px;
-                height: 44px;
+                width: 46px;
+                height: 46px;
                 font-size: 13px;
-                border: 2.5px solid #CD8C5A;
-                box-shadow: 0 4px 12px rgba(58, 1, 13, 0.24);
+                border: 2.5px solid #DBA06F;
+                box-shadow:
+                    0 3.5px 0 #7C441B,
+                    0 8px 18px rgba(58, 1, 13, 0.3),
+                    inset 0 2px 4px rgba(255, 232, 208, 0.42),
+                    inset 0 -3px 5px rgba(0, 0, 0, 0.35);
             }
 
             .podium-rank-badge {
                 position: absolute;
                 top: -3px;
                 right: -3px;
-                width: 20px;
-                height: 20px;
+                width: 21px;
+                height: 21px;
                 border-radius: 50%;
                 font-size: 10.5px;
                 font-weight: 900;
                 display: grid;
                 place-items: center;
                 color: #3A010D;
-                background: linear-gradient(135deg, #FBDEC7, #E8C088);
+                background: linear-gradient(145deg, #FFF3CC, #E4B24C);
                 border: 1.5px solid #FFFFFF;
-                box-shadow: 0 2px 6px rgba(58, 1, 13, 0.28);
+                box-shadow: 0 2.5px 0 #8C5810, 0 5px 10px rgba(58, 1, 13, 0.32);
+                transform: translateZ(10px);
             }
 
             .podium-rank-badge.badge-2 {
@@ -7267,6 +7300,6 @@
 
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="colony-leaderboard.js?v=20261207-v10"></script>
-    <script src="crown-3d.js?v=1" defer></script>
+    <script src="crown-3d.js?v=2" defer></script>
 </body>
 </html>
