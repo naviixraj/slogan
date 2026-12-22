@@ -2521,37 +2521,11 @@
                 pointer-events: none;
             }
 
-            .crown-svg {
-                width: 48px;
-                height: auto;
+            .crown-3d-canvas {
+                width: 62px;
+                height: 50px;
                 display: block;
-                object-fit: contain;
-                transform-origin: 50% 60%;
-                will-change: transform, filter;
-                animation: crownFloatRotate 4.8s ease-in-out infinite;
-            }
-
-            @keyframes crownFloatRotate {
-                0% {
-                    transform: translateY(0px) rotateY(0deg) scale(1);
-                    filter: drop-shadow(0 6px 10px rgba(180, 105, 14, 0.38)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.42));
-                }
-                25% {
-                    transform: translateY(-5px) rotateY(90deg) scale(1.04);
-                    filter: drop-shadow(0 12px 16px rgba(180, 105, 14, 0.46)) drop-shadow(0 0 14px rgba(253, 224, 71, 0.65));
-                }
-                50% {
-                    transform: translateY(-7px) rotateY(180deg) scale(1.05);
-                    filter: drop-shadow(0 14px 18px rgba(180, 105, 14, 0.5)) drop-shadow(0 0 16px rgba(253, 224, 71, 0.72));
-                }
-                75% {
-                    transform: translateY(-3px) rotateY(270deg) scale(1.03);
-                    filter: drop-shadow(0 9px 13px rgba(180, 105, 14, 0.42)) drop-shadow(0 0 11px rgba(253, 224, 71, 0.52));
-                }
-                100% {
-                    transform: translateY(0px) rotateY(360deg) scale(1);
-                    filter: drop-shadow(0 6px 10px rgba(180, 105, 14, 0.38)) drop-shadow(0 0 8px rgba(253, 224, 71, 0.42));
-                }
+                pointer-events: none;
             }
 
             .leaderboard-podium-stage {
@@ -7008,7 +6982,7 @@
                         <div class="podium-col rank-1">
                             <!-- 3D Gold Royal Crown above 1st Profile -->
                             <div class="leaderboard-crown-wrap" aria-hidden="true">
-                                <img src="/assets/images/gold-crown.png?v=1" alt="" class="crown-svg">
+                                <canvas class="crown-3d-canvas" data-crown-3d width="62" height="50"></canvas>
                             </div>
                             <div class="podium-avatar-wrap">
                                 <div class="podium-avatar podium-avatar-1" id="podiumAvatar1">—</div>
@@ -7293,5 +7267,6 @@
 
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="colony-leaderboard.js?v=20261207-v10"></script>
+    <script src="crown-3d.js?v=1" defer></script>
 </body>
 </html>

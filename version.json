@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-3",
+  "version": "2026.12.22-4",
   "title": "New Update Available",
-  "message": "Added a 3D metallic gold crown PNG with smooth floating and 360° rotation on both Admin and Student rank podiums."
+  "message": "Replaced flat 2D crown flip with a true 360-degree volumetric 3D rotating and floating gold crown on Admin and Student podiums."
 }
