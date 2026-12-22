@@ -4786,6 +4786,132 @@
                 border-color: #E8C088;
             }
 
+            .subadmin-mobile-cards {
+                display: none;
+            }
+
+            @media (max-width: 900px) {
+                .subadmin-table-card {
+                    display: none !important;
+                }
+
+                .subadmin-mobile-cards {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .subadmin-mobile-card {
+                    background: linear-gradient(165deg, #FFFFFF 0%, #FCF9F5 100%);
+                    border: 1.5px solid #E2B887;
+                    border-radius: 18px;
+                    padding: 15px 16px;
+                    box-shadow: 0 10px 24px -10px rgba(58, 1, 13, 0.12), inset 0 1px 0 #FFFFFF;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .subadmin-card-top {
+                    display: flex;
+                    align-items: flex-start;
+                    justify-content: space-between;
+                    gap: 10px;
+                }
+
+                .subadmin-card-identity {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    min-width: 0;
+                    flex: 1;
+                }
+
+                .subadmin-card-num {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 9px;
+                    background: linear-gradient(135deg, #631328 0%, #3A010D 100%);
+                    color: #FBDEC7;
+                    font-size: 12px;
+                    font-weight: 800;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                }
+
+                .subadmin-card-name-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                    min-width: 0;
+                }
+
+                .subadmin-card-name {
+                    font-size: 15px;
+                    font-weight: 800;
+                    color: #2D010A;
+                    line-height: 1.25;
+                    word-break: break-word;
+                }
+
+                .subadmin-card-paper {
+                    display: inline-block;
+                    align-self: flex-start;
+                    padding: 3px 10px;
+                    border-radius: 999px;
+                    font-size: 11px;
+                    font-weight: 700;
+                    white-space: nowrap;
+                }
+
+                .subadmin-card-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    flex-shrink: 0;
+                }
+
+                .subadmin-card-meta {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 8px;
+                    padding-top: 10px;
+                    border-top: 1px solid rgba(226, 184, 135, 0.45);
+                }
+
+                .subadmin-meta-item {
+                    background: #FAF2EA;
+                    border: 1px solid rgba(218, 175, 122, 0.45);
+                    border-radius: 10px;
+                    padding: 8px 10px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                    min-width: 0;
+                }
+
+                .subadmin-meta-item--full {
+                    grid-column: span 2;
+                }
+
+                .subadmin-meta-lbl {
+                    font-size: 10px;
+                    font-weight: 800;
+                    letter-spacing: 0.5px;
+                    text-transform: uppercase;
+                    color: #8A5A60;
+                }
+
+                .subadmin-meta-val {
+                    font-size: 12.5px;
+                    font-weight: 700;
+                    color: #3A010D;
+                    word-break: break-word;
+                }
+            }
+
             /* Floating Gold-Rimmed Pill Tab Bar (Mobile Only) */
             .mobile-tab-bar {
                 display: none;
@@ -7743,7 +7869,7 @@
                     </button>
                 </div>
 
-                <div style="background: #FFFFFF; border: 1px solid rgba(222, 196, 168, 0.78); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px -10px rgba(45, 8, 16, 0.08), 0 2px 6px rgba(45, 8, 16, 0.03);">
+                <div class="subadmin-table-card" style="background: #FFFFFF; border: 1px solid rgba(222, 196, 168, 0.78); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px -10px rgba(45, 8, 16, 0.08), 0 2px 6px rgba(45, 8, 16, 0.03);">
                     <div style="overflow-x: auto; max-height: 68vh;">
                         <table id="adminSubAdminsTable" style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; min-width: 720px;">
                             <thead style="position: sticky; top: 0; z-index: 2; background: #FAF3EB; color: #6B4D52;">
@@ -7763,6 +7889,7 @@
                         </table>
                     </div>
                 </div>
+                <div id="adminSubAdminsCardsList" class="subadmin-mobile-cards"></div>
             </section>
 
             <!-- ==============================================
@@ -8796,7 +8923,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261222-del1"></script>
+    <script src="admin.js?v=20261222-sa1"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
     <script src="crown-3d.js?v=3" defer></script>

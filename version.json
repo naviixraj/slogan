@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-6",
+  "version": "2026.12.22-7",
   "title": "New Update Available",
-  "message": "Optimized 3D crown rendering for butter-smooth 360-degree rotation without layout thrashing or facet shimmer."
+  "message": "Redesigned Paper Administrators with responsive mobile profile cards and fixed pill wrapping."
 }
