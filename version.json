@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-9",
+  "version": "2026.12.22-10",
   "title": "New Update Available",
-  "message": "Restored Paper Administrators header and added Paper 1 / Paper 2 filter tabs."
+  "message": "Plain text User ID/Assigned Paper and borderless hover-glow Edit/Delete icons in Paper Administrators."
 }

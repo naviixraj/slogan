@@ -4863,12 +4863,10 @@
                 .subadmin-card-paper {
                     display: inline-block;
                     align-self: flex-start;
-                    padding: 2px 9px;
-                    border-radius: 6px;
-                    font-size: 11px;
-                    font-weight: 600;
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #475569;
                     white-space: nowrap;
-                    letter-spacing: 0.01em;
                 }
 
                 .subadmin-card-actions {
@@ -4920,6 +4918,37 @@
                     color: #0F172A;
                     word-break: break-word;
                 }
+            }
+
+            .subadmin-action-icon-btn {
+                width: 30px;
+                height: 30px;
+                padding: 0;
+                border: none;
+                background: transparent;
+                color: #111827;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                vertical-align: middle;
+                transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, color 0.18s ease, background 0.18s ease;
+                outline: none;
+            }
+            .subadmin-action-icon-btn--edit:hover,
+            .subadmin-action-icon-btn--edit:focus-visible {
+                transform: translateY(-2px) scale(1.1);
+                color: #2563EB;
+                background: rgba(37, 99, 235, 0.08);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2), 0 4px 10px -2px rgba(37, 99, 235, 0.28);
+            }
+            .subadmin-action-icon-btn--del:hover,
+            .subadmin-action-icon-btn--del:focus-visible {
+                transform: translateY(-2px) scale(1.1);
+                color: #DC2626;
+                background: rgba(220, 38, 38, 0.08);
+                box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2), 0 4px 10px -2px rgba(220, 38, 38, 0.28);
             }
 
             /* Floating Gold-Rimmed Pill Tab Bar (Mobile Only) */
@@ -8938,7 +8967,7 @@
 
     <!-- EXTERNAL CONTROLLER SCRIPT (CSP COMPLIANT) -->
     <script src="questionFormatter.js?v=20261213-syl1"></script>
-    <script src="admin.js?v=20261222-sa3"></script>
+    <script src="admin.js?v=20261222-sa4"></script>
     <script src="profile-setup.js?v=20261206-v3"></script>
     <script src="admin-account-edit.js?v=20261204-v1"></script>
     <script src="crown-3d.js?v=3" defer></script>
