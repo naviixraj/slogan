@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-1",
+  "version": "2026.12.22-2",
   "title": "New Update Available",
-  "message": "Fixed mobile header menu dropdown appearing behind the leaderboard podium crown."
+  "message": "Fixed delete confirmation dialog to display the card's visible set number and title instead of the internal database ID."
 }

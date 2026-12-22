@@ -612,7 +612,8 @@ function renderSets() {
         delBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>`;
         delBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            deleteSet(set.id);
+            const seqLabel = set._seqNum ? `EXAM SET${String(set._seqNum).padStart(2, "0")}` : set.id;
+            deleteSet(set.id, seqLabel, set.title);
         });
 
         row.append(editBtn, delBtn);
@@ -1808,8 +1809,10 @@ async function handleUploadSetSubmit() {
     }
 }
 
-async function deleteSet(setId) {
-    if (!confirm(`Are you sure you want to delete Question Set "${setId}"? This will remove all its split questions.`)) {
+async function deleteSet(setId, displayLabel, setTitle) {
+    const label = displayLabel || setId;
+    const titlePart = setTitle ? ` (${setTitle})` : "";
+    if (!confirm(`Are you sure you want to delete Question Set "${label}"${titlePart}? This will remove all its split questions.`)) {
         return;
     }
 
