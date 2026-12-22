@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.22-11",
+  "version": "2026.12.22-12",
   "title": "New Update Available",
-  "message": "Action icons pop up and glow directly on the SVG shape without a square background box."
+  "message": "Fixed global button:hover green background override on Paper Administrators action icons."
 }

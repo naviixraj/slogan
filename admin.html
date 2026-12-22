@@ -4920,19 +4920,26 @@
                 }
             }
 
-            .subadmin-action-icon-btn {
+            .subadmin-action-icon-btn,
+            .subadmin-action-icon-btn:hover,
+            .subadmin-action-icon-btn:focus,
+            .subadmin-action-icon-btn:focus-visible,
+            .subadmin-action-icon-btn:active {
                 width: 30px;
                 height: 30px;
                 padding: 0;
-                border: none;
-                background: transparent;
+                border: none !important;
+                border-color: transparent !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                box-shadow: none !important;
+                outline: none !important;
                 color: #111827;
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
                 vertical-align: middle;
-                outline: none;
             }
             .subadmin-action-icon-btn svg {
                 transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, color 0.18s ease;
