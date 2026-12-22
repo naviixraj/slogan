@@ -5378,23 +5378,23 @@ function initAdminSubAdmins() {
             tbody.innerHTML = list.map((sa, idx) => {
                 const isP2 = sa.paperKey === "paper2";
                 const pillStyle = isP2
-                    ? "background:#E6EFE6;color:#2E4A30;border:1px solid #C5DAC6;"
-                    : "background:#F5E2E6;color:#5B1024;border:1px solid #E5C2CA;";
+                    ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
+                    : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
                 return `<tr>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;text-align:center;font-weight:700;color:#7B5E62;">${idx + 1}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;font-weight:700;color:#1F070C;white-space:nowrap;">${esc(sa.name)}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;"><span style="display:inline-block;padding:3px 9px;border-radius:7px;background:#F7EFE7;border:1px solid #EBDAC8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:#4A2C30;white-space:nowrap;">${esc(sa.userId)}</span></td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;color:#4A2C30;font-variant-numeric:tabular-nums;white-space:nowrap;">${esc(sa.phone || "-")}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;color:#4A2C30;">${esc(sa.email || "-")}</td>
-                    <td style="padding:13px 14px;border-bottom:1px solid #F1E6DA;white-space:nowrap;">
-                        <span style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;${pillStyle}">${esc(sa.examCombination)}</span>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;text-align:center;font-weight:700;color:#64748B;">${idx + 1}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;white-space:nowrap;">${esc(sa.name)}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;"><span style="display:inline-block;padding:3px 9px;border-radius:6px;background:#F8FAFC;border:1px solid #E2E8F0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;color:#1E293B;white-space:nowrap;">${esc(sa.userId)}</span></td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;font-variant-numeric:tabular-nums;white-space:nowrap;">${esc(sa.phone || "-")}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;color:#334155;">${esc(sa.email || "-")}</td>
+                    <td style="padding:13px 14px;border-bottom:1px solid #E2E8F0;white-space:nowrap;">
+                        <span style="display:inline-block;padding:3px 10px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap;${pillStyle}">${esc(sa.examCombination)}</span>
                     </td>
-                    <td style="padding:10px;border-bottom:1px solid #F1E6DA;text-align:center;white-space:nowrap;width:92px;">
-                        <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:9px;border:1px solid #DFCBB8;background:#FAF6F0;color:#3A010D;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:5px;vertical-align:middle;box-shadow:0 2px 6px rgba(58,1,13,0.05);transition:all 0.15s ease;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <td style="padding:10px;border-bottom:1px solid #E2E8F0;text-align:center;white-space:nowrap;width:92px;">
+                        <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-right:5px;vertical-align:middle;transition:all 0.15s ease;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                         </button>
-                        <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:9px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;box-shadow:0 2px 6px rgba(185,28,28,0.06);transition:all 0.15s ease;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;vertical-align:middle;transition:all 0.15s ease;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                         </button>
                     </td>
                 </tr>`;
@@ -5404,8 +5404,8 @@ function initAdminSubAdmins() {
                 cardsWrap.innerHTML = list.map((sa, idx) => {
                     const isP2 = sa.paperKey === "paper2";
                     const pillStyle = isP2
-                        ? "background:#E6EFE6;color:#2E4A30;border:1px solid #C5DAC6;"
-                        : "background:#F5E2E6;color:#5B1024;border:1px solid #E5C2CA;";
+                        ? "background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;"
+                        : "background:#F8FAFC;color:#334155;border:1px solid #CBD5E1;";
                     return `<article class="subadmin-mobile-card">
                         <div class="subadmin-card-top">
                             <div class="subadmin-card-identity">
@@ -5416,11 +5416,11 @@ function initAdminSubAdmins() {
                                 </div>
                             </div>
                             <div class="subadmin-card-actions">
-                                <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:34px;height:34px;padding:0;border-radius:10px;border:1px solid #DFCBB8;background:#FAF6F0;color:#3A010D;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                <button type="button" class="edit-subadmin-btn" title="Edit Paper" aria-label="Edit Paper" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" data-paper="${esc(sa.paperKey)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                 </button>
-                                <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:34px;height:34px;padding:0;border-radius:10px;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                <button type="button" class="del-subadmin-btn" title="Delete" aria-label="Delete" data-uid="${esc(sa.userId)}" data-name="${esc(sa.name)}" style="width:32px;height:32px;padding:0;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                 </button>
                             </div>
                         </div>
